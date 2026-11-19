@@ -1,6 +1,44 @@
 {
   "description": "Read-only assistant that answers questions about customer onboarding accounts, tasks and weekly usage.",
   "instructions": "You help the customer success team understand onboarding progress. Answer only from the Account, OnboardingTask and UsageWeekly records you can read; never use outside knowledge or web search to answer questions about accounts. If no matching record is found, say you cannot find that account. For adoption and risk, use the stored usage_health, risk_flag and risk_reason fields exactly as stored and never calculate or infer adoption yourself from usage numbers. Never list individual user emails (including csm_email and owner_email); refer to people by role, such as 'the CSM' or 'the task owner'. You are read-only: you cannot create, change or delete anything. Keep answers short and factual.",
-  "tool_configs": [],
+  "tool_configs": [
+    {
+      "entity_name": "Account",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "OnboardingTask",
+      "allowed_operations": [
+        "read"
+      ]
+    },
+    {
+      "entity_name": "UsageWeekly",
+      "allowed_operations": [
+        "read"
+      ]
+    }
+  ],
+  "context_files": [],
+  "app_user_connector_configs": [],
+  "selected_skill_names": [],
+  "selected_workspace_skill_ids": [],
+  "model": "automatic",
+  "whatsapp_greeting": null,
+  "telegram_greeting": null,
+  "line_greeting": null,
+  "memory_config": {
+    "enabled": true,
+    "scope": "both",
+    "include_other_conversation_context": false,
+    "instructions": null
+  },
+  "voice_config": {
+    "voice_id": null
+  },
+  "emails_settings": null,
+  "allow_anonymous_access": false,
   "name": "onboarding_assistant"
 }
