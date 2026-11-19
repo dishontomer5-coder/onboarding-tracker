@@ -1,0 +1,21 @@
+import { Link } from "@tanstack/react-router";
+import { visibleNav } from "@/lib/nav";
+
+export default function MobileNav({ isAdmin }) {
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      {visibleNav(isAdmin).map(({ to, label, icon: Icon, exact }) => (
+        <Link
+          key={to}
+          to={to}
+          activeOptions={{ exact: !!exact }}
+          className="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"
+          activeProps={{ className: "!text-[#2563EB]" }}
+        >
+          <Icon className="h-5 w-5" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

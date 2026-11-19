@@ -1,0 +1,138 @@
+{
+  "name": "Account",
+  "type": "object",
+  "properties": {
+    "monday_item_id": {
+      "type": "string",
+      "description": "monday.com item id"
+    },
+    "account_name": {
+      "type": "string",
+      "description": "Customer company name"
+    },
+    "hubspot_company_id": {
+      "type": "string",
+      "description": "HubSpot company id"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Company domain"
+    },
+    "base44_workspace_id": {
+      "type": "string",
+      "description": "Base44 workspace id"
+    },
+    "customer_status": {
+      "type": "string",
+      "description": "Customer status"
+    },
+    "csm_email": {
+      "type": "string",
+      "description": "Owning CSM email"
+    },
+    "team": {
+      "type": "string",
+      "description": "CS team"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "Kickoff",
+        "Workspace setup",
+        "SSO and governance",
+        "First app live",
+        "Team rollout",
+        "Live"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple",
+        "yellow",
+        "pink",
+        "green"
+      ]
+    },
+    "plan_health": {
+      "type": "string",
+      "enum": [
+        "On track",
+        "At risk",
+        "Off track"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "kickoff_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "target_go_live": {
+      "type": "string",
+      "format": "date"
+    },
+    "usage_health": {
+      "type": "string",
+      "enum": [
+        "Adopting",
+        "Silent",
+        "No data"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "risk_flag": {
+      "type": "boolean",
+      "default": false
+    },
+    "risk_reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "account_name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": false
+  }
+}

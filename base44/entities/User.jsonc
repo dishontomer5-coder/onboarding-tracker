@@ -1,0 +1,33 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "lead",
+        "user"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "gray"
+      ],
+      "default": "user",
+      "description": "App role: admin sees everything, lead sees their team, user sees their own accounts"
+    },
+    "team": {
+      "type": "string",
+      "description": "Customer success team (e.g. East, West). Set by app editors only.",
+      "rls": {
+        "update": {
+          "user_condition": {
+            "collaborator_role": "editor"
+          }
+        }
+      }
+    }
+  },
+  "required": []
+}

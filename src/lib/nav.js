@@ -1,0 +1,11 @@
+import { Building2, LayoutDashboard, ShieldCheck } from "lucide-react";
+
+export const NAV_ITEMS = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/accounts", label: "Accounts", icon: Building2 },
+  { to: "/admin", label: "Admin", icon: ShieldCheck, adminOnly: true },
+];
+
+export function visibleNav(isAdmin) {
+  return NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+}

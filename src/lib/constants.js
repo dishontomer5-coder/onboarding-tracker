@@ -1,0 +1,43 @@
+import { format, parseISO } from "date-fns";
+
+export const STAGES = ["Kickoff", "Workspace setup", "SSO and governance", "First app live", "Team rollout", "Live"];
+export const PLAN_HEALTH = ["On track", "At risk", "Off track"];
+
+const TONE = {
+  "On track": "green",
+  Adopting: "green",
+  Done: "green",
+  Live: "green",
+  "At risk": "amber",
+  Silent: "amber",
+  "Working on it": "amber",
+  "Off track": "red",
+  Stuck: "red",
+};
+
+export const TONE_HEX = { green: "#16A34A", amber: "#D97706", red: "#DC2626", gray: "#94A3B8", blue: "#2563EB" };
+
+export function toneOf(value) {
+  return TONE[value] ?? "gray";
+}
+
+export function formatDate(value) {
+  if (!value) return "—";
+  return format(parseISO(value), "MMM d, yyyy");
+}
+
+export function formatDateTime(value) {
+  if (!value) return "—";
+  return format(new Date(value), "MMM d, yyyy HH:mm");
+}
+
+export function todayISO() {
+  return format(new Date(), "yyyy-MM-dd");
+}
+
+export function teamContext(user) {
+  if (!user) return "";
+  if (user.role === "admin") return "All teams";
+  if (user.role === "lead") return user.team ? `Team ${user.team}` : "No team assigned";
+  return "My accounts";
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Release",
+  "type": "object",
+  "properties": {
+    "pr_number": {
+      "type": "number"
+    },
+    "title": {
+      "type": "string"
+    },
+    "merged_by": {
+      "type": "string"
+    },
+    "merged_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit_sha": {
+      "type": "string"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": false
+  }
+}

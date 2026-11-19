@@ -1,0 +1,87 @@
+{
+  "name": "OnboardingTask",
+  "type": "object",
+  "properties": {
+    "monday_item_id": {
+      "type": "string"
+    },
+    "account_monday_item_id": {
+      "type": "string",
+      "description": "monday_item_id of the parent Account"
+    },
+    "title": {
+      "type": "string"
+    },
+    "owner_email": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Not started",
+        "Working on it",
+        "Stuck",
+        "Done"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "red",
+        "green"
+      ]
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "blocker_type": {
+      "type": "string"
+    },
+    "csm_email": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": false
+  }
+}
