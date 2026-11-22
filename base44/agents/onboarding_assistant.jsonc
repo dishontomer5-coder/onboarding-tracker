@@ -19,6 +19,12 @@
       "allowed_operations": [
         "read"
       ]
+    },
+    {
+      "tool_name": "get_monday_board",
+      "route_path": "/api/agent/monday-board",
+      "method": "get",
+      "description": "Read-only summary of the connected Monday.com board. No input. Returns {configured, board:{name,status_column,date_column}, metrics:{total,done,overdue,groups}, statuses:[{label,count}], groups:[{label,count}], items:[{name,group,status,date,updated_at}] (up to 200 most recently updated)} or {configured:false} / {error}."
     }
   ],
   "context_files": [],
