@@ -7,6 +7,7 @@ import StageBreakdown from "@/components/dashboard/StageBreakdown";
 import PlanHealthSplit from "@/components/dashboard/PlanHealthSplit";
 import OverdueOwners from "@/components/dashboard/OverdueOwners";
 import { useDashboardData } from "@/hooks/useDashboardData";
+import MondayBoardPanel from "@/components/monday/MondayBoardPanel";
 
 export const Route = createFileRoute("/_authed/")({
   head: () => ({ meta: [{ title: "Dashboard · Onboarding Tracker" }] }),
@@ -22,6 +23,7 @@ function Dashboard() {
         <p className="mt-1 text-sm text-muted-foreground">Onboarding health across the accounts you can see.</p>
       </div>
       <MetricStrip metrics={data.metrics} loading={loading} />
+      <MondayBoardPanel />
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <AtRiskTable accounts={data.riskAccounts} loading={loading} />

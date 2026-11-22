@@ -1,0 +1,42 @@
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+import { fetchBoard, getBoardConfig, loadBoardSummary } from "@/lib/monday.server";
+
+const assertAdmin = (user) => {
+  if (user.role !== "admin") {
+    setResponseStatus(403);
+    throw Object.assign(new Error("Admins only"), { status: 403 });
+  }
+};
+
+export const getMondayBoard = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(({ context }) => loadBoardSummary(context.getBase44()));
+
+export const getMondayConfig = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    assertAdmin(context.user);
+    return getBoardConfig(context.getBase44());
+  });
+
+export const saveMondayBoard = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ board_id: z.string().trim().regex(/^\d{1,20}$/, "Board ID must be digits only") }))
+  .handler(async ({ data, context }) => {
+    assertAdmin(context.user);
+    let board;
+    try {
+      board = await fetchBoard(data.board_id);
+    } catch (error) {
+      return { error: error.message };
+    }
+    const base44 = context.getBase44();
+    const existing = await getBoardConfig(base44);
+    const record = { board_id: data.board_id, board_name: board.name };
+    if (existing) await base44.entities.MondayBoardConfig.update(existing.id, record);
+    else await base44.entities.MondayBoardConfig.create(record);
+    return { board_name: board.name, items: board.items.length };
+  });
