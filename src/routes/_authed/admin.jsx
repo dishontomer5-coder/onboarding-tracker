@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import AdminTable from "@/components/admin/AdminTable";
 import MondaySettings from "@/components/monday/MondaySettings";
+import MondaySyncPanel from "@/components/monday/MondaySyncPanel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { formatDateTime } from "@/lib/constants";
 
@@ -51,6 +52,7 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Admin</h1>
+      <MondaySyncPanel />
       <MondaySettings />
       <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} />
       <AdminTable title="Webhook events" entity="WebhookEvent" sort="-received_at" columns={WEBHOOK_COLUMNS} />

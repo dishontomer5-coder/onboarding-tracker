@@ -93,6 +93,11 @@
     },
     "risk_reason": {
       "type": "string"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the item is no longer on the monday.com board"
     }
   },
   "required": [

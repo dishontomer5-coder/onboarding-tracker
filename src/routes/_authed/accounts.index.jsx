@@ -21,7 +21,7 @@ function AccountsPage() {
   const query = useInfiniteQuery({
     queryKey: ["accounts", q ?? ""],
     queryFn: ({ pageParam }) =>
-      base44.entities.Account.filter(q ? { account_name: { $regex: escapeRegex(q), $options: "i" } } : {}, { sort: "account_name", limit: 50, cursor: pageParam }),
+      base44.entities.Account.filter({ is_archived: { $ne: true }, ...(q ? { account_name: { $regex: escapeRegex(q), $options: "i" } } : {}) }, { sort: "account_name", limit: 50, cursor: pageParam }),
     initialPageParam: undefined,
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });

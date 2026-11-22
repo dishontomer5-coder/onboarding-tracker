@@ -42,6 +42,11 @@
     },
     "team": {
       "type": "string"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the subitem is no longer on the monday.com board"
     }
   },
   "required": [

@@ -3,6 +3,7 @@ import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { fetchBoard, getBoardConfig, loadBoardSummary } from "@/lib/monday.server";
+import { runMondaySync } from "@/lib/mondaySync.server";
 
 const assertAdmin = (user) => {
   if (user.role !== "admin") {
@@ -14,6 +15,15 @@ const assertAdmin = (user) => {
 export const getMondayBoard = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(({ context }) => loadBoardSummary(context.getBase44()));
+
+// "Sync Monday.com now" on the Admin page. Returns only our own SyncRun record, never monday.com's error text.
+export const runMondaySyncNow = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    assertAdmin(context.user);
+    const { ok, run } = await runMondaySync(context.getBase44());
+    return { ok, run };
+  });
 
 export const getMondayConfig = createServerFn({ method: "GET" })
   .middleware([requireUser])

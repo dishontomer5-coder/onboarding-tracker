@@ -8,7 +8,7 @@ export default function AccountTasks({ account }) {
   const { data, isPending } = useQuery({
     queryKey: ["tasks", account.monday_item_id],
     enabled: !!account.monday_item_id,
-    queryFn: () => base44.entities.OnboardingTask.filter({ account_monday_item_id: account.monday_item_id }, { sort: "due_date", limit: 100 }),
+    queryFn: () => base44.entities.OnboardingTask.filter({ account_monday_item_id: account.monday_item_id, is_archived: { $ne: true } }, { sort: "due_date", limit: 100 }),
   });
   const tasks = data?.items ?? [];
   const today = todayISO();
