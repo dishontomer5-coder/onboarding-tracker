@@ -31,15 +31,15 @@ export const MONDAY_SYNC_CONFIG = {
 const C = MONDAY_SYNC_CONFIG;
 const ENUMS = { stage: STAGES, plan_health: PLAN_HEALTH, status: ["Not started", "Working on it", "Stuck", "Done"] };
 const DATE_FIELDS = new Set(["kickoff_date", "target_go_live", "due_date"]);
-const ITEM_FIELDS = "id name column_values { id text } subitems { id name column_values { id text } }";
-const FIRST_PAGE = `query ($board: [ID!]) { boards(ids: $board) { items_page(limit: ${C.pageSize}) { cursor items { ${ITEM_FIELDS} } } } }`;
+const ITEM_FIELDS = "id name group { id title } column_values { id text } subitems { id name column_values { id text } }";
+const FIRST_PAGE = `query ($board: [ID!]) { boards(ids: $board) { groups { id title } items_page(limit: ${C.pageSize}) { cursor items { ${ITEM_FIELDS} } } } }`;
 const NEXT_PAGE = `query ($cursor: String!) { next_items_page(limit: ${C.pageSize}, cursor: $cursor) { cursor items { ${ITEM_FIELDS} } } }`;
 
 // Messages we write ourselves; monday.com's own error text is never stored or returned.
-class SyncError extends Error {}
+export class SyncError extends Error {}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function monday(query, variables) {
+export async function monday(query, variables) {
   const token = secrets.get("MONDAY_API_TOKEN");
   if (!token) throw new SyncError("Monday.com API token is not set");
   for (let attempt = 0; ; attempt++) {
@@ -68,6 +68,7 @@ async function monday(query, variables) {
 
 async function fetchBoardItems() {
   const first = await monday(FIRST_PAGE, { board: [C.boardId] });
+  const groups = first?.boards?.[0]?.groups ?? [];
   const page = first?.boards?.[0]?.items_page;
   if (!page) throw new SyncError("Board not found or not accessible");
   const items = [...page.items];
@@ -77,7 +78,7 @@ async function fetchBoardItems() {
     items.push(...next.items);
     cursor = next.cursor;
   }
-  return items;
+  return { items, groups };
 }
 
 function assertColumns(items) {
@@ -144,11 +145,17 @@ export async function runMondaySync(base44) {
   let rows_written = 0;
   let error = null;
   try {
-    const items = await fetchBoardItems();
+    const { items, groups } = await fetchBoardItems();
     rows_read = items.reduce((n, i) => n + 1 + (i.subitems?.length ?? 0), 0);
     assertColumns(items);
 
-    const accounts = items.map((i) => ({ monday_item_id: i.id, account_name: i.name, ...mapColumns(i.column_values, C.account) }));
+    const accounts = items.map((i) => ({
+      monday_item_id: i.id,
+      account_name: i.name,
+      monday_group_id: i.group?.id ?? null,
+      monday_group: i.group?.title ?? null,
+      ...mapColumns(i.column_values, C.account),
+    }));
     const tasks = items.flatMap((i, idx) =>
       (i.subitems ?? []).map((s) => ({
         monday_item_id: s.id,
@@ -162,6 +169,7 @@ export async function runMondaySync(base44) {
 
     rows_written += await upsert(db.Account, accounts, { usage_health: "No data", risk_flag: false });
     rows_written += await upsert(db.OnboardingTask, tasks, {});
+    rows_written += await upsert(db.MondayGroup, groups.map((g, position) => ({ monday_item_id: g.id, title: g.title, position })), {});
 
     const samples = (await listAll(db.Account)).filter((a) => !a.monday_item_id);
     for (const a of samples) await db.Account.delete(a.id);

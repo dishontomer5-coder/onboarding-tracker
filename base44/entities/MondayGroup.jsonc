@@ -1,0 +1,61 @@
+{
+  "name": "MondayGroup",
+  "type": "object",
+  "properties": {
+    "monday_item_id": {
+      "type": "string",
+      "description": "monday.com group id"
+    },
+    "title": {
+      "type": "string"
+    },
+    "position": {
+      "type": "number",
+      "description": "Order of the group on the board"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the group is no longer on the monday.com board"
+    }
+  },
+  "required": [
+    "monday_item_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "lead"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ export default function AccountFields({ account: a }) {
     ["Customer status", a.customer_status ?? "—"],
     ["CSM", mono(a.csm_email)],
     ["Team", a.team ?? "—"],
+    ["Monday.com group", a.monday_group ?? "—"],
     ["Stage", a.stage ?? "—"],
     ["Plan health", <StatusBadge value={a.plan_health} />],
     ["Usage health", <StatusBadge value={a.usage_health} />],

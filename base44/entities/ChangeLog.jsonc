@@ -1,0 +1,68 @@
+{
+  "name": "ChangeLog",
+  "type": "object",
+  "properties": {
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "Account",
+        "OnboardingTask"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "record_id": {
+      "type": "string"
+    },
+    "record_name": {
+      "type": "string"
+    },
+    "monday_item_id": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "old_value": {
+      "type": "string"
+    },
+    "new_value": {
+      "type": "string"
+    },
+    "changed_by_email": {
+      "type": "string"
+    },
+    "changed_by_name": {
+      "type": "string"
+    },
+    "changed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "record_type",
+    "record_id",
+    "field"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": false
+  }
+}

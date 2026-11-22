@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
+import { canEditRecord } from "@/lib/permissions";
 import AccountTasks from "@/components/account/AccountTasks";
 import UsageChart from "@/components/account/UsageChart";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
@@ -24,6 +26,7 @@ async function loadAccount(id) {
 
 function AccountDetail() {
   const { accountId } = Route.useParams();
+  const { user } = Route.useRouteContext();
   const { data: account, isPending } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
 
   if (isPending) return <LoadingRows rows={6} />;
@@ -51,10 +54,11 @@ function AccountDetail() {
         </div>
         {account.risk_flag && account.risk_reason && <p className="mt-2 text-sm text-[#991B1B]">{account.risk_reason}</p>}
       </div>
+      {canEditRecord(user, account) && <AccountEditControls account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <UsageChart account={account} />
-          <AccountTasks account={account} />
+          <AccountTasks account={account} editable={canEditRecord(user, account)} />
         </div>
         <div className="min-w-0 lg:col-span-2">
           <AccountFields account={account} />

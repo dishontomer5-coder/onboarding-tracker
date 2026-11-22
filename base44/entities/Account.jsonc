@@ -6,6 +6,14 @@
       "type": "string",
       "description": "monday.com item id"
     },
+    "monday_group_id": {
+      "type": "string",
+      "description": "monday.com group id the item is in"
+    },
+    "monday_group": {
+      "type": "string",
+      "description": "monday.com group title"
+    },
     "account_name": {
       "type": "string",
       "description": "Customer company name"

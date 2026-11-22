@@ -23,6 +23,14 @@ const SYNC_COLUMNS = [
   { key: "rows_written", label: "Written" },
   { key: "error", label: "Error", render: (v) => <span className="text-[#991B1B]">{v ?? ""}</span> },
 ];
+const CHANGE_COLUMNS = [
+  { key: "changed_at", label: "When", render: formatDateTime },
+  { key: "changed_by_name", label: "Changed by", render: (v, row) => v || row.changed_by_email },
+  { key: "record_name", label: "Record" },
+  { key: "field", label: "Field" },
+  { key: "old_value", label: "From" },
+  { key: "new_value", label: "To" },
+];
 const WEBHOOK_COLUMNS = [
   { key: "provider", label: "Provider" },
   { key: "event_type", label: "Event" },
@@ -54,6 +62,7 @@ function AdminPage() {
       <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Admin</h1>
       <MondaySyncPanel />
       <MondaySettings />
+      <AdminTable title="Change log" entity="ChangeLog" sort="-changed_at" columns={CHANGE_COLUMNS} />
       <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} />
       <AdminTable title="Webhook events" entity="WebhookEvent" sort="-received_at" columns={WEBHOOK_COLUMNS} />
       <AdminTable title="Releases" entity="Release" sort="-merged_at" columns={RELEASE_COLUMNS} />

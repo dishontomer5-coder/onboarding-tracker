@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
-import StatusBadge from "@/components/ui-kit/StatusBadge";
+import TaskStatusControl from "@/components/account/TaskStatusControl";
 import { formatDate, todayISO } from "@/lib/constants";
 
-export default function AccountTasks({ account }) {
+export default function AccountTasks({ account, editable }) {
   const { data, isPending } = useQuery({
     queryKey: ["tasks", account.monday_item_id],
     enabled: !!account.monday_item_id,
@@ -29,7 +29,7 @@ export default function AccountTasks({ account }) {
                   </p>
                 </div>
                 <span className={overdue ? "text-sm font-medium text-[#DC2626]" : "text-sm text-muted-foreground"}>{formatDate(t.due_date)}</span>
-                <StatusBadge value={t.status} />
+                <TaskStatusControl task={t} editable={editable} />
               </li>
             );
           })}
