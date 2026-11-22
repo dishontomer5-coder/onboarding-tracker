@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { fetchBoard, getBoardConfig, loadBoardSummary } from "@/lib/monday.server";
+import { fetchBoard, getBoardConfig } from "@/lib/monday.server";
 import { runMondaySync } from "@/lib/mondaySync.server";
 
 const assertAdmin = (user) => {
@@ -12,9 +12,16 @@ const assertAdmin = (user) => {
   }
 };
 
-export const getMondayBoard = createServerFn({ method: "GET" })
+// "Data as of": only the finish time of the last successful sync (SyncRun itself stays admin-only).
+export const getLastSyncTime = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(({ context }) => loadBoardSummary(context.getBase44()));
+  .handler(async ({ context }) => {
+    const page = await context.getBase44().asServiceRole.entities.SyncRun.filter(
+      { source: "monday", status: "success" },
+      { sort: "-finished_at", limit: 1 },
+    );
+    return { finished_at: page.items[0]?.finished_at ?? null };
+  });
 
 // "Sync Monday.com now" on the Admin page. Returns only our own SyncRun record, never monday.com's error text.
 export const runMondaySyncNow = createServerFn({ method: "POST" })

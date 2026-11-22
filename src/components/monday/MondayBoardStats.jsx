@@ -1,14 +1,14 @@
 import BarList from "@/components/dashboard/BarList";
 
 const CELLS = [
-  { key: "total", label: "Items" },
-  { key: "done", label: "Done" },
-  { key: "overdue", label: "Overdue", alert: true },
-  { key: "groups", label: "Groups" },
+  { key: "rollouts", label: "Rollouts" },
+  { key: "live", label: "Live" },
+  { key: "pastGoLive", label: "Past go-live", alert: true },
+  { key: "overdueTasks", label: "Overdue tasks", alert: true },
 ];
 
 export default function MondayBoardStats({ data }) {
-  const { metrics, statuses, groups, board } = data;
+  const { metrics, stages, health } = data;
   return (
     <div className="border-b border-border">
       <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
@@ -21,12 +21,12 @@ export default function MondayBoardStats({ data }) {
       </dl>
       <div className="grid border-t border-border md:grid-cols-2 md:divide-x md:divide-border">
         <div>
-          <p className="px-4 pt-3 text-xs font-medium text-muted-foreground">By {board.status_column ?? "status"}</p>
-          {statuses.length ? <BarList rows={statuses} /> : <p className="p-4 text-sm text-muted-foreground">No status column on this board.</p>}
+          <p className="px-4 pt-3 text-xs font-medium text-muted-foreground">By stage</p>
+          <BarList rows={stages} />
         </div>
         <div>
-          <p className="px-4 pt-3 text-xs font-medium text-muted-foreground">By group</p>
-          <BarList rows={groups} color="#64748B" />
+          <p className="px-4 pt-3 text-xs font-medium text-muted-foreground">By plan health</p>
+          <BarList rows={health} />
         </div>
       </div>
     </div>

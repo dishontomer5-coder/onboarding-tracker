@@ -1,45 +1,45 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
+import MondayBoardActions from "@/components/monday/MondayBoardActions";
 import MondayBoardStats from "@/components/monday/MondayBoardStats";
 import MondayItemList from "@/components/monday/MondayItemList";
+import { useAuth } from "@/lib/AuthContext";
+import { loadBoardSummary } from "@/lib/boardSummary";
 import { formatDateTime } from "@/lib/constants";
-import { getMondayBoard } from "@/lib/monday-fns";
+import { getLastSyncTime, runMondaySyncNow } from "@/lib/monday-fns";
 
+// Reads only the synced entities as the signed-in user; Monday.com is called only by the sync.
 export default function MondayBoardPanel() {
-  const fetchBoard = useServerFn(getMondayBoard);
-  const query = useQuery({ queryKey: ["monday-board"], queryFn: () => fetchBoard() });
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const fetchLastSync = useServerFn(getLastSyncTime);
+  const runSync = useServerFn(runMondaySyncNow);
+  const query = useQuery({ queryKey: ["dashboard", "board-summary"], queryFn: () => loadBoardSummary(base44.entities) });
+  const lastSync = useQuery({ queryKey: ["latest-sync", "time"], queryFn: () => fetchLastSync() });
+  const sync = useMutation({
+    mutationFn: () => runSync(),
+    onSuccess: (res) => { if (!res.ok) toast.error("The sync failed. Details are on the Admin page."); },
+    onError: () => toast.error("The sync couldn't be started. Please try again."),
+    onSettled: () => ["dashboard", "latest-sync", "admin", "accounts", "tasks"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] })),
+  });
   const data = query.data;
-
-  const refresh = (
-    <button
-      type="button"
-      onClick={() => query.refetch()}
-      disabled={query.isFetching}
-      className="flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground hover:bg-[#F1F5F9] disabled:opacity-50"
-    >
-      <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? "animate-spin" : ""}`} />
-      Refresh
-    </button>
-  );
-
-  const subtitle = data?.board
-    ? `${data.board.name} · updated ${formatDateTime(data.fetched_at)}${data.board.truncated ? " · first 2,000 items" : ""}`
-    : "Live data from the connected board";
+  const asOf = lastSync.data?.finished_at;
 
   return (
-    <Panel title="Monday.com board" subtitle={subtitle} action={refresh}>
+    <Panel
+      title="Monday.com board"
+      subtitle={asOf ? `Data as of ${formatDateTime(asOf)}` : "No successful sync yet"}
+      action={<MondayBoardActions isAdmin={user?.role === "admin"} onRefresh={() => sync.mutate()} refreshing={sync.isPending} />}
+    >
       {query.isPending ? (
         <LoadingRows rows={4} />
       ) : query.isError ? (
-        <EmptyRow>Couldn't load the board. Try refreshing.</EmptyRow>
-      ) : !data.configured ? (
-        <EmptyRow>No Monday.com board is connected yet. An admin can connect one from the Admin page.</EmptyRow>
-      ) : data.error ? (
-        <p className="px-4 py-8 text-center text-sm text-[#991B1B]">{data.error}</p>
-      ) : data.metrics.total === 0 ? (
-        <EmptyRow>This board has no items yet.</EmptyRow>
+        <EmptyRow>Couldn't load the board data. Try again in a moment.</EmptyRow>
+      ) : data.metrics.rollouts === 0 ? (
+        <EmptyRow>No rollouts to show yet.</EmptyRow>
       ) : (
         <>
           <MondayBoardStats data={data} />

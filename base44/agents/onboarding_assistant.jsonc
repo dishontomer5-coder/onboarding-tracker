@@ -24,7 +24,7 @@
       "tool_name": "get_monday_board",
       "route_path": "/api/agent/monday-board",
       "method": "get",
-      "description": "Read-only summary of the connected Monday.com board. No input. Returns {configured, board:{name,status_column,date_column}, metrics:{total,done,overdue,groups}, statuses:[{label,count}], groups:[{label,count}], items:[{name,group,status,date,updated_at}] (up to 200 most recently updated)} or {configured:false} / {error}."
+      "description": "Read-only summary of the Monday.com board, built from the synced, non-archived Account and OnboardingTask records you can see. No input. Returns {metrics:{rollouts,live,pastGoLive,overdueTasks}, stages:[{label,count}], health:[{label,count}], items:[{name,stage,target_go_live,plan_health,updated_at}] (up to 200 most recently updated accounts)}."
     }
   ],
   "context_files": [],
