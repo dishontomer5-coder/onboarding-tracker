@@ -140,4 +140,5 @@ const { messages, sendMessage, isLoading } = useChat({
 - Server and first client render must match: read `window`, `document` and browser storage only in effects and handlers (never in render or a `useState` initializer), and format dates and numbers with an explicit locale and time zone.
 - `/api/apps/**`, `/api/app-logs/**` and `/ws-user-apps/**` belong to the Base44 platform API — never define routes under them.
 - When working locally, prefer the Base44 CLI (`base44 dev`, `base44 deploy`, `base44 secrets set`) over adding npm scripts for Base44 tasks.
+- Architecture docs live in `docs/ARCHITECTURE.md`. On every change, walk `docs/RELEASE_CHECKLIST.md` and update the affected sections (or confirm unchanged) in the same change.
 - Run `npm run lint` before finishing code changes. Write JavaScript/JSX only — no `.ts`/`.tsx` files and no type annotations (the generated `src/routeTree.gen.ts` is the sole exception and is never hand-edited).
