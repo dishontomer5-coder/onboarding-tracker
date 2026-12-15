@@ -1,3 +1,4 @@
+/* global console, process */
 // CI guardrail: every entity must declare security rules (rls) for read/create/update/delete,
 // and the User entity's role and team fields must be editable only by app editors.
 import { readdirSync, readFileSync } from "node:fs";
