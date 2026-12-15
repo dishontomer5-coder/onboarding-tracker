@@ -13,11 +13,20 @@ export default function AssistantChat() {
   const endRef = useRef(null);
 
   useEffect(() => {
-    if (!conversation?.id) return;
-    return base44.agents.subscribeToConversation(conversation.id, (data) => setMessages(data.messages ?? []));
+    if (!conversation?.id) return undefined;
+    // The SDK may return an unsubscribe function, an object with unsubscribe(), or a promise of either.
+    // React requires the cleanup to be a function, so always return one.
+    const sub = base44.agents.subscribeToConversation(conversation.id, (data) => setMessages(data?.messages ?? []));
+    return () => {
+      Promise.resolve(sub)
+        .then((s) => (typeof s === "function" ? s() : s?.unsubscribe?.()))
+        .catch(() => {});
+    };
   }, [conversation?.id]);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const send = async (e) => {
     e.preventDefault();
@@ -38,7 +47,7 @@ export default function AssistantChat() {
         {messages.length === 0 && (
           <div className="py-10 text-center text-sm text-muted-foreground">
             <Sparkles className="mx-auto mb-2 h-6 w-6 text-[#2563EB]" />
-            Ask about an account, its tasks or its weekly usage.
+            Ask about your accounts, or tell me what to update.
           </div>
         )}
         {messages.map((m, i) => <MessageBubble key={i} message={m} />)}
