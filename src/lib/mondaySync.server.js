@@ -118,6 +118,16 @@ async function upsertByMondayId(entity, rows) {
   return writeAll(entity, creates, updates);
 }
 
+const CLAIM_TTL_MS = 10 * 60 * 1000;
+const CLEARED = { has_rollout: false, monday_item_id: null, monday_group_id: null, monday_group: null, rollout_status: null, rollout_claimed_at: null };
+
+// An account whose item is no longer on the board loses all its rollout fields, so nothing points at a
+// deleted item. A rollout being created right now (fresh claim) is left alone.
+function offBoardPatch(r) {
+  if (r.rollout_status === "creating" && Date.now() - Date.parse(r.rollout_claimed_at) < CLAIM_TTL_MS) return null;
+  return changed(r, CLEARED) ? CLEARED : null;
+}
+
 export async function runMondaySync(base44) {
   return recordSyncRun(base44, "monday", async (db, stats) => {
     const { items, groups } = await fetchBoardItems();
@@ -135,9 +145,7 @@ export async function runMondaySync(base44) {
       (i.subitems ?? []).map((s) => ({ monday_item_id: s.id, title: s.name, account_monday_item_id: i.id, ...mapColumns(s.column_values, C.task) })),
     );
 
-    stats.rows_written += await upsertAccounts(db, accounts, {
-      markMissing: (r) => (r.has_rollout !== false ? { has_rollout: false } : null),
-    });
+    stats.rows_written += await upsertAccounts(db, accounts, { markMissing: offBoardPatch });
     stats.rows_written += await upsertByMondayId(db.OnboardingTask, tasks);
     stats.rows_written += await upsertByMondayId(db.MondayGroup, groups.map((g, position) => ({ monday_item_id: g.id, title: g.title, position })));
     stats.rows_written += await copyOwnersToTasks(db);
