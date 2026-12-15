@@ -5,12 +5,12 @@ import { computeAttention, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 const BASE = "https://api.hubapi.com";
 const MAX_RETRIES = 3;
 const PROPERTY_LABELS = {
-  csm_email: ["CSM email"],
-  ae_email: ["AE email"],
-  se_email: ["SE email"],
+  csm_email: ["AM owner"],
+  ae_email: ["AE owner"],
+  se_email: ["SE owner"],
   team: ["CS team"],
-  base44_workspace_id: ["Base44 workspace ID"],
-  customer_status: ["Customer status", "Account Status"],
+  base44_workspace_id: ["Workspace ID"],
+  customer_status: ["Account Status"],
 };
 const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
 
