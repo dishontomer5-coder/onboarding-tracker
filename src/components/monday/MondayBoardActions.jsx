@@ -1,6 +1,6 @@
 import { ExternalLink, RefreshCw } from "lucide-react";
 
-const BTN = "flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground hover:bg-[#F1F5F9] disabled:opacity-50";
+const BTN = "flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-50";
 export const MONDAY_BOARD_URL = "https://wix.monday.com/boards/18441069410";
 
 export default function MondayBoardActions({ isAdmin, onRefresh, refreshing }) {

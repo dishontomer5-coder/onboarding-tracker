@@ -38,7 +38,7 @@ function AccountDetail() {
       <div className="card-surface p-10 text-center">
         <p className="font-medium">Account not found</p>
         <p className="mt-1 text-sm text-muted-foreground">It doesn't exist or you don't have access to it.</p>
-        <Link to="/accounts" className="mt-4 inline-block text-sm font-medium text-[#2563EB]">Back to accounts</Link>
+        <Link to="/accounts" className="mt-4 inline-block text-sm font-medium text-primary">Back to accounts</Link>
       </div>
     );
   }
@@ -53,12 +53,12 @@ function AccountDetail() {
           <ArrowLeft className="h-4 w-4" /> Accounts
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">{account.account_name}</h1>
+          <h1 className="page-title">{account.account_name}</h1>
           <StatusBadge value={account.stage} tone="blue" />
           <StatusBadge value={account.plan_health} />
           {account.attention_flag && <StatusBadge value="Needs attention" tone="red" />}
         </div>
-        {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-[#991B1B]">{account.attention_reason}</p>}
+        {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-danger-foreground">{account.attention_reason}</p>}
       </div>
       {canEdit && hasRollout && <AccountEditControls account={account} />}
       {canEdit && !hasRollout && <StartRolloutButton account={account} />}

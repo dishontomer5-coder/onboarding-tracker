@@ -16,7 +16,7 @@ const TONE = {
   Stuck: "red",
 };
 
-export const TONE_HEX = { green: "#16A34A", amber: "#D97706", red: "#DC2626", gray: "#94A3B8", blue: "#2563EB" };
+export const TONE_HEX = { green: "hsl(var(--success))", amber: "hsl(var(--warning))", red: "hsl(var(--danger))", gray: "hsl(var(--neutral))", blue: "hsl(var(--primary))" };
 
 export function toneOf(value) {
   return TONE[value] ?? "gray";

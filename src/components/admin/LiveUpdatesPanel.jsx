@@ -38,7 +38,7 @@ export default function LiveUpdatesPanel() {
     <Panel title="Monday.com live updates" subtitle="Board changes reach the app within seconds instead of the 15-minute sync" action={action}>
       {status.isPending ? <LoadingRows rows={2} /> : !s ? null : (
         <div className="space-y-2 px-4 py-3 text-sm">
-          {!s.secret_set && <p className="text-[#991B1B]">The webhook secret isn't set yet, so live updates can't be enabled.</p>}
+          {!s.secret_set && <p className="text-danger-foreground">The webhook secret isn't set yet, so live updates can't be enabled.</p>}
           {s.hooks.map((h) => (
             <div key={h.event} className="flex flex-wrap items-center gap-2">
               <span className="w-32 font-medium">{EVENT[h.event] ?? h.event}</span>

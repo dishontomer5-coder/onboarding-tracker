@@ -30,10 +30,10 @@ function AccountsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Accounts</h1>
+        <h1 className="page-title">Accounts</h1>
         <form
           onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("q")?.toString().trim(); navigate({ to: "/accounts", search: v ? { q: v } : {} }); }}
-          className="flex w-full items-center gap-2 rounded-md border border-border bg-white px-3 sm:w-72"
+          className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:w-72"
         >
           <Search className="h-4 w-4 text-muted-foreground" />
           <input key={q} name="q" defaultValue={q ?? ""} placeholder="Search by name" className="h-10 flex-1 bg-transparent text-base outline-none md:text-sm" />

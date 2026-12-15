@@ -13,9 +13,9 @@ export default function MondayBoardStats({ data }) {
     <div className="border-b border-border">
       <dl className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
         {CELLS.map(({ key, label, alert }) => (
-          <div key={key} className="bg-white px-4 py-3">
+          <div key={key} className="bg-card px-4 py-3">
             <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${alert && metrics[key] ? "text-[#DC2626]" : ""}`}>{metrics[key]}</dd>
+            <dd className={`mt-1 text-2xl font-semibold tabular-nums ${alert && metrics[key] ? "text-danger" : ""}`}>{metrics[key]}</dd>
           </div>
         ))}
       </dl>

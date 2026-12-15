@@ -10,7 +10,7 @@ export default function TaskDueDate({ task, editable, overdue }) {
   const save = useAccountAction(updateTask, "Due date updated on Monday.com");
   const [value, setValue] = useState(task.due_date ?? "");
   useEffect(() => setValue(task.due_date ?? ""), [task.due_date]);
-  const tone = overdue ? "font-medium text-[#DC2626]" : "text-muted-foreground";
+  const tone = overdue ? "font-medium text-danger" : "text-muted-foreground";
 
   if (!editable) return <span className={`text-sm ${tone}`}>{formatDate(task.due_date)}</span>;
   const change = (e) => {

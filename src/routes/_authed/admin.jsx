@@ -25,7 +25,7 @@ const SYNC_COLUMNS = [
   { key: "finished_at", label: "Finished", render: formatDateTime },
   { key: "rows_read", label: "Read" },
   { key: "rows_written", label: "Written" },
-  { key: "error", label: "Error", render: (v) => <span className="text-[#991B1B]">{v ?? ""}</span> },
+  { key: "error", label: "Error", render: (v) => <span className="text-danger-foreground">{v ?? ""}</span> },
 ];
 const CHANGE_COLUMNS = [
   { key: "changed_at", label: "When", render: formatDateTime },
@@ -63,7 +63,7 @@ function AdminPage() {
   }
   return (
     <div className="space-y-6">
-      <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Admin</h1>
+      <h1 className="page-title">Admin</h1>
       <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} />
       <SyncPanel title="Monday.com sync" source="monday" buttonLabel="Sync Monday.com now" runFn={runMondaySyncNow} />
       <MondaySettings />

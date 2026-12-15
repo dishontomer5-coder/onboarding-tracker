@@ -7,8 +7,8 @@ export default function ResetPlan({ plan, result }) {
         <List items={result.done} />
         {result.failed?.length > 0 && (
           <>
-            <p className="font-medium text-[#991B1B]">Failed ({result.failed.length})</p>
-            <List items={result.failed} className="text-[#991B1B]" />
+            <p className="font-medium text-danger-foreground">Failed ({result.failed.length})</p>
+            <List items={result.failed} className="text-danger-foreground" />
           </>
         )}
       </div>
@@ -18,7 +18,7 @@ export default function ResetPlan({ plan, result }) {
     <div className="space-y-2 text-sm">
       <p className="font-medium">
         Plan against the baseline: {plan.upstream_deletes} upstream deletion(s)
-        {plan.too_many && <span className="text-[#991B1B]"> (over the limit of 40, apply is blocked)</span>}
+        {plan.too_many && <span className="text-danger-foreground"> (over the limit of 40, apply is blocked)</span>}
       </p>
       <List items={plan.lines} />
     </div>

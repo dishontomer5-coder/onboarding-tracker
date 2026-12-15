@@ -1,4 +1,4 @@
-export default function BarList({ rows, color = "#2563EB" }) {
+export default function BarList({ rows, color = "hsl(var(--primary))" }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <ul className="space-y-3 p-4">
@@ -8,7 +8,7 @@ export default function BarList({ rows, color = "#2563EB" }) {
             <span className="truncate">{r.label}</span>
             <span className="font-semibold tabular-nums">{r.count}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#F1F5F9]">
+          <div className="h-2 rounded-full bg-muted">
             <div className="h-2 rounded-full transition-all" style={{ width: `${(r.count / max) * 100}%`, backgroundColor: r.color ?? color }} />
           </div>
         </li>

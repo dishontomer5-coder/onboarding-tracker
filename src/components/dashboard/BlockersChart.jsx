@@ -9,7 +9,7 @@ export default function BlockersChart({ rows, loading }) {
       ) : rows.length === 0 ? (
         <EmptyRow>No open blockers.</EmptyRow>
       ) : (
-        <BarList rows={rows} color="#D97706" />
+        <BarList rows={rows} color="hsl(var(--warning))" />
       )}
     </Panel>
   );

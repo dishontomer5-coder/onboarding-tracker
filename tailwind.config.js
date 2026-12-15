@@ -49,7 +49,7 @@ export default {
   			warning: { DEFAULT: 'hsl(var(--warning))', soft: 'hsl(var(--warning-soft))', foreground: 'hsl(var(--warning-foreground))' },
   			danger: { DEFAULT: 'hsl(var(--danger))', soft: 'hsl(var(--danger-soft))', subtle: 'hsl(var(--danger-subtle))', border: 'hsl(var(--danger-border))', foreground: 'hsl(var(--danger-foreground))' },
   			info: { soft: 'hsl(var(--info-soft))', foreground: 'hsl(var(--info-foreground))' },
-  			neutral: { foreground: 'hsl(var(--neutral-foreground))' },
+  			neutral: { DEFAULT: 'hsl(var(--neutral))', foreground: 'hsl(var(--neutral-foreground))' },
   			ai: { DEFAULT: 'hsl(var(--ai))', soft: 'hsl(var(--ai-soft))', foreground: 'hsl(var(--ai-foreground))' },
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',

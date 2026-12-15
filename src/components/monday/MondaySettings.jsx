@@ -37,10 +37,10 @@ export default function MondaySettings() {
         <label htmlFor="board-id" className="text-sm font-medium">Board ID</label>
         <p className="text-xs text-muted-foreground">The number in the board's address, after /boards/.</p>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input id="board-id" value={boardId} onChange={(e) => setBoardId(e.target.value)} inputMode="numeric" placeholder="e.g. 1234567890" className="h-10 flex-1 rounded-md border border-border px-3 font-mono text-base outline-none focus:border-[#2563EB] md:text-sm" />
+          <input id="board-id" value={boardId} onChange={(e) => setBoardId(e.target.value)} inputMode="numeric" placeholder="e.g. 1234567890" className="h-10 flex-1 rounded-md border border-border px-3 font-mono text-base outline-none focus:border-primary md:text-sm" />
           <Button type="submit" disabled={mutation.isPending || !boardId.trim()}>{mutation.isPending ? "Checking…" : current ? "Change board" : "Connect board"}</Button>
         </div>
-        {error && <p className="text-sm text-[#991B1B]">{error}</p>}
+        {error && <p className="text-sm text-danger-foreground">{error}</p>}
       </form>
     </Panel>
   );

@@ -10,7 +10,7 @@ export default function PlanHealthSplit({ rows, loading }) {
         <LoadingRows rows={2} />
       ) : (
         <div className="space-y-4 p-4">
-          <div className="flex h-3 overflow-hidden rounded-full bg-[#F1F5F9]">
+          <div className="flex h-3 overflow-hidden rounded-full bg-muted">
             {PLAN_HEALTH.map((h) => (
               <div key={h} style={{ width: `${total ? ((counts[h] ?? 0) / total) * 100 : 0}%`, backgroundColor: TONE_HEX[toneOf(h)] }} />
             ))}

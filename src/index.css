@@ -45,6 +45,7 @@
     --danger-foreground: 0 70% 35%;
     --info-soft: 214 95% 93%;
     --info-foreground: 226 71% 40%;
+    --neutral: 215 20% 65%;
     --neutral-foreground: 215 19% 35%;
     /* AI assistant accent: violet, distinct from the blue primary */
     --ai: 262 83% 58%;

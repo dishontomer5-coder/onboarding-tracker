@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { toneOf } from "@/lib/constants";
 
 const TONE_CLASS = {
-  green: "bg-[#DCFCE7] text-[#166534]",
-  amber: "bg-[#FEF3C7] text-[#92400E]",
-  red: "bg-[#FEE2E2] text-[#991B1B]",
-  gray: "bg-[#F1F5F9] text-[#475569]",
-  blue: "bg-[#DBEAFE] text-[#1E40AF]",
+  green: "bg-success-soft text-success-foreground",
+  amber: "bg-warning-soft text-warning-foreground",
+  red: "bg-danger-soft text-danger-foreground",
+  gray: "bg-muted text-neutral-foreground",
+  blue: "bg-info-soft text-info-foreground",
 };
 
 export default function StatusBadge({ value, tone, className }) {

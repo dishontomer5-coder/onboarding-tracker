@@ -16,15 +16,15 @@ export default function MetricStrip({ metrics, loading }) {
           key={key}
           className={cn(
             "card-surface min-w-[70%] snap-start p-4 sm:min-w-[45%] md:min-w-0",
-            alert && "border-[#FECACA] bg-[#FEF2F2]"
+            alert && "border-danger-border bg-danger-subtle"
           )}
         >
-          <div className={cn("flex items-center gap-2 text-sm font-medium", alert ? "text-[#991B1B]" : "text-muted-foreground")}>
+          <div className={cn("flex items-center gap-2 text-sm font-medium", alert ? "text-danger-foreground" : "text-muted-foreground")}>
             <Icon className="h-4 w-4" />
             {label}
           </div>
-          <div className={cn("mt-3 text-4xl font-semibold tabular-nums tracking-tight", alert && "text-[#DC2626]")}>
-            {loading ? <span className="inline-block h-9 w-12 animate-pulse rounded bg-[#E2E8F0]" /> : metrics[key]}
+          <div className={cn("mt-3 text-4xl font-semibold tabular-nums tracking-tight", alert && "text-danger")}>
+            {loading ? <span className="inline-block h-9 w-12 animate-pulse rounded bg-border" /> : metrics[key]}
           </div>
         </div>
       ))}

@@ -36,7 +36,7 @@ export default function RunsTable() {
                   <td className="whitespace-nowrap px-4 py-2.5">{formatDateTime(r.created_at)}</td>
                   <td className="px-4 py-2.5">{names.get(r.rule_key) ?? r.rule_key}</td>
                   <td className="px-4 py-2.5">
-                    {r.account_id ? <Link to="/accounts/$accountId" params={{ accountId: r.account_id }} className="text-[#2563EB] hover:underline">{r.account_name ?? "Account"}</Link> : "—"}
+                    {r.account_id ? <Link to="/accounts/$accountId" params={{ accountId: r.account_id }} className="text-primary hover:underline">{r.account_name ?? "Account"}</Link> : "—"}
                   </td>
                   <td className="px-4 py-2.5"><StatusBadge value={r.status} tone={RUN_TONE[r.status]} /></td>
                   <td className="px-4 py-2.5 text-muted-foreground">{r.detail}</td>

@@ -31,14 +31,14 @@ export default function SyncPanel({ title, source, buttonLabel, runFn }) {
   return (
     <Panel title={title} subtitle="Runs automatically every 15 minutes" action={action}>
       {latest.isPending ? <LoadingRows rows={1} /> : mutation.isError ? (
-        <p className="px-4 py-6 text-sm text-[#991B1B]">The sync couldn't be started. Please try again.</p>
+        <p className="px-4 py-6 text-sm text-danger-foreground">The sync couldn't be started. Please try again.</p>
       ) : !run ? <EmptyRow>No sync has run yet.</EmptyRow> : (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 text-sm">
           <StatusBadge value={run.status} tone={run.status === "success" ? "green" : "red"} />
           <span className="text-muted-foreground">Finished {formatDateTime(run.finished_at)}</span>
           <span>Read <b className="tabular-nums">{run.rows_read ?? 0}</b></span>
           <span>Written <b className="tabular-nums">{run.rows_written ?? 0}</b></span>
-          {run.error && <span className="w-full text-[#991B1B]">{run.error}</span>}
+          {run.error && <span className="w-full text-danger-foreground">{run.error}</span>}
         </div>
       )}
     </Panel>

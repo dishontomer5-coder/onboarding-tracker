@@ -19,7 +19,7 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Dashboard</h1>
+        <h1 className="page-title">Dashboard</h1>
         <p className="mt-1 text-sm text-muted-foreground">Onboarding health across the accounts you can see.</p>
       </div>
       <MetricStrip metrics={data.metrics} loading={loading} />

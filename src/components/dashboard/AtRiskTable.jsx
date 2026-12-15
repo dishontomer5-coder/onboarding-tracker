@@ -26,7 +26,7 @@ export default function AtRiskTable({ accounts, loading }) {
                 {accounts.map((a) => (
                   <tr key={a.id} className="data-row border-b border-border last:border-0">
                     <td className="px-4 py-2.5 font-medium">
-                      <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="hover:text-[#2563EB]">{a.account_name}</Link>
+                      <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="hover:text-primary">{a.account_name}</Link>
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.stage ?? "—"}</td>
                     <td className="px-4 py-2.5"><StatusBadge value={a.plan_health} /></td>
@@ -40,7 +40,7 @@ export default function AtRiskTable({ accounts, loading }) {
           <ul className="divide-y divide-border md:hidden">
             {accounts.map((a) => (
               <li key={a.id}>
-                <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="block space-y-1.5 px-4 py-3 active:bg-[#F1F5F9]">
+                <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="block space-y-1.5 px-4 py-3 active:bg-muted">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{a.account_name}</span>
                     <StatusBadge value={a.plan_health} />

@@ -14,7 +14,7 @@ function AutomationsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Automations</h1>
+        <h1 className="page-title">Automations</h1>
         {isAdmin && <DigestNowButton />}
       </div>
       <RuleList isAdmin={isAdmin} />

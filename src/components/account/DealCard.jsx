@@ -39,7 +39,7 @@ export default function DealCard({ account }) {
             <SelectTrigger className="h-9 text-sm text-foreground"><SelectValue placeholder="Pick a stage" /></SelectTrigger>
             <SelectContent>{stages.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
           </Select>
-          {stagesQ.data?.error && <span className="text-[#991B1B]">{stagesQ.data.error}</span>}
+          {stagesQ.data?.error && <span className="text-danger-foreground">{stagesQ.data.error}</span>}
         </label>
         <label className="block space-y-1 text-xs font-medium text-muted-foreground">
           Amount
