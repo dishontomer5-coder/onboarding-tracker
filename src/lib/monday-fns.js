@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { assertAdmin } from "@/lib/adminGuard.server";
@@ -6,10 +7,19 @@ import { fetchBoard, getBoardConfig } from "@/lib/monday.server";
 import { runMondaySync } from "@/lib/mondaySync.server";
 
 // "Data as of": only the finish time of the last successful sync (SyncRun itself stays admin-only).
+// Any signed-in app user may call it; anonymous callers get a generic 401.
 export const getLastSyncTime = createServerFn({ method: "GET" })
-  .middleware([requireUser])
   .handler(async ({ context }) => {
-    const page = await context.getBase44().asServiceRole.entities.SyncRun.filter(
+    const base44 = context.getBase44();
+    const user = await base44.auth.me().catch((error) => {
+      if (error?.status === 401 || error?.status === 403) return null;
+      throw error;
+    });
+    if (!user) {
+      setResponseStatus(401);
+      throw Object.assign(new Error("Unauthorized"), { status: 401, code: "UNAUTHORIZED" });
+    }
+    const page = await base44.asServiceRole.entities.SyncRun.filter(
       { source: "monday", status: "success" },
       { sort: "-finished_at", limit: 1 },
     );
