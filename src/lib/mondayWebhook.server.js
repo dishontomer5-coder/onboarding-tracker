@@ -30,6 +30,9 @@ export async function processMondayEvent(base44, event) {
   const since = new Date(Date.now() - OWN_WINDOW_MS).toISOString();
   const own = await db.ChangeLog.count({ monday_item_id: itemId, changed_at: { $gte: since } });
   if (own) return "ignored_own_change";
+  // A demo reset in progress (or just finished) causes these deliveries itself.
+  const resetting = await db.DemoBaseline.count({ reset_until: { $gt: new Date().toISOString() } });
+  if (resetting) return "ignored_own_change";
 
   const key = "monday_live_update";
   const record = await fetchBoardRecord(itemId).catch(() => undefined);

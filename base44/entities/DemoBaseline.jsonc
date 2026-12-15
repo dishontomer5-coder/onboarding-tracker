@@ -1,0 +1,45 @@
+{
+  "name": "DemoBaseline",
+  "type": "object",
+  "properties": {
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "captured_by": {
+      "type": "string",
+      "description": "Email of the admin who saved the baseline"
+    },
+    "payload": {
+      "type": "object",
+      "description": "Snapshot of Monday.com items/subitems and HubSpot deals/notes at capture time"
+    },
+    "last_preview_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last reset preview; apply requires one in the last 10 minutes"
+    },
+    "reset_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Live-update deliveries before this time are treated as the reset's own changes"
+    },
+    "last_reset_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "captured_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

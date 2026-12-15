@@ -10,11 +10,18 @@ import { formatDateTime } from "@/lib/constants";
 export default function RunsTable() {
   const runs = useQuery({ queryKey: ["automation-runs"], queryFn: () => base44.entities.AutomationRun.list({ sort: "-created_at", limit: 50 }), refetchInterval: 30000 });
   const rules = useQuery({ queryKey: ["automation-rules"], queryFn: () => base44.entities.AutomationRule.list() });
+  // Totals over all runs the user can see, not just the 50 listed.
+  const totals = useQuery({ queryKey: ["automation-run-totals"], queryFn: () => base44.entities.AutomationRun.aggregate({ query: {}, groupBy: "status" }), refetchInterval: 30000 });
   const names = new Map((rules.data ?? []).map((r) => [r.key, r.name]));
   const rows = runs.data?.items ?? [];
+  const byStatus = new Map((totals.data?.rows ?? []).map((r) => [r.status, r.count]));
+  const total = [...byStatus.values()].reduce((a, b) => a + b, 0);
+  const subtitle = totals.data
+    ? `${total} runs in total: ${byStatus.get("success") ?? 0} success, ${byStatus.get("skipped") ?? 0} skipped, ${byStatus.get("failed") ?? 0} failed. Latest 50 shown, newest first`
+    : "Latest 50, newest first";
 
   return (
-    <Panel title="Runs" subtitle="Latest 50, newest first">
+    <Panel title="Runs" subtitle={subtitle}>
       {runs.isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No runs yet.</EmptyRow> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">

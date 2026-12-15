@@ -3,7 +3,7 @@ import { MONDAY_SYNC_CONFIG as C, SyncError, monday } from "@/lib/mondaySync.ser
 // The only boards this app may write to: the rollout board and its subitems board.
 export const SUBITEM_BOARD_ID = "18441070156";
 const ALLOWED_BOARDS = new Set([C.boardId, SUBITEM_BOARD_ID]);
-const COL = { domain: "text_mm9b3skz", stage: "color_mm9bweph", health: "color_mm9b712", kickoff: "date_mm9bmhc2", golive: "date_mm9brrv1", status: "status", due: "date0" };
+export const COL = { domain: "text_mm9b3skz", stage: "color_mm9bweph", health: "color_mm9b712", kickoff: "date_mm9bmhc2", golive: "date_mm9brrv1", status: "status", due: "date0" };
 const ITEM_OUT = `id name group { id title } column_values(ids: ["${COL.stage}", "${COL.health}", "${COL.kickoff}", "${COL.golive}"]) { id text }`;
 const SUB_OUT = `id name board { id } column_values(ids: ["${COL.status}", "${COL.due}"]) { id text }`;
 

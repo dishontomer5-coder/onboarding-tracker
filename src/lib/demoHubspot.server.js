@@ -1,0 +1,64 @@
+import { SyncError } from "@/lib/syncUtils.server";
+import { hubspotWriter } from "@/lib/hubspot.server";
+import { patchDeal } from "@/lib/hubspotActions.server";
+
+// Demo reset on HubSpot: only the approved portal (hubspotWriter checks it), only deals and notes, never contacts.
+const ID = /^\d{1,30}$/;
+const id = (v) => {
+  if (!ID.test(String(v ?? ""))) throw new SyncError("Invalid HubSpot id");
+  return String(v);
+};
+
+async function noteIds(hs, companyId) {
+  const ids = [];
+  let after;
+  do {
+    const q = new URLSearchParams({ limit: "500" });
+    if (after) q.set("after", after);
+    const page = await hs(`/crm/v4/objects/companies/${id(companyId)}/associations/notes?${q}`);
+    ids.push(...(page.results ?? []).map((r) => String(r.toObjectId)));
+    after = page.paging?.next?.after;
+  } while (after);
+  return ids;
+}
+
+// companies: [{ company_id, name, deal_id }]. Returns each with the deal's stage/amount/close date and its note ids.
+export async function hubspotSnapshot(base44, companies) {
+  const hs = await hubspotWriter(base44);
+  const { results } = await hs("/crm/v3/pipelines/deals");
+  const labels = new Map(results.flatMap((p) => p.stages.map((s) => [s.id, s.label])));
+  const dealIds = companies.map((c) => c.deal_id).filter(Boolean).map(id);
+  const deals = new Map();
+  for (let i = 0; i < dealIds.length; i += 100) {
+    const body = { properties: ["dealstage", "amount", "closedate"], inputs: dealIds.slice(i, i + 100).map((d) => ({ id: d })) };
+    for (const d of (await hs("/crm/v3/objects/deals/batch/read", { method: "POST", body })).results) deals.set(String(d.id), d.properties);
+  }
+  const out = [];
+  for (const c of companies) {
+    const d = c.deal_id ? deals.get(String(c.deal_id)) : null;
+    out.push({
+      company_id: id(c.company_id), name: c.name,
+      deal_id: d ? String(c.deal_id) : null,
+      deal_stage_id: d?.dealstage ?? null,
+      deal_stage: d ? labels.get(d.dealstage) ?? null : null,
+      amount: d?.amount || null,
+      close_date: d?.closedate || null,
+      note_ids: await noteIds(hs, c.company_id),
+    });
+  }
+  return { hs, companies: out };
+}
+
+export const deleteNote = (hs, noteId) => hs(`/crm/v3/objects/notes/${id(noteId)}`, { method: "DELETE" });
+
+export const restoreDeal = (hs, base) =>
+  patchDeal(hs, base.deal_id, { dealstage: base.deal_stage_id, amount: base.amount ?? "", closedate: base.close_date ?? "" });
+
+// Which deal fields differ between live and baseline.
+export function dealDiff(base, live) {
+  const out = [];
+  if (base.deal_stage_id !== live.deal_stage_id) out.push({ field: "deal stage", from: live.deal_stage, to: base.deal_stage });
+  if ((Number(base.amount) || null) !== (Number(live.amount) || null)) out.push({ field: "amount", from: live.amount, to: base.amount });
+  if ((Date.parse(base.close_date) || null) !== (Date.parse(live.close_date) || null)) out.push({ field: "close date", from: live.close_date?.slice(0, 10), to: base.close_date?.slice(0, 10) });
+  return out;
+}

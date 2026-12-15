@@ -1,3 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { RegisterPage } from "@/components/auth/RegisterPage";
-export const Route = createFileRoute("/register")({ ssr: false, component: RegisterPage });
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+// The app is private and Okta-only: no self-registration. Anyone landing here goes to sign-in.
+export const Route = createFileRoute("/register")({
+  beforeLoad: () => {
+    throw redirect({ to: "/login" });
+  },
+});

@@ -1,87 +1,101 @@
 # Onboarding Tracker — Architecture
 
-_Last reviewed: 2026-11-23. Update this file using [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) on every release._
+_Last reviewed: 2026-12-15. Update this file using [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) on every release._
 
 ## 1. System overview
 
-An internal tool for customer success teams. Monday.com is the source of truth for rollouts; the app keeps a local copy in Base44 entities, which the dashboard, account pages, and AI assistant read. Permitted users can push a few changes back to Monday.com.
+An internal command center for the customer success team that **replaces HubSpot and Monday.com for daily work**. Every routine action happens in the app and is written back to the system that owns the data:
+
+- **HubSpot (portal 149994121)** owns companies, owners and deals.
+- **Monday.com (board 18441069410 + subitems board 18441070156)** owns rollout milestones and tasks.
 
 ```
-Monday.com board ──(every 15 min + manual sync)──▶ Base44 entities ──▶ Dashboard / Account pages
-        ▲                                               │          └──▶ AI assistant (onboarding_assistant)
-        └──── write-back (stage, plan health, ──────────┘
-              group, task status) + attribution comment
+HubSpot ──(sync every 15 min)──┐                       ┌──▶ Dashboard / Accounts / Automations / Admin
+Monday ──(sync + live webhook)─┼──▶ Base44 entities ───┼──▶ AI assistant (in-app + WhatsApp)
+          ▲          ▲         │                       │
+          └── write-back (upstream first, then local) ◀┘  + ChangeLog / Activity / automations
 ```
 
-Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, database, workflows, agents).
+Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, database, workflows, agents). All upstream calls run server-side only.
 
-## 2. Capability status
+## 2. Authentication and roles
 
-| Capability | Status |
-|---|---|
-| Base44 login, roles (admin / lead / user), record access rules | Implemented |
-| Monday.com scheduled + manual sync | Implemented |
-| Write-back to Monday.com with attribution + ChangeLog | Implemented |
-| Dashboard and account pages from local data | Implemented |
-| AI assistant over synced data (in-app) | Implemented |
-| Usage data (UsageWeekly) | Partial — entity and charts exist, no automated import source |
-| Webhook events / Releases | Partial — entities and admin tables exist, nothing writes to them yet |
-| SSO | Not planned |
-| WhatsApp channel, GitHub CI/CD | Not implemented |
+- The app is **private**: only invited users, signing in through workspace SSO (Okta). `/register` redirects to `/login`; there is no self-registration.
+- Pages under `src/routes/_authed/` are gated by `requireSignedIn`.
+- Roles: `admin`, `lead`, `user`. Lead access is scoped by the user's `team` field (set manually on the user).
 
-## 3. Authentication and access control
+## 3. Data model and RLS
 
-- Sign-in is Base44 auth (email/password, Google). Pages under `src/routes/_authed/` are gated by `requireSignedIn`.
-- Roles: `admin`, `lead`, `user`. A user's `team` field on the User record scopes lead access and **must be set manually**.
-- Row-level security (read) on Account, OnboardingTask, UsageWeekly: owning CSM (`csm_email` = user email), OR a `lead` of the same `team`, OR an `admin`. Create/update are admin-only at the database level; delete is disabled.
-- MondayGroup: readable by all roles. ChangeLog, SyncRun, WebhookEvent, Release, MondayBoardConfig: admin-only.
-- Edit rights (`src/lib/permissions.js` → `canEditRecord`): admin, owning CSM, or a lead of the record's team; never for archived records or records without a Monday item id. Checked in the UI and again on the server.
-- The Admin page (`/admin`) shows an "Admins only" screen to non-admins.
+| Entity | Purpose | Read | Write (clients) |
+|---|---|---|---|
+| Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same team, or admin | none (server only) |
+| OnboardingTask | Monday subitems; owners/team copied from the account | same as Account | none |
+| Activity | Notes and system events per account; owners copied | same as Account | none |
+| AutomationRun | One row per rule run; owners copied | same as Account | none |
+| Notification | In-app notifications | recipient or admin | recipient may change `read` only |
+| AutomationRule | R1–R4 definitions + on/off | any signed-in role | admin may update |
+| ChangeLog | Audit of every write-back (who, field, old, new, target system) and demo resets | admin | admin |
+| SyncRun, WebhookEvent, Release, MondayBoardConfig, MondayWebhook | Operational records | admin | admin |
+| MondayGroup | Board groups | all roles | admin |
+| DemoBaseline | Latest demo snapshot (Monday + HubSpot) | admin | none (server only) |
 
-## 4. Monday.com integration
+Server code reads records **as the caller** (so RLS decides access) before it switches to the service role for the write. Owner copies on tasks, activities and runs are refreshed by every HubSpot sync, so access follows ownership changes.
 
-- **Credentials:** `MONDAY_API_TOKEN` secret, used only server-side (`src/lib/mondaySync.server.js`, `src/lib/monday.server.js`). One shared token — all Monday.com actions run as that token's owner.
-- **Board:** `18441069410`, set in `MONDAY_SYNC_CONFIG` together with the column → field mapping. Admin settings validate/save a board (`MondayBoardConfig`).
-- **Mapping:** board items → `Account`; subitems → `OnboardingTask` (inheriting the account's `csm_email` and `team`); board groups → `MondayGroup`.
+## 4. Sync (upstream → app)
 
-### Sync (Monday → app)
-1. Trigger: workflow **Monday Sync** (cron `*/15 * * * *`, Asia/Jerusalem) calls `POST /api/monday-sync`, or an admin clicks Sync now (`src/lib/monday-fns.js`). The route requires a signed-in admin.
-2. `runMondaySync` pages through the board, checks required columns exist, maps values.
-3. Upsert by `monday_item_id` (bulk, chunked). Records no longer on the board get `is_archived: true` (never deleted). Sample accounts without a Monday id are deleted.
-4. A `SyncRun` record is always written with status, rows read/written, and error.
+- **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, CS team, Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`.
+- **Monday.com** (`src/lib/mondaySync.server.js`): items → Account rollout fields (by domain), subitems → OnboardingTask, groups → MondayGroup. Records no longer on the board are archived, never deleted.
+- Both run every 15 minutes (workflows **HubSpot Sync**, **Monday Sync**, admin-only routes) or from the Admin page, write one `SyncRun`, then copy owners and recompute `attention_flag` / `attention_reason` server-side.
 
-### Write-back (app → Monday)
-Server functions in `src/lib/edit-fns.js`: `updateAccountField` (stage, plan health), `moveAccountGroup`, `updateTaskStatus`.
-1. Validate input (zod enums), load the record **as the caller** (RLS applies), check `canEditRecord`.
-2. Push to Monday.com first, in one request: change the column / move group **and** post an update: `"<Field> changed to "<value>" by <name> via Onboarding Tracker"`.
-3. Only if Monday.com accepts: update the local record and create a `ChangeLog` entry (who, when, from, to).
-If Monday.com rejects, nothing is saved locally and the user sees the error.
+## 5. Write-back (app → upstream)
 
-## 5. Data paths for the dashboard and AI assistant
+Shared action modules used by both the UI and the assistant: `accountActions.server.js` (note, add task, start rollout), `dealActions.server.js` (deal stage/amount/close date), `taskActions.server.js` (task status/due date), plus `edit-fns.js` (stage, plan health, group) and `rollout-fns.js` (rollout dates).
 
-- Dashboard, account list/detail, board panels read **only local entities** via the browser SDK, so RLS limits each user to their records. Board aggregation lives in `src/lib/boardSummary.js`. The header shows "Data as of" = last successful SyncRun.
-- AI assistant `onboarding_assistant` (`base44/agents/`): read-only access to Account, OnboardingTask, UsageWeekly, plus `/api/agent/monday-board` (signed-in callers; summary built from local entities). It never calls Monday.com directly and cannot edit data.
+Every action:
+1. Gets the caller with `base44.auth.me()`; reads the record as the caller (not found → 404).
+2. Checks `canEditRecord` (admin, the account's CSM/AE/SE, or a lead of its team) or `canEditDeal` (admin, AE owner, or lead of the team). The same functions drive the UI.
+3. Writes to HubSpot/Monday.com **first** (only the approved portal/boards, checked on each call); on failure nothing changes locally and the user sees a short generic message.
+4. Updates the entity from the upstream response and writes `ChangeLog` (and `Activity` for notes and rollouts).
 
-## 6. Webhooks and events
+`startRollout` is race-safe: it claims the account (`rollout_status = creating`) before calling Monday.com, stores the item id right after creating it, and releases the claim on failure.
 
-No inbound webhooks are active. Monday.com changes arrive only via the 15-minute sync, so data may be up to ~15 minutes stale. `WebhookEvent` and `Release` exist for future use.
+## 6. Automations
 
-## 7. Error handling and logging
+| Rule | Trigger | Action |
+|---|---|---|
+| R1 Start rollout on Closed Won | Deal becomes Closed Won (in the app or detected by the HubSpot sync) and no rollout | Runs the start-rollout logic as the system; notifies CSM and AE |
+| R2 Attention alert | `attention_flag` turns on or the reason changes | In-app + email to CSM, AE, SE (owners only), deduplicated |
+| R3 Overdue task digest | Daily 08:00 Asia/Jerusalem (workflow) or Admin button | One notification + email per owner listing overdue tasks |
+| R4 Monday.com live updates | Monday webhook (`change_column_value`, `create_item`) | Re-reads the item from Monday.com, updates the account/task, recomputes attention |
 
-| Situation | Behavior |
-|---|---|
-| Monday rate limit / complexity / concurrency | Retries with `retry-after` or backoff, up to `maxRetries`, then fails the run |
-| Missing mapped columns, API errors | Sync fails with a readable message in `SyncRun.error` |
-| Unexpected save error during sync | Run marked failed: "Unexpected error while saving records" (partial writes possible) |
-| Write-back rejected by Monday | Error returned to user; no local change, no ChangeLog |
-| Not allowed to edit | 403; record not visible → 404 |
+Each run writes an `AutomationRun`. Disabled rules record "skipped". The webhook receiver lives at `/api/public-routes/monday-webhook/<secret>` (secret `MONDAY_WEBHOOK_SECRET`, constant-time compare); the payload is never trusted (only the item id is used). Deliveries caused by the app's own write-backs (a ChangeLog row for that item in the last 3 minutes) or by a running demo reset are ignored.
 
-Where to look: Admin page (Sync runs, Change log), Workflows tab (Monday Sync runs), Base44 Logs.
+## 7. AI assistant (`onboarding_assistant`)
 
-## 8. Known limitations
+- Acts as the signed-in user, in the app and on WhatsApp. Memory is **per user only**.
+- Read-only entity tools: Account, OnboardingTask, Activity, AutomationRun. Route tools (all `requireUserRoute`, under `/api/agent/`): `my_notifications` (caller's own only), `get_deal_stages`, and the write tools `log_note`, `add_task`, `update_task`, `update_deal`, `start_rollout`. Write tools call the same shared action modules as the UI, so permissions, upstream-first writes and logging are identical.
+- **Confirmation rule:** before any change the assistant restates account, field, old value and new value and asks for "yes"; it calls the tool only after an explicit yes in the next message, one change per yes. Write tools also require `confirmed: true`. This is enforced by the assistant's instructions; the server cannot see the user's reply.
+- Never reveals email addresses; says "I cannot find that account" when nothing matches; reports success only when the tool returned `success: true`.
 
-- Single shared Monday.com token; Monday activity shows the token owner (the comment names the real user).
-- Up to ~15 minutes of staleness; no real-time webhooks.
-- Lead access depends on manually set `team`; CSM access depends on `csm_email` matching the login email exactly.
-- Failed syncs are not alerted — check the Admin page.
-- No automated usage import; no WhatsApp; no CI/CD.
+## 8. Demo reset (Admin page)
+
+- **Save baseline** (`saveDemoBaseline`, admin only): reads live every item (stage, plan health, kickoff, go-live, group) and subitem (parent, status, due date) on the board, and for each HubSpot company matching an Account its deal (stage, amount, close date) and note ids. Only the latest baseline is kept.
+- **Preview reset** (`resetDemo` mode `preview`): compares live upstream with the baseline and lists the plan; changes nothing.
+- **Apply reset** (`resetDemo` mode `apply`, requires typing RESET): deletes Monday items/subitems not in the baseline, restores changed columns, deletes HubSpot notes not in the baseline on baseline companies, restores deal fields; then deletes Activity, AutomationRun, Notification and WebhookEvent rows created after the baseline, adds one "Demo reset" ChangeLog row, runs both syncs and recomputes attention.
+- Guardrails: only board 18441069410, subitems board 18441070156 and portal 149994121; never HubSpot contacts; refuses apply without a baseline, without a preview in the last 10 minutes, or if the plan deletes more than 40 upstream objects. Live-update deliveries during the reset are ignored.
+
+## 9. Security checks
+
+- Every server function/route identifies the caller (`requireUser` / `requireUserRoute` / `getCaller`); admin operations also require `role === "admin"`. Only webhook routes are public, and they verify a secret.
+- Records are read as the caller before any service-role write; errors from HubSpot/Monday.com are never shown to users.
+- Upstream writes are limited to the approved HubSpot portal (checked via account-info on every write client) and the two Monday boards (each item's board is checked before writing).
+- `getLastSyncTime` is available to any signed-in user and returns only a timestamp.
+- Secrets: `MONDAY_API_TOKEN`, `MONDAY_WEBHOOK_SECRET` (server-only). HubSpot uses the app's shared connector.
+- CI (GitHub Actions) runs lint, build and an RLS check; PRs use the template in `.github/`.
+
+## 10. Known limitations
+
+- Monday.com activity is attributed to the token owner (comments name the real user).
+- Lead access depends on a manually set `team` on the user.
+- The assistant's confirmation rule is instruction-based.
+- Items or subitems deleted upstream after the baseline can't be recreated by the demo reset (they are listed in the preview).
