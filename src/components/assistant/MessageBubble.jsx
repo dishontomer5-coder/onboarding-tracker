@@ -4,9 +4,18 @@ import { cn } from "@/lib/utils";
 
 const RUNNING = ["pending", "running", "in_progress"];
 
+// Message content can be a string or a list of parts; show only the text.
+function textOf(content) {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) return content.map((p) => (typeof p === "string" ? p : p?.text ?? "")).join("");
+  return content?.text ?? "";
+}
+
 export default function MessageBubble({ message }) {
   const isUser = message.role === "user";
   const busy = message.tool_calls?.some((t) => RUNNING.includes(t.status));
+  const text = textOf(message.content).trim();
+  if (!text && !busy) return null;
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
       <div className={cn("max-w-[85%] rounded-lg px-3 py-2 text-sm", isUser ? "bg-[#2563EB] text-white" : "border border-border bg-white")}>
@@ -15,9 +24,9 @@ export default function MessageBubble({ message }) {
             <Loader2 className="h-3 w-3 animate-spin" /> Looking up records…
           </p>
         )}
-        {message.content && (isUser ? <p className="whitespace-pre-wrap">{message.content}</p> : (
+        {text && (isUser ? <p className="whitespace-pre-wrap">{text}</p> : (
           <div className="prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1">
-            <ReactMarkdown>{message.content}</ReactMarkdown>
+            <ReactMarkdown>{text}</ReactMarkdown>
           </div>
         ))}
       </div>

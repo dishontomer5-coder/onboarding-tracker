@@ -119,7 +119,11 @@ async function upsertByMondayId(entity, rows) {
 }
 
 const CLAIM_TTL_MS = 10 * 60 * 1000;
-const CLEARED = { has_rollout: false, monday_item_id: null, monday_group_id: null, monday_group: null, rollout_status: null, rollout_claimed_at: null };
+const CLEARED = {
+  has_rollout: false, monday_item_id: null, monday_group_id: null, monday_group: null, rollout_status: null, rollout_claimed_at: null,
+  // The rollout's own values come from the deleted item too, so they go with it.
+  stage: null, plan_health: null, kickoff_date: null, target_go_live: null,
+};
 
 // An account whose item is no longer on the board loses all its rollout fields, so nothing points at a
 // deleted item. A rollout being created right now (fresh claim) is left alone.
