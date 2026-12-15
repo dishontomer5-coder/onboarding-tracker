@@ -6,14 +6,15 @@ const SUGGESTIONS = ["Which of my accounts need attention?", "What tasks are ove
 
 // Presentational chat; the conversation itself lives in useAssistantSession (owned by the app shell).
 export default function AssistantChat({ session }) {
-  const { items, send, sending, error, started } = session;
+  const { items, messages, send, sending, error, started } = session;
   const [text, setText] = useState("");
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
+  // Follow new messages and streamed growth of the latest answer (messages changes on every update).
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [items.length]);
+  }, [messages, items.length]);
 
   // Focus the input on desktop only; on phones it would pop the keyboard over the suggestions.
   useEffect(() => {

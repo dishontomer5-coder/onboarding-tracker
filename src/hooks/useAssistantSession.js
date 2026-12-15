@@ -54,6 +54,10 @@ export default function useAssistantSession() {
       await base44.agents.addMessage(convo, { role: "user", content });
       return true;
     } catch {
+      // Drop the failed question so a retry doesn't show it twice and shift every later answer.
+      const i = sentRef.current.lastIndexOf(content);
+      if (i >= 0) sentRef.current.splice(i, 1);
+      setMessages((m) => [...m]);
       setError("The message didn't go through. Try again.");
       return false;
     } finally {
@@ -61,5 +65,5 @@ export default function useAssistantSession() {
     }
   }, [conversation, sending]);
 
-  return { items: withQuestions(messages, sentRef.current), send, sending, error, started: sentRef.current.length > 0 };
+  return { items: withQuestions(messages, sentRef.current), messages, send, sending, error, started: sentRef.current.length > 0 };
 }

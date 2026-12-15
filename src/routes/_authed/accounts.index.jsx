@@ -40,7 +40,7 @@ function AccountsPage() {
         </form>
       </div>
       <Panel title={q ? `Results for “${q}”` : "All accounts"} subtitle={query.isSuccess ? `${accounts.length}${query.hasNextPage ? "+" : ""} ${accounts.length === 1 ? "account" : "accounts"}` : undefined}>
-        {query.isPending ? <LoadingRows rows={5} /> : query.isError ? <ErrorState title="Couldn't load accounts" onRetry={() => query.refetch()} /> : accounts.length === 0 ? (
+        {query.isPending ? <LoadingRows rows={5} /> : query.isLoadingError ? <ErrorState title="Couldn't load accounts" onRetry={() => query.refetch()} /> : accounts.length === 0 ? (
           <EmptyRow>
             {q ? <>No accounts match “{q}”. <Link to="/accounts" className="font-medium text-primary hover:underline">Show all accounts</Link></> : "No accounts to show yet. Accounts appear here after the next HubSpot sync."}
           </EmptyRow>

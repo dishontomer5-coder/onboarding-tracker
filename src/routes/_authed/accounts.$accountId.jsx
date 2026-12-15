@@ -38,10 +38,10 @@ function BackLink() {
 function AccountDetail() {
   const { accountId } = Route.useParams();
   const { user } = Route.useRouteContext();
-  const { data: account, isPending, isError, refetch } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
+  const { data: account, isPending, isLoadingError, refetch } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
 
   if (isPending) return <LoadingRows rows={6} />;
-  if (isError) {
+  if (isLoadingError) {
     return (
       <div className="space-y-4">
         <BackLink />

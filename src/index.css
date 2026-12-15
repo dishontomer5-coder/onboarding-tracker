@@ -80,7 +80,7 @@
   }
 
   /* Keyboard focus for every hand-rolled link/button (shadcn components set their own ring). */
-  :where(a, button, summary, [role="button"], [tabindex]):focus-visible {
+  :where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
     border-radius: 4px;
