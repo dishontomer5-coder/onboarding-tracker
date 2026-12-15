@@ -1,24 +1,24 @@
 import { secrets } from "base44:runtime";
 import { PLAN_HEALTH, STAGES } from "@/lib/constants";
+import { SyncError, changed, listAll, normDomain, recordSyncRun, sleep, upsertAccounts, writeAll } from "@/lib/syncUtils.server";
+import { computeAttention, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 
-// mondaySync: copies one monday.com board into Account (items) and OnboardingTask (subitems).
+export { SyncError };
+
+// mondaySync: rollout work from one monday.com board. Items update the Monday.com fields of the
+// Account with the same domain; subitems become OnboardingTask records.
 export const MONDAY_SYNC_CONFIG = {
   apiUrl: "https://api.monday.com/v2",
   boardId: "18441069410",
   pageSize: 100,
   maxRetries: 3,
-  // monday column id -> entity field (id and name are mapped separately)
+  // monday column id -> field (id and name are mapped separately). domain is used only to match the Account.
   account: {
-    email_mm9bzahd: "csm_email",
-    dropdown_mm9b8rk3: "team",
     color_mm9bweph: "stage",
     color_mm9b712: "plan_health",
     date_mm9bmhc2: "kickoff_date",
     date_mm9brrv1: "target_go_live",
-    text_mm9bhycj: "hubspot_company_id",
     text_mm9b3skz: "domain",
-    text_mm9bvkd7: "base44_workspace_id",
-    color_mm9byq1c: "customer_status",
   },
   task: {
     email_mm9b9p2: "owner_email",
@@ -34,10 +34,6 @@ const DATE_FIELDS = new Set(["kickoff_date", "target_go_live", "due_date"]);
 const ITEM_FIELDS = "id name group { id title } column_values { id text } subitems { id name column_values { id text } }";
 const FIRST_PAGE = `query ($board: [ID!]) { boards(ids: $board) { groups { id title } items_page(limit: ${C.pageSize}) { cursor items { ${ITEM_FIELDS} } } } }`;
 const NEXT_PAGE = `query ($cursor: String!) { next_items_page(limit: ${C.pageSize}, cursor: $cursor) { cursor items { ${ITEM_FIELDS} } } }`;
-
-// Messages we write ourselves; monday.com's own error text is never stored or returned.
-export class SyncError extends Error {}
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function monday(query, variables) {
   const token = secrets.get("MONDAY_API_TOKEN");
@@ -103,22 +99,8 @@ function mapColumns(columnValues, map) {
   return out;
 }
 
-async function listAll(entity) {
-  const all = [];
-  let cursor;
-  do {
-    const page = await entity.filter({}, { limit: 500, cursor });
-    all.push(...page.items);
-    cursor = page.has_more ? page.next_cursor : null;
-  } while (cursor);
-  return all;
-}
-
-const chunks = (arr) => Array.from({ length: Math.ceil(arr.length / 500) }, (_, i) => arr.slice(i * 500, i * 500 + 500));
-const changed = (record, patch) => Object.entries(patch).some(([k, v]) => (record[k] ?? null) !== (v ?? null));
-
-// Upsert rows by monday_item_id and archive records no longer on the board. Returns rows written.
-async function upsert(entity, rows, newDefaults) {
+// Upsert tasks/groups by monday_item_id and archive records no longer on the board. Returns rows written.
+async function upsertByMondayId(entity, rows) {
   const existing = await listAll(entity);
   const byMonday = new Map(existing.filter((r) => r.monday_item_id).map((r) => [r.monday_item_id, r]));
   const onBoard = new Set(rows.map((r) => r.monday_item_id));
@@ -127,64 +109,38 @@ async function upsert(entity, rows, newDefaults) {
   for (const row of rows) {
     const record = byMonday.get(row.monday_item_id);
     const patch = { ...row, is_archived: false };
-    if (!record) creates.push({ ...patch, ...newDefaults });
+    if (!record) creates.push(patch);
     else if (changed(record, patch)) updates.push({ id: record.id, ...patch });
   }
   for (const r of existing) {
     if (r.monday_item_id && !onBoard.has(r.monday_item_id) && !r.is_archived) updates.push({ id: r.id, is_archived: true });
   }
-  for (const c of chunks(creates)) await entity.bulkCreate(c);
-  for (const u of chunks(updates)) await entity.bulkUpdate(u);
-  return creates.length + updates.length;
+  return writeAll(entity, creates, updates);
 }
 
 export async function runMondaySync(base44) {
-  const db = base44.asServiceRole.entities;
-  const started_at = new Date().toISOString();
-  let rows_read = 0;
-  let rows_written = 0;
-  let error = null;
-  try {
+  return recordSyncRun(base44, "monday", async (db, stats) => {
     const { items, groups } = await fetchBoardItems();
-    rows_read = items.reduce((n, i) => n + 1 + (i.subitems?.length ?? 0), 0);
+    stats.rows_read = items.reduce((n, i) => n + 1 + (i.subitems?.length ?? 0), 0);
     assertColumns(items);
 
-    const accounts = items.map((i) => ({
-      monday_item_id: i.id,
-      account_name: i.name,
-      monday_group_id: i.group?.id ?? null,
-      monday_group: i.group?.title ?? null,
-      ...mapColumns(i.column_values, C.account),
-    }));
-    const tasks = items.flatMap((i, idx) =>
-      (i.subitems ?? []).map((s) => ({
-        monday_item_id: s.id,
-        title: s.name,
-        account_monday_item_id: i.id,
-        ...mapColumns(s.column_values, C.task),
-        csm_email: accounts[idx].csm_email,
-        team: accounts[idx].team,
-      })),
+    const accounts = items.flatMap((i) => {
+      const { domain, ...fields } = mapColumns(i.column_values, C.account);
+      const d = normDomain(domain);
+      if (!d) return [];
+      const patch = { monday_item_id: i.id, monday_group_id: i.group?.id ?? null, monday_group: i.group?.title ?? null, ...fields, has_rollout: true };
+      return [{ domain: d, patch, create: { account_name: i.name, in_hubspot: false } }];
+    });
+    const tasks = items.flatMap((i) =>
+      (i.subitems ?? []).map((s) => ({ monday_item_id: s.id, title: s.name, account_monday_item_id: i.id, ...mapColumns(s.column_values, C.task) })),
     );
 
-    rows_written += await upsert(db.Account, accounts, { usage_health: "No data", risk_flag: false });
-    rows_written += await upsert(db.OnboardingTask, tasks, {});
-    rows_written += await upsert(db.MondayGroup, groups.map((g, position) => ({ monday_item_id: g.id, title: g.title, position })), {});
-
-    const samples = (await listAll(db.Account)).filter((a) => !a.monday_item_id);
-    for (const a of samples) await db.Account.delete(a.id);
-    rows_written += samples.length;
-  } catch (err) {
-    error = err instanceof SyncError ? err.message : "Unexpected error while saving records";
-  }
-  const run = await db.SyncRun.create({
-    source: "monday",
-    started_at,
-    finished_at: new Date().toISOString(),
-    status: error ? "failed" : "success",
-    rows_read,
-    rows_written,
-    error,
+    stats.rows_written += await upsertAccounts(db, accounts, {
+      markMissing: (r) => (r.has_rollout !== false ? { has_rollout: false } : null),
+    });
+    stats.rows_written += await upsertByMondayId(db.OnboardingTask, tasks);
+    stats.rows_written += await upsertByMondayId(db.MondayGroup, groups.map((g, position) => ({ monday_item_id: g.id, title: g.title, position })));
+    stats.rows_written += await copyOwnersToTasks(db);
+    stats.rows_written += await computeAttention(db);
   });
-  return { ok: !error, run };
 }

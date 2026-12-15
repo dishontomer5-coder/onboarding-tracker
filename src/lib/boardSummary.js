@@ -8,12 +8,12 @@ const countsFor = (labels, rows, field) =>
 // as the signed-in user, so row-level security decides what each person sees.
 export async function loadBoardSummary(entities, itemLimit = 10) {
   const today = todayISO();
-  const active = { is_archived: { $ne: true } };
+  const active = { has_rollout: true }; // accounts on the monday.com board
   const [rollouts, live, pastGoLive, overdueTasks, stages, health, recent] = await Promise.all([
     entities.Account.count(active),
     entities.Account.count({ ...active, stage: "Live" }),
     entities.Account.count({ ...active, target_go_live: { $lt: today }, stage: { $ne: "Live" } }),
-    entities.OnboardingTask.count({ ...active, due_date: { $lt: today }, status: { $ne: "Done" } }),
+    entities.OnboardingTask.count({ is_archived: { $ne: true }, due_date: { $lt: today }, status: { $ne: "Done" } }),
     entities.Account.aggregate({ query: active, groupBy: "stage" }),
     entities.Account.aggregate({ query: active, groupBy: "plan_health" }),
     entities.Account.filter(active, { sort: "-updated_date", limit: itemLimit }),

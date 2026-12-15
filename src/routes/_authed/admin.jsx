@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import AdminTable from "@/components/admin/AdminTable";
 import MondaySettings from "@/components/monday/MondaySettings";
-import MondaySyncPanel from "@/components/monday/MondaySyncPanel";
+import SyncPanel from "@/components/admin/SyncPanel";
+import { runHubspotSyncNow } from "@/lib/hubspot-fns";
+import { runMondaySyncNow } from "@/lib/monday-fns";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { formatDateTime } from "@/lib/constants";
 
@@ -60,7 +62,8 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">Admin</h1>
-      <MondaySyncPanel />
+      <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} />
+      <SyncPanel title="Monday.com sync" source="monday" buttonLabel="Sync Monday.com now" runFn={runMondaySyncNow} />
       <MondaySettings />
       <AdminTable title="Change log" entity="ChangeLog" sort="-changed_at" columns={CHANGE_COLUMNS} />
       <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} />

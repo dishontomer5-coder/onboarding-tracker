@@ -1,16 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { assertAdmin } from "@/lib/admin-guard";
 import { fetchBoard, getBoardConfig } from "@/lib/monday.server";
 import { runMondaySync } from "@/lib/mondaySync.server";
-
-const assertAdmin = (user) => {
-  if (user.role !== "admin") {
-    setResponseStatus(403);
-    throw Object.assign(new Error("Admins only"), { status: 403 });
-  }
-};
 
 // "Data as of": only the finish time of the last successful sync (SyncRun itself stays admin-only).
 export const getLastSyncTime = createServerFn({ method: "GET" })

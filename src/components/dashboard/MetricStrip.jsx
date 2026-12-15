@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const CELLS = [
   { key: "inOnboarding", label: "Accounts in onboarding", icon: Building2 },
-  { key: "atRisk", label: "Accounts at risk", icon: AlertTriangle, alert: true },
+  { key: "atRisk", label: "Need attention", icon: AlertTriangle, alert: true },
   { key: "pastTarget", label: "Go-live missed", icon: CalendarX },
   { key: "overdue", label: "Overdue tasks", icon: Clock },
 ];

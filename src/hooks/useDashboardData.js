@@ -9,14 +9,15 @@ const toRows = (res, key) =>
 async function loadDashboard() {
   const today = todayISO();
   const { Account, OnboardingTask } = base44.entities;
-  const live = { is_archived: { $ne: true } }; // archived records are ignored everywhere
+  const live = { is_archived: { $ne: true } }; // archived tasks are ignored everywhere
+  const rollout = { has_rollout: true }; // accounts on the monday.com board
   const overdueQuery = { ...live, due_date: { $lt: today }, status: { $ne: "Done" } };
   const [inOnboarding, stages, health, risk, pastTarget, overdueCount, overdue, blockers] = await Promise.all([
-    Account.count({ ...live, stage: { $ne: "Live" } }),
-    Account.aggregate({ query: live, groupBy: "stage" }),
-    Account.aggregate({ query: live, groupBy: "plan_health" }),
-    Account.filter({ ...live, risk_flag: true }, { sort: "target_go_live", limit: 50 }),
-    Account.filter({ ...live, target_go_live: { $lt: today }, stage: { $ne: "Live" } }, { sort: "target_go_live", limit: 50 }),
+    Account.count({ ...rollout, stage: { $ne: "Live" } }),
+    Account.aggregate({ query: rollout, groupBy: "stage" }),
+    Account.aggregate({ query: rollout, groupBy: "plan_health" }),
+    Account.filter({ attention_flag: true }, { sort: "deal_close_date", limit: 50 }),
+    Account.filter({ ...rollout, target_go_live: { $lt: today }, stage: { $ne: "Live" } }, { sort: "target_go_live", limit: 50 }),
     OnboardingTask.count(overdueQuery),
     OnboardingTask.aggregate({ query: overdueQuery, groupBy: "owner_email" }),
     OnboardingTask.aggregate({ query: { ...live, status: { $ne: "Done" }, blocker_type: { $exists: true } }, groupBy: "blocker_type" }),

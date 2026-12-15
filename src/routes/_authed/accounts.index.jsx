@@ -21,7 +21,7 @@ function AccountsPage() {
   const query = useInfiniteQuery({
     queryKey: ["accounts", q ?? ""],
     queryFn: ({ pageParam }) =>
-      base44.entities.Account.filter({ is_archived: { $ne: true }, ...(q ? { account_name: { $regex: escapeRegex(q), $options: "i" } } : {}) }, { sort: "account_name", limit: 50, cursor: pageParam }),
+      base44.entities.Account.filter({ ...(q ? { account_name: { $regex: escapeRegex(q), $options: "i" } } : {}) }, { sort: "account_name", limit: 50, cursor: pageParam }),
     initialPageParam: undefined,
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });
@@ -52,7 +52,7 @@ function AccountsPage() {
                   <span className="hidden w-40 text-sm text-muted-foreground lg:block">{a.stage ?? "—"}</span>
                   <span className="hidden w-32 text-sm text-muted-foreground md:block">{formatDate(a.target_go_live)}</span>
                   <StatusBadge value={a.plan_health} />
-                  {a.risk_flag && <StatusBadge value="Risk" tone="red" />}
+                  {a.attention_flag && <StatusBadge value="Attention" tone="red" />}
                 </Link>
               </li>
             ))}

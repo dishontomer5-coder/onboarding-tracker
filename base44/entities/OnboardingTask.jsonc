@@ -40,6 +40,12 @@
     "csm_email": {
       "type": "string"
     },
+    "ae_email": {
+      "type": "string"
+    },
+    "se_email": {
+      "type": "string"
+    },
     "team": {
       "type": "string"
     },
@@ -57,6 +63,12 @@
       "$or": [
         {
           "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
         },
         {
           "$and": [
@@ -77,16 +89,8 @@
         }
       ]
     },
-    "create": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
-    "update": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
+    "create": false,
+    "update": false,
     "delete": false
   }
 }

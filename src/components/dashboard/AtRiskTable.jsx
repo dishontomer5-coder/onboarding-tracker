@@ -4,11 +4,11 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 
 export default function AtRiskTable({ accounts, loading }) {
   return (
-    <Panel title="At-risk accounts" subtitle="Accounts with the risk flag set" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
+    <Panel title="Needs attention" subtitle="Flagged by the HubSpot and Monday.com syncs" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
       {loading ? (
         <LoadingRows />
       ) : accounts.length === 0 ? (
-        <EmptyRow>No accounts are flagged at risk.</EmptyRow>
+        <EmptyRow>No accounts need attention.</EmptyRow>
       ) : (
         <>
           <div className="hidden overflow-x-auto md:block">
@@ -18,7 +18,7 @@ export default function AtRiskTable({ accounts, loading }) {
                   <th className="px-4 py-2 font-medium">Account</th>
                   <th className="px-4 py-2 font-medium">Stage</th>
                   <th className="px-4 py-2 font-medium">Plan health</th>
-                  <th className="px-4 py-2 font-medium">Risk reason</th>
+                  <th className="px-4 py-2 font-medium">Reason</th>
                   <th className="px-4 py-2 font-medium">CSM</th>
                 </tr>
               </thead>
@@ -30,7 +30,7 @@ export default function AtRiskTable({ accounts, loading }) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.stage ?? "—"}</td>
                     <td className="px-4 py-2.5"><StatusBadge value={a.plan_health} /></td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{a.risk_reason ?? "—"}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{a.attention_reason || "—"}</td>
                     <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{a.csm_email ?? "—"}</td>
                   </tr>
                 ))}
@@ -45,7 +45,7 @@ export default function AtRiskTable({ accounts, loading }) {
                     <span className="font-medium">{a.account_name}</span>
                     <StatusBadge value={a.plan_health} />
                   </div>
-                  <p className="text-sm text-muted-foreground">{a.stage} · {a.risk_reason ?? "No reason given"}</p>
+                  <p className="text-sm text-muted-foreground">{a.stage ?? "No rollout"} · {a.attention_reason || "No reason given"}</p>
                 </Link>
               </li>
             ))}

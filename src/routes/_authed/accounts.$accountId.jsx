@@ -6,7 +6,6 @@ import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
 import { canEditRecord } from "@/lib/permissions";
 import AccountTasks from "@/components/account/AccountTasks";
-import UsageChart from "@/components/account/UsageChart";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { LoadingRows } from "@/components/ui-kit/Panel";
 
@@ -50,14 +49,13 @@ function AccountDetail() {
           <h1 className="text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight">{account.account_name}</h1>
           <StatusBadge value={account.stage} tone="blue" />
           <StatusBadge value={account.plan_health} />
-          {account.risk_flag && <StatusBadge value="Risk flagged" tone="red" />}
+          {account.attention_flag && <StatusBadge value="Needs attention" tone="red" />}
         </div>
-        {account.risk_flag && account.risk_reason && <p className="mt-2 text-sm text-[#991B1B]">{account.risk_reason}</p>}
+        {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-[#991B1B]">{account.attention_reason}</p>}
       </div>
       {canEditRecord(user, account) && <AccountEditControls account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
-          <UsageChart account={account} />
           <AccountTasks account={account} editable={canEditRecord(user, account)} />
         </div>
         <div className="min-w-0 lg:col-span-2">

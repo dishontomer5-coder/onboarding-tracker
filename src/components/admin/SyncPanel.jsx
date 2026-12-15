@@ -6,30 +6,30 @@ import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/constants";
-import { runMondaySyncNow } from "@/lib/monday-fns";
 
-export default function MondaySyncPanel() {
+// Latest run of one sync source plus a "sync now" button (admins only; the server checks too).
+export default function SyncPanel({ title, source, buttonLabel, runFn }) {
   const queryClient = useQueryClient();
-  const runSync = useServerFn(runMondaySyncNow);
+  const runSync = useServerFn(runFn);
   const latest = useQuery({
-    queryKey: ["latest-sync"],
-    queryFn: async () => (await base44.entities.SyncRun.list({ sort: "-started_at", limit: 1 })).items[0] ?? null,
+    queryKey: ["latest-sync", source],
+    queryFn: async () => (await base44.entities.SyncRun.filter({ source }, { sort: "-started_at", limit: 1 })).items[0] ?? null,
   });
   const mutation = useMutation({
     mutationFn: () => runSync(),
-    onSettled: () => ["latest-sync", "admin", "dashboard", "accounts", "tasks"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] })),
+    onSettled: () => ["latest-sync", "admin", "dashboard", "accounts", "account", "tasks"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] })),
   });
   const run = latest.data;
 
   const action = (
     <Button size="sm" onClick={() => mutation.mutate()} disabled={mutation.isPending}>
       <RefreshCw className={`h-4 w-4 ${mutation.isPending ? "animate-spin" : ""}`} />
-      {mutation.isPending ? "Syncing…" : "Sync Monday.com now"}
+      {mutation.isPending ? "Syncing…" : buttonLabel}
     </Button>
   );
 
   return (
-    <Panel title="Monday.com sync" subtitle="Runs automatically every 15 minutes" action={action}>
+    <Panel title={title} subtitle="Runs automatically every 15 minutes" action={action}>
       {latest.isPending ? <LoadingRows rows={1} /> : mutation.isError ? (
         <p className="px-4 py-6 text-sm text-[#991B1B]">The sync couldn't be started. Please try again.</p>
       ) : !run ? <EmptyRow>No sync has run yet.</EmptyRow> : (

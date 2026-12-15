@@ -2,6 +2,75 @@
   "name": "Account",
   "type": "object",
   "properties": {
+    "domain": {
+      "type": "string",
+      "description": "Company domain, lowercase and trimmed. One Account per domain."
+    },
+    "hubspot_record_id": {
+      "type": "string",
+      "description": "HubSpot company record id"
+    },
+    "account_name": {
+      "type": "string",
+      "description": "Customer company name (HubSpot)"
+    },
+    "customer_status": {
+      "type": "string",
+      "description": "Customer status (HubSpot)"
+    },
+    "team": {
+      "type": "string",
+      "description": "CS team (HubSpot)"
+    },
+    "csm_email": {
+      "type": "string",
+      "description": "CSM email (HubSpot)"
+    },
+    "ae_email": {
+      "type": "string",
+      "description": "AE email (HubSpot)"
+    },
+    "se_email": {
+      "type": "string",
+      "description": "SE email (HubSpot)"
+    },
+    "base44_workspace_id": {
+      "type": "string",
+      "description": "Base44 workspace id (HubSpot)"
+    },
+    "deal_name": {
+      "type": "string"
+    },
+    "deal_amount": {
+      "type": "number"
+    },
+    "deal_close_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "deal_stage": {
+      "type": "string"
+    },
+    "deal_type": {
+      "type": "string"
+    },
+    "deal_is_closed": {
+      "type": "boolean",
+      "description": "True when the selected HubSpot deal is closed"
+    },
+    "deal_is_closed_won": {
+      "type": "boolean"
+    },
+    "in_hubspot": {
+      "type": "boolean",
+      "default": false,
+      "description": "True while the company exists in HubSpot"
+    },
+    "hubspot_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last time the HubSpot sync wrote this record"
+    },
     "monday_item_id": {
       "type": "string",
       "description": "monday.com item id"
@@ -13,34 +82,6 @@
     "monday_group": {
       "type": "string",
       "description": "monday.com group title"
-    },
-    "account_name": {
-      "type": "string",
-      "description": "Customer company name"
-    },
-    "hubspot_company_id": {
-      "type": "string",
-      "description": "HubSpot company id"
-    },
-    "domain": {
-      "type": "string",
-      "description": "Company domain"
-    },
-    "base44_workspace_id": {
-      "type": "string",
-      "description": "Base44 workspace id"
-    },
-    "customer_status": {
-      "type": "string",
-      "description": "Customer status"
-    },
-    "csm_email": {
-      "type": "string",
-      "description": "Owning CSM email"
-    },
-    "team": {
-      "type": "string",
-      "description": "CS team"
     },
     "stage": {
       "type": "string",
@@ -82,30 +123,19 @@
       "type": "string",
       "format": "date"
     },
-    "usage_health": {
-      "type": "string",
-      "enum": [
-        "Adopting",
-        "Silent",
-        "No data"
-      ],
-      "enumColors": [
-        "green",
-        "yellow",
-        "gray"
-      ]
-    },
-    "risk_flag": {
-      "type": "boolean",
-      "default": false
-    },
-    "risk_reason": {
-      "type": "string"
-    },
-    "is_archived": {
+    "has_rollout": {
       "type": "boolean",
       "default": false,
-      "description": "True when the item is no longer on the monday.com board"
+      "description": "True while the account is on the monday.com board"
+    },
+    "attention_flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Computed at the end of each sync"
+    },
+    "attention_reason": {
+      "type": "string",
+      "description": "Computed at the end of each sync"
     }
   },
   "required": [
@@ -116,6 +146,12 @@
       "$or": [
         {
           "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
         },
         {
           "$and": [
@@ -136,16 +172,8 @@
         }
       ]
     },
-    "create": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
-    "update": {
-      "user_condition": {
-        "role": "admin"
-      }
-    },
+    "create": false,
+    "update": false,
     "delete": false
   }
 }
