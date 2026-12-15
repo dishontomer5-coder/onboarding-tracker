@@ -5,14 +5,13 @@ import MessageBubble from "@/components/assistant/MessageBubble";
 
 const AGENT = "onboarding_assistant";
 
-// The live subscription can deliver only the assistant's messages. When it has no user messages,
-// put each question the user typed before the assistant turn (agent_loop_id) that answers it.
+// The live subscription does not reliably include the user's own messages, so show the questions
+// typed in this session, each before the assistant turn (agent_loop_id) that answers it.
 function withQuestions(messages, sent) {
-  if (messages.some((m) => m.role === "user")) return messages;
   const out = [];
   let u = 0;
   let loop;
-  for (const m of messages) {
+  for (const m of messages.filter((x) => x.role !== "user")) {
     const key = m.agent_loop_id ?? "single";
     if (key !== loop) {
       if (u < sent.length) out.push({ role: "user", content: sent[u++] });
