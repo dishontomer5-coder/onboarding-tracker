@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
 import EditableSelect from "@/components/account/EditableSelect";
+import RolloutDatesForm from "@/components/account/RolloutDatesForm";
 import { PLAN_HEALTH, STAGES } from "@/lib/constants";
 import { moveAccountGroup, updateAccountField } from "@/lib/edit-fns";
 
@@ -28,6 +29,7 @@ export default function AccountEditControls({ account }) {
       {row("Stage", <EditableSelect label="Stage" value={account.stage} options={toOptions(STAGES)} onSave={(value) => updateField({ data: { id: account.id, field: "stage", value } })} />)}
       {row("Plan health", <EditableSelect label="Plan health" value={account.plan_health} options={toOptions(PLAN_HEALTH)} onSave={(value) => updateField({ data: { id: account.id, field: "plan_health", value } })} />)}
       {row("Group", <EditableSelect label="Group" value={account.monday_group_id} options={groupOptions} onSave={(group_id) => moveGroup({ data: { id: account.id, group_id } })} />)}
+      <div className="w-full"><RolloutDatesForm account={account} /></div>
       <p className="w-full text-xs text-muted-foreground">Changes are saved to Monday.com right away, with a comment showing your name.</p>
     </div>
   );

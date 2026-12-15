@@ -1,4 +1,5 @@
-import { SyncError, normDomain, normEmail, recordSyncRun, sleep, text, upsertAccounts } from "@/lib/syncUtils.server";
+import { SyncError, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
+import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 
 // hubspotSync: HubSpot companies (+ their deals) -> Account, matched by domain. Never touches Monday.com fields.
@@ -12,34 +13,7 @@ const PROPERTY_LABELS = {
   base44_workspace_id: ["Workspace ID"],
   customer_status: ["Account Status"],
 };
-const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
-
-async function getToken(base44) {
-  try {
-    return (await base44.asServiceRole.connectors.getConnection("hubspot")).accessToken;
-  } catch {
-    throw new SyncError("HubSpot is not connected");
-  }
-}
-
-const client = (token) => async (path, body) => {
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(BASE + path, {
-      method: body ? "POST" : "GET",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (res.status === 401 || res.status === 403) throw new SyncError("HubSpot rejected the connection");
-    if (res.status === 429) {
-      if (attempt >= MAX_RETRIES) throw new SyncError("HubSpot rate limit: retries exhausted");
-      const seconds = Number(res.headers.get("retry-after")) || 2 * (attempt + 1);
-      await sleep(Math.min(seconds, 30) * 1000);
-      continue;
-    }
-    if (!res.ok) throw new SyncError(`HubSpot request failed (HTTP ${res.status})`);
-    return res.json();
-  }
-};
+export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
 
 async function resolveProperties(hubspot) {
   const { results } = await hubspot("/crm/v3/properties/companies");
@@ -72,8 +46,9 @@ async function fetchCompanies(hubspot, propMap) {
 async function fetchDeals(hubspot, ids) {
   const deals = new Map();
   for (let i = 0; i < ids.length; i += 100) {
-    const { results } = await hubspot("/crm/v3/objects/deals/batch/read", { properties: DEAL_PROPS, inputs: ids.slice(i, i + 100).map((id) => ({ id })) });
-    for (const d of results) deals.set(d.id, d.properties);
+    const body = { properties: DEAL_PROPS, inputs: ids.slice(i, i + 100).map((id) => ({ id })) };
+    const { results } = await hubspot("/crm/v3/objects/deals/batch/read", { method: "POST", body });
+    for (const d of results) deals.set(d.id, { ...d.properties, id: d.id });
   }
   return deals;
 }
@@ -93,9 +68,10 @@ function pickDeal(deals) {
   return deals.sort((a, b) => closeTime(b, -8.64e15) - closeTime(a, -8.64e15))[0] ?? null;
 }
 
-function dealFields(deal, stages) {
+export function dealFields(deal, stages) {
   const amount = Number(deal?.amount);
   return {
+    hubspot_deal_id: deal?.id ?? null,
     deal_name: text(deal?.dealname),
     deal_amount: deal?.amount && Number.isFinite(amount) ? amount : null,
     deal_close_date: deal?.closedate ? deal.closedate.slice(0, 10) : null,
@@ -108,7 +84,7 @@ function dealFields(deal, stages) {
 
 export async function runHubspotSync(base44) {
   return recordSyncRun(base44, "hubspot", async (db, stats) => {
-    const hubspot = client(await getToken(base44));
+    const hubspot = await hubspotClient(base44);
     const propMap = await resolveProperties(hubspot);
     const companies = await fetchCompanies(hubspot, propMap);
     const [deals, stages] = await Promise.all([fetchDeals(hubspot, [...new Set(companies.flatMap(dealIdsOf))]), fetchStageLabels(hubspot)]);

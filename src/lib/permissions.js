@@ -1,8 +1,17 @@
-// Who may edit an account (or its tasks): admins, the owning CSM, or a lead of the account's team.
-// Used by the UI to show controls and by the server to enforce it.
+// Shared by the UI (to show controls) and the server (to enforce them).
+const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+const isLeadOf = (user, record) => user.role === "lead" && !!user.team && record.team === user.team;
+
+// Accounts and their tasks: admins, the account's CSM, AE or SE, or a lead of the same team.
 export function canEditRecord(user, record) {
-  if (!user || !record || record.is_archived || record.has_rollout === false || !record.monday_item_id) return false;
+  if (!user || !record || record.is_archived) return false;
   if (user.role === "admin") return true;
-  if (record.csm_email && record.csm_email === user.email?.toLowerCase()) return true;
-  return user.role === "lead" && !!user.team && record.team === user.team;
+  return [record.csm_email, record.ae_email, record.se_email].some((e) => same(e, user.email)) || isLeadOf(user, record);
+}
+
+// Deal fields (stage, amount, close date): admins, the AE owner, or a lead of the same team.
+export function canEditDeal(user, account) {
+  if (!user || !account) return false;
+  if (user.role === "admin") return true;
+  return same(account.ae_email, user.email) || isLeadOf(user, account);
 }

@@ -11,7 +11,7 @@ export default function EditableSelect({ label, value, options, onSave, classNam
     onSuccess: (res) => {
       if (res?.error) return toast.error(res.error);
       toast.success(`${label} updated in the app and on Monday.com`);
-      ["account", "tasks", "accounts", "dashboard"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
+      ["account", "tasks", "accounts", "dashboard", "timeline"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
     },
     onError: (err) => toast.error(err.message || `Couldn't update ${label.toLowerCase()}`),
   });

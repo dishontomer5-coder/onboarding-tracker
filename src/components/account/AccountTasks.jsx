@@ -2,7 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import TaskStatusControl from "@/components/account/TaskStatusControl";
-import { formatDate, todayISO } from "@/lib/constants";
+import TaskDueDate from "@/components/account/TaskDueDate";
+import AddTaskForm from "@/components/account/AddTaskForm";
+import { todayISO } from "@/lib/constants";
 
 export default function AccountTasks({ account, editable }) {
   const { data, isPending } = useQuery({
@@ -28,13 +30,14 @@ export default function AccountTasks({ account, editable }) {
                     {t.blocker_type && <> · Blocker: {t.blocker_type}</>}
                   </p>
                 </div>
-                <span className={overdue ? "text-sm font-medium text-[#DC2626]" : "text-sm text-muted-foreground"}>{formatDate(t.due_date)}</span>
+                <TaskDueDate task={t} editable={editable} overdue={overdue} />
                 <TaskStatusControl task={t} editable={editable} />
               </li>
             );
           })}
         </ul>
       )}
+      {editable && account.has_rollout && account.monday_item_id && <AddTaskForm account={account} />}
     </Panel>
   );
 }

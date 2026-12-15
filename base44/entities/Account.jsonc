@@ -10,6 +10,10 @@
       "type": "string",
       "description": "HubSpot company record id"
     },
+    "hubspot_deal_id": {
+      "type": "string",
+      "description": "HubSpot deal id the sync picked for this account"
+    },
     "account_name": {
       "type": "string",
       "description": "Customer company name (HubSpot)"

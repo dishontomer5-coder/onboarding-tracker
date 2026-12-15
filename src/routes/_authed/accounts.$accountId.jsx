@@ -4,7 +4,11 @@ import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
-import { canEditRecord } from "@/lib/permissions";
+import { canEditDeal, canEditRecord } from "@/lib/permissions";
+import StartRolloutButton from "@/components/account/StartRolloutButton";
+import LogNoteBox from "@/components/account/LogNoteBox";
+import ActivityTimeline from "@/components/account/ActivityTimeline";
+import DealCard from "@/components/account/DealCard";
 import AccountTasks from "@/components/account/AccountTasks";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { LoadingRows } from "@/components/ui-kit/Panel";
@@ -39,6 +43,9 @@ function AccountDetail() {
     );
   }
 
+  const canEdit = canEditRecord(user, account);
+  const hasRollout = !!account.has_rollout && !!account.monday_item_id;
+
   return (
     <div className="space-y-6">
       <div>
@@ -53,12 +60,16 @@ function AccountDetail() {
         </div>
         {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-[#991B1B]">{account.attention_reason}</p>}
       </div>
-      {canEditRecord(user, account) && <AccountEditControls account={account} />}
+      {canEdit && hasRollout && <AccountEditControls account={account} />}
+      {canEdit && !hasRollout && <StartRolloutButton account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
-          <AccountTasks account={account} editable={canEditRecord(user, account)} />
+          <AccountTasks account={account} editable={canEdit && hasRollout} />
+          {canEdit && <LogNoteBox account={account} />}
+          <ActivityTimeline account={account} />
         </div>
-        <div className="min-w-0 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
+          {canEditDeal(user, account) && account.hubspot_deal_id && <DealCard account={account} />}
           <AccountFields account={account} />
         </div>
       </div>

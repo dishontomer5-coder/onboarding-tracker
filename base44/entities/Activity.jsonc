@@ -1,0 +1,96 @@
+{
+  "name": "Activity",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string",
+      "description": "Account record id"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "system"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    },
+    "body": {
+      "type": "string"
+    },
+    "author_email": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "hubspot",
+        "monday",
+        "both"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "blue"
+      ],
+      "description": "Where it was written upstream"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "csm_email": {
+      "type": "string"
+    },
+    "ae_email": {
+      "type": "string"
+    },
+    "se_email": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "account_id",
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

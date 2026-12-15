@@ -19,6 +19,10 @@
     "record_name": {
       "type": "string"
     },
+    "account_id": {
+      "type": "string",
+      "description": "Account the change belongs to"
+    },
     "monday_item_id": {
       "type": "string"
     },
@@ -30,6 +34,19 @@
     },
     "new_value": {
       "type": "string"
+    },
+    "target_system": {
+      "type": "string",
+      "enum": [
+        "hubspot",
+        "monday",
+        "both"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "blue"
+      ]
     },
     "changed_by_email": {
       "type": "string"
