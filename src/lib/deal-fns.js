@@ -5,6 +5,8 @@ import { fail, getCaller, loadAsCaller, logChange, upstream } from "@/lib/action
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { dealStages, patchDeal } from "@/lib/hubspotActions.server";
 import { dealFields } from "@/lib/hubspotSync.server";
+import { computeAttention } from "@/lib/sharedSteps.server";
+import { onClosedWon } from "@/lib/closedWon.server";
 
 async function loadDeal(base44, id) {
   const user = await getCaller(base44);
@@ -67,6 +69,12 @@ export const updateDeal = createServerFn({ method: "POST" })
     const wanted = { deal_stage: wantStage, deal_amount: wantAmount, deal_close_date: wantClose };
     for (const [field, label] of FIELDS) {
       if (wanted[field]) await logChange(db, user, { account, field: label, old_value: account[field], new_value: res.value[field], target: "hubspot" });
+    }
+    await computeAttention(db, base44);
+    // R1: the deal just became Closed Won from the app.
+    if (res.value.deal_is_closed_won && !account.deal_is_closed_won && !account.has_rollout) {
+      const run = await onClosedWon(base44, { ...account, ...res.value });
+      return { ok: true, automation: run.status === "success" ? "Rollout started automatically" : null };
     }
     return { ok: true };
   });

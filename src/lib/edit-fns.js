@@ -5,6 +5,7 @@ import { canEditRecord } from "@/lib/permissions";
 import { ACCOUNT_COLUMN, TASK_STATUS_COLUMN, moveToGroup, setColumn } from "@/lib/mondayWrite.server";
 import { fail, getCaller, loadAsCaller, logChange, upstream } from "@/lib/actionCore.server";
 import { updateSubitem } from "@/lib/mondayActions.server";
+import { computeAttention } from "@/lib/sharedSteps.server";
 const LABEL = { stage: "Stage", plan_health: "Plan health", status: "Status", monday_group: "Group" };
 
 // Caller from their own token, record read as the caller (security rules apply), then edit rights.
@@ -29,6 +30,7 @@ async function apply(base44, { user, entity, record, field, value, push }) {
   await db[entity].update(record.id, patch);
   const account = entity === "Account" ? record : await accountOfTask(db, record);
   await logChange(db, user, { account, record, record_type: entity, field: LABEL[field], old_value: record[field], new_value: patch[field], target: "monday" });
+  if (entity === "Account") await computeAttention(db, base44);
   return { ok: true };
 }
 

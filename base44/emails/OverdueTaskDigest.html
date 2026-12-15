@@ -1,0 +1,45 @@
+<mjml>
+  <mj-head>
+    <mj-title>You have {{task_count}} overdue onboarding tasks</mj-title>
+    <mj-preview>Your daily list of tasks past their due date</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 36px" />
+      <mj-text color="#0f1729" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#2463eb" color="#ffffff" border-radius="6px" font-weight="600" inner-padding="12px 24px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f8fafc">
+    <mj-section background-color="#2463eb" padding="20px 36px">
+      <mj-group>
+        <mj-column width="15%" vertical-align="middle">
+          <mj-image src="https://media.base44.com/images/public/6afef058c0257a7818731c87/29b35ce47_logo.png" width="32px" align="left" padding="0" alt="" />
+        </mj-column>
+        <mj-column width="85%" vertical-align="middle">
+          <mj-text color="#ffffff" font-size="16px" font-weight="600">Onboarding Tracker</mj-text>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-section padding="36px 36px 8px">
+      <mj-column>
+        <mj-text font-size="24px" font-weight="700" line-height="1.25">You have {{task_count}} overdue tasks</mj-text>
+        <mj-text color="#65758b" padding="8px 0 0">These tasks are past their due date and not done yet.</mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="16px 36px">
+      <mj-column background-color="#f8fafc" border="1px solid #e1e7ef" border-radius="6px" padding="16px">
+        <mj-text><div style="white-space:pre-line">{{task_list}}</div></mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="8px 36px 36px">
+      <mj-column>
+        <mj-button href="{{link}}">Open Onboarding Tracker</mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#f8fafc" padding="20px 36px">
+      <mj-column>
+        <mj-text color="#65758b" font-size="12px">You get this daily at 08:00 while you own overdue onboarding tasks.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

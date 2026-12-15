@@ -141,6 +141,6 @@ export async function runMondaySync(base44) {
     stats.rows_written += await upsertByMondayId(db.OnboardingTask, tasks);
     stats.rows_written += await upsertByMondayId(db.MondayGroup, groups.map((g, position) => ({ monday_item_id: g.id, title: g.title, position })));
     stats.rows_written += await copyOwnersToTasks(db);
-    stats.rows_written += await computeAttention(db);
+    stats.rows_written += await computeAttention(db, base44);
   });
 }

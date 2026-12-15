@@ -1,6 +1,7 @@
-import { SyncError, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
+import { SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
 import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToTasks } from "@/lib/sharedSteps.server";
+import { onClosedWon } from "@/lib/closedWon.server";
 
 // hubspotSync: HubSpot companies (+ their deals) -> Account, matched by domain. Never touches Monday.com fields.
 const BASE = "https://api.hubapi.com";
@@ -110,11 +111,16 @@ export async function runHubspotSync(base44) {
       return [{ domain, patch, create: { has_rollout: false } }];
     });
 
+    const wonBefore = new Map((await listAll(db.Account)).map((a) => [a.id, !!a.deal_is_closed_won]));
     stats.rows_written += await upsertAccounts(db, rows, {
       stamp: { hubspot_synced_at: new Date().toISOString() },
       markMissing: (r) => (r.in_hubspot !== false ? { in_hubspot: false } : null),
     });
     stats.rows_written += await copyOwnersToTasks(db);
-    stats.rows_written += await computeAttention(db);
+    stats.rows_written += await computeAttention(db, base44);
+    // R1: existing accounts whose deal became Closed Won in HubSpot since the last sync.
+    for (const a of await listAll(db.Account)) {
+      if (a.deal_is_closed_won && wonBefore.get(a.id) === false && !a.has_rollout) await onClosedWon(base44, a);
+    }
   });
 }

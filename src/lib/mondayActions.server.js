@@ -81,6 +81,21 @@ export async function createRolloutItem({ name, domain, kickoff, golive }) {
   return data.create_item;
 }
 
+// Re-read one item (rollout board) or subitem (its subitems board) for the webhook; null if it is on any other board.
+export async function fetchBoardRecord(itemId) {
+  const data = await monday(
+    `query ($ids: [ID!]) { items(ids: $ids) { ${ITEM_OUT} board { id } parent_item { id board { id } } domain: column_values(ids: ["${COL.domain}"]) { text } sub: column_values(ids: ["${COL.status}", "${COL.due}"]) { id text } } }`,
+    { ids: [itemId] },
+  );
+  const item = data?.items?.[0];
+  const board = String(item?.board?.id ?? "");
+  if (board === C.boardId) return { kind: "item", fields: itemFields(item), domain: item.domain?.[0]?.text?.trim().toLowerCase() || null };
+  if (board === SUBITEM_BOARD_ID && String(item.parent_item?.board?.id) === C.boardId) {
+    return { kind: "subitem", fields: subitemFields({ ...item, column_values: item.sub }), parentId: String(item.parent_item.id) };
+  }
+  return null;
+}
+
 export async function postItemUpdate(itemId, body) {
   await assertBoard(itemId, C.boardId);
   const data = await monday(`mutation ($item: ID!, $body: String!) { create_update(item_id: $item, body: $body) { id } }`, { item: itemId, body });
