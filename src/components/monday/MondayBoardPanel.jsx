@@ -31,7 +31,7 @@ export default function MondayBoardPanel() {
   return (
     <Panel
       title="Monday.com board"
-      subtitle={asOf ? `Data as of ${formatDateTime(asOf)}` : "No successful sync yet"}
+      subtitle={asOf ? `Data as of ${formatDateTime(asOf)}` : lastSync.isPending ? "Checking last sync…" : lastSync.isError ? "Last sync time unavailable" : "No successful sync yet"}
       action={<MondayBoardActions isAdmin={user?.role === "admin"} onRefresh={() => sync.mutate()} refreshing={sync.isPending} />}
     >
       {query.isPending ? (
