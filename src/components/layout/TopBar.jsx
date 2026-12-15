@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { LogOut, Search, Sparkles } from "lucide-react";
-import { useAuth } from "@/lib/AuthContext";
+import { Search, Sparkles } from "lucide-react";
 import { teamContext } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import NotificationBell from "@/components/layout/NotificationBell";
+import UserMenu from "@/components/layout/UserMenu";
 
-export default function TopBar({ user, onOpenAssistant }) {
+export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
   const navigate = useNavigate();
-  const { logout } = useAuth();
   const inputRef = useRef(null);
   const [q, setQ] = useState("");
 
@@ -29,32 +29,42 @@ export default function TopBar({ user, onOpenAssistant }) {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-white/95 px-4 backdrop-blur md:px-8">
-      <span className="truncate text-[15px] font-semibold tracking-tight">Onboarding Tracker</span>
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur md:gap-3 md:px-8">
+      <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">Onboarding Tracker</span>
       {user && (
-        <span className="hidden shrink-0 rounded-full border border-border bg-[#F8FAFC] px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline">
+        <span className="hidden shrink-0 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline lg:hidden">
           {teamContext(user)}
         </span>
       )}
-      <form onSubmit={submit} className="ml-auto hidden w-72 items-center gap-2 rounded-md border border-border bg-[#F8FAFC] px-3 md:flex">
+      <form onSubmit={submit} className="ml-auto hidden w-64 items-center gap-2 rounded-md border border-input bg-surface-subtle px-3 transition-colors focus-within:border-primary focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/15 md:flex xl:w-72">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search accounts"
+          aria-label="Search accounts"
           className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="rounded border border-border bg-white px-1.5 font-mono text-xs text-muted-foreground">/</kbd>
+        <kbd className="rounded border border-border bg-card px-1.5 font-mono text-xs text-muted-foreground">/</kbd>
       </form>
-      <button type="button" onClick={onOpenAssistant} className="ml-auto flex h-11 w-11 items-center justify-center rounded-md text-[#2563EB] md:hidden" aria-label="Open onboarding assistant">
-        <Sparkles className="h-5 w-5" />
+      {/* The assistant opens as a panel from the right edge, directly under this button. */}
+      <button
+        type="button"
+        onClick={onOpenAssistant}
+        aria-haspopup="dialog"
+        aria-expanded={!!assistantOpen}
+        className={cn(
+          "focus-ring ml-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors md:ml-0 md:h-9",
+          assistantOpen ? "border-ai bg-ai text-ai-foreground" : "border-ai/30 bg-ai-soft text-ai hover:border-ai/60 hover:bg-ai/10",
+        )}
+      >
+        <Sparkles className="h-4 w-4" />
+        <span className="hidden sm:inline">Ask AI</span>
+        <span className="sr-only sm:hidden">Open onboarding assistant</span>
       </button>
       <NotificationBell user={user} />
-      <button type="button" onClick={logout} title="Sign out" className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-[#F1F5F9] hover:text-foreground md:h-9 md:w-9">
-        <LogOut className="h-4 w-4" />
-        <span className="sr-only">Sign out</span>
-      </button>
+      <UserMenu user={user} />
     </header>
   );
 }

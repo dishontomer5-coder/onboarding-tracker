@@ -43,6 +43,14 @@ export default {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			'surface-subtle': 'hsl(var(--surface-subtle))',
+  			'primary-soft': 'hsl(var(--primary-soft))',
+  			success: { DEFAULT: 'hsl(var(--success))', soft: 'hsl(var(--success-soft))', foreground: 'hsl(var(--success-foreground))' },
+  			warning: { DEFAULT: 'hsl(var(--warning))', soft: 'hsl(var(--warning-soft))', foreground: 'hsl(var(--warning-foreground))' },
+  			danger: { DEFAULT: 'hsl(var(--danger))', soft: 'hsl(var(--danger-soft))', subtle: 'hsl(var(--danger-subtle))', border: 'hsl(var(--danger-border))', foreground: 'hsl(var(--danger-foreground))' },
+  			info: { soft: 'hsl(var(--info-soft))', foreground: 'hsl(var(--info-foreground))' },
+  			neutral: { foreground: 'hsl(var(--neutral-foreground))' },
+  			ai: { DEFAULT: 'hsl(var(--ai))', soft: 'hsl(var(--ai-soft))', foreground: 'hsl(var(--ai-foreground))' },
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -63,6 +71,10 @@ export default {
   				border: 'hsl(var(--sidebar-border))',
   				ring: 'hsl(var(--sidebar-ring))'
   			}
+  		},
+  		boxShadow: {
+  			card: 'var(--shadow-card)',
+  			pop: 'var(--shadow-pop)'
   		},
   		fontFamily: {
   			heading: ['var(--font-heading)'],

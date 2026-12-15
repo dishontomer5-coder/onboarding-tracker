@@ -5,24 +5,26 @@ import SideRail from "@/components/layout/SideRail";
 import TopBar from "@/components/layout/TopBar";
 import MobileNav from "@/components/layout/MobileNav";
 import AssistantPanel from "@/components/assistant/AssistantPanel";
+import useAssistantSession from "@/hooks/useAssistantSession";
 
 export default function AppShell() {
   const { user } = useAuth();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  // Lives here, not in the panel, so the conversation survives closing and reopening the panel.
+  const assistant = useAssistantSession();
   const isAdmin = user?.role === "admin";
-  const openAssistant = () => setAssistantOpen(true);
 
   return (
     <div className="min-h-screen bg-background">
-      <SideRail isAdmin={isAdmin} onOpenAssistant={openAssistant} />
+      <SideRail isAdmin={isAdmin} />
       <div className="md:pl-16">
-        <TopBar user={user} onOpenAssistant={openAssistant} />
+        <TopBar user={user} assistantOpen={assistantOpen} onOpenAssistant={() => setAssistantOpen(true)} />
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 md:px-8 md:pb-12">
           <Outlet />
         </main>
       </div>
       <MobileNav isAdmin={isAdmin} />
-      <AssistantPanel open={assistantOpen} onOpenChange={setAssistantOpen} />
+      <AssistantPanel open={assistantOpen} onOpenChange={setAssistantOpen} session={assistant} />
     </div>
   );
 }

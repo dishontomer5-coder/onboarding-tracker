@@ -1,81 +1,72 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { Loader2, Send, Sparkles } from "lucide-react";
 import MessageBubble from "@/components/assistant/MessageBubble";
 
-const AGENT = "onboarding_assistant";
+const SUGGESTIONS = ["Which of my accounts need attention?", "What tasks are overdue?", "How is Northwind Freight doing?"];
 
-// The live subscription does not reliably include the user's own messages, so show the questions
-// typed in this session, each before the assistant turn (agent_loop_id) that answers it.
-function withQuestions(messages, sent) {
-  const out = [];
-  let u = 0;
-  let loop;
-  for (const m of messages.filter((x) => x.role !== "user")) {
-    const key = m.agent_loop_id ?? "single";
-    if (key !== loop) {
-      if (u < sent.length) out.push({ role: "user", content: sent[u++] });
-      loop = key;
-    }
-    out.push(m);
-  }
-  while (u < sent.length) out.push({ role: "user", content: sent[u++] });
-  return out;
-}
-
-export default function AssistantChat() {
-  const [conversation, setConversation] = useState(null);
-  const [messages, setMessages] = useState([]);
+// Presentational chat; the conversation itself lives in useAssistantSession (owned by the app shell).
+export default function AssistantChat({ session }) {
+  const { items, send, sending, error, started } = session;
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const sentRef = useRef([]);
   const endRef = useRef(null);
-
-  useEffect(() => {
-    if (!conversation?.id) return undefined;
-    // The SDK may return an unsubscribe function, an object with unsubscribe(), or a promise of either.
-    // React requires the cleanup to be a function, so always return one.
-    const sub = base44.agents.subscribeToConversation(conversation.id, (data) => setMessages(data?.messages ?? []));
-    return () => {
-      Promise.resolve(sub)
-        .then((s) => (typeof s === "function" ? s() : s?.unsubscribe?.()))
-        .catch(() => {});
-    };
-  }, [conversation?.id]);
+  const inputRef = useRef(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [items.length]);
 
-  const send = async (e) => {
-    e.preventDefault();
-    const content = text.trim();
-    if (!content || sending) return;
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const submit = async (content) => {
+    const value = content.trim();
+    if (!value || sending) return;
     setText("");
-    setSending(true);
-    const convo = conversation ?? (await base44.agents.createConversation({ agent_name: AGENT, metadata: { name: content.slice(0, 60) } }));
-    if (!conversation) setConversation(convo);
-    sentRef.current.push(content);
-    setMessages((m) => [...m]); // re-render so the question shows right away
-    await base44.agents.addMessage(convo, { role: "user", content });
-    setSending(false);
+    const ok = await send(value);
+    if (!ok) setText(value);
   };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-4">
-        {messages.length === 0 && sentRef.current.length === 0 && (
-          <div className="py-10 text-center text-sm text-muted-foreground">
-            <Sparkles className="mx-auto mb-2 h-6 w-6 text-[#2563EB]" />
-            Ask about your accounts, or tell me what to update.
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-surface-subtle p-4">
+        {!started && (
+          <div className="flex flex-col items-center gap-4 py-8 text-center">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ai-soft text-ai">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-sm font-medium text-foreground">Ask about your accounts, or tell me what to update.</p>
+              <p className="mt-1 text-xs text-muted-foreground">I only see the accounts you can see. I ask before changing anything.</p>
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => submit(s)} className="focus-ring rounded-md border border-border bg-card px-3 py-2 text-left text-sm text-foreground transition-colors hover:border-ai/40 hover:bg-ai-soft">
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         )}
-        {withQuestions(messages, sentRef.current).map((m, i) => <MessageBubble key={m.id ?? i} message={m} />)}
+        {items.map((m, i) => <MessageBubble key={m.id ?? i} message={m} />)}
+        {sending && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Loader2 className="h-3 w-3 animate-spin" /> Sending…
+          </p>
+        )}
         <div ref={endRef} />
       </div>
-      <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-white p-3">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. How is Northwind Freight doing?" className="h-11 flex-1 rounded-md border border-border px-3 text-base outline-none focus:border-[#2563EB] md:text-sm" />
-        <button type="submit" disabled={sending || !text.trim()} className="flex h-11 w-11 items-center justify-center rounded-md bg-[#2563EB] text-white disabled:opacity-50" aria-label="Send">
+      {error && <p role="alert" className="border-t border-danger-border bg-danger-soft px-4 py-2 text-xs text-danger-foreground">{error}</p>}
+      <form onSubmit={(e) => { e.preventDefault(); submit(text); }} className="flex items-center gap-2 border-t border-border bg-card p-3">
+        <input
+          ref={inputRef}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="e.g. How is Northwind Freight doing?"
+          aria-label="Message the onboarding assistant"
+          className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-ai focus:ring-2 focus:ring-ai/20 md:text-sm"
+        />
+        <button type="submit" disabled={sending || !text.trim()} className="focus-ring flex h-11 w-11 items-center justify-center rounded-md bg-ai text-ai-foreground transition-colors hover:bg-ai/90 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Send">
           <Send className="h-4 w-4" />
         </button>
       </form>

@@ -28,6 +28,31 @@
     --chart-3: 32 95% 44%;
     --chart-4: 0 72% 51%;
     --chart-5: 215 16% 47%;
+    /* Surfaces */
+    --surface-subtle: 210 40% 98%;
+    --primary-soft: 214 100% 97%;
+    /* Status (bg = soft, fg = readable text on soft, solid = marks/bars) */
+    --success: 142 76% 36%;
+    --success-soft: 141 84% 93%;
+    --success-foreground: 144 61% 20%;
+    --warning: 32 95% 44%;
+    --warning-soft: 48 96% 89%;
+    --warning-foreground: 23 83% 31%;
+    --danger: 0 72% 51%;
+    --danger-soft: 0 93% 94%;
+    --danger-subtle: 0 86% 97%;
+    --danger-border: 0 96% 89%;
+    --danger-foreground: 0 70% 35%;
+    --info-soft: 214 95% 93%;
+    --info-foreground: 226 71% 40%;
+    --neutral-foreground: 215 19% 35%;
+    /* AI assistant accent: violet, distinct from the blue primary */
+    --ai: 262 83% 58%;
+    --ai-foreground: 0 0% 100%;
+    --ai-soft: 270 100% 98%;
+    /* Elevation */
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+    --shadow-pop: 0 10px 30px -10px rgb(15 23 42 / 0.25);
     --radius: 6px;
     --font-heading: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -52,15 +77,27 @@
   body {
     @apply bg-background text-foreground font-body antialiased;
   }
+
+  /* Keyboard focus for every hand-rolled link/button (shadcn components set their own ring). */
+  :where(a, button, summary, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 @layer components {
   .card-surface {
-    @apply rounded-md border border-border bg-white;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    @apply rounded-md border border-border bg-card shadow-card;
   }
   .data-row {
-    @apply transition-colors hover:bg-[#F1F5F9];
+    @apply transition-colors hover:bg-muted;
+  }
+  .page-title {
+    @apply text-[clamp(1.25rem,2vw,1.75rem)] font-semibold tracking-tight text-foreground;
+  }
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
   .mono-id {
     @apply font-mono text-xs text-muted-foreground;

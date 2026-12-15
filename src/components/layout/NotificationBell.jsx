@@ -42,23 +42,23 @@ export default function NotificationBell({ user }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className="relative flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-[#F1F5F9] hover:text-foreground md:h-9 md:w-9" aria-label="Notifications">
+        <button type="button" className="relative flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:bg-muted md:h-9 md:w-9" aria-label={unread.data > 0 ? `Notifications, ${unread.data} unread` : "Notifications"}>
           <Bell className="h-4 w-4" />
           {unread.data > 0 && (
-            <span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[#DC2626] px-1 text-center text-[11px] font-semibold leading-[18px] text-white">{unread.data > 99 ? "99+" : unread.data}</span>
+            <span className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-danger px-1 text-center text-[11px] font-semibold leading-[18px] text-white">{unread.data > 99 ? "99+" : unread.data}</span>
           )}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(380px,calc(100vw-2rem))] p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
           <span className="text-sm font-semibold">Notifications</span>
-          {unread.data > 0 && <button type="button" onClick={markAll} className="text-xs font-medium text-[#2563EB]">Mark all read</button>}
+          {unread.data > 0 && <button type="button" onClick={markAll} className="text-xs font-medium text-primary hover:underline">Mark all read</button>}
         </div>
         {items.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted-foreground">No notifications yet.</p> : (
           <ul className="max-h-[420px] divide-y divide-border overflow-y-auto">
             {items.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => openItem(n)} className={cn("w-full space-y-0.5 px-4 py-3 text-left hover:bg-[#F8FAFC]", !n.read && "bg-[#EFF6FF]")}>
+                <button type="button" onClick={() => openItem(n)} className={cn("w-full space-y-0.5 px-4 py-3 text-left hover:bg-surface-subtle", !n.read && "bg-primary-soft")}>
                   <p className="text-sm font-medium">{n.title}</p>
                   {n.body && <p className="line-clamp-3 whitespace-pre-line text-xs text-muted-foreground">{n.body}</p>}
                   <p className="text-[11px] text-muted-foreground">{formatDateTime(n.created_at)}</p>

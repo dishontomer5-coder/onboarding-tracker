@@ -18,10 +18,10 @@ export default function MessageBubble({ message }) {
   if (!text && !busy) return null;
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[85%] rounded-lg px-3 py-2 text-sm", isUser ? "bg-[#2563EB] text-white" : "border border-border bg-white")}>
+      <div className={cn("max-w-[85%] rounded-lg px-3 py-2 text-sm", isUser ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card text-foreground shadow-card")}>
         {busy && (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Loader2 className="h-3 w-3 animate-spin" /> Looking up records…
+            <Loader2 className="h-3 w-3 animate-spin text-ai" /> Looking up records…
           </p>
         )}
         {text && (isUser ? <p className="whitespace-pre-wrap">{text}</p> : (
