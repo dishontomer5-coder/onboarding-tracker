@@ -1,20 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { canEditRecord } from "@/lib/permissions";
-import { fail, getCaller, loadAsCaller, logChange, ownerFields, upstream } from "@/lib/actionCore.server";
-import { createSubitem, updateItemDates } from "@/lib/mondayActions.server";
+import { logChange, upstream } from "@/lib/actionCore.server";
+import { updateItemDates } from "@/lib/mondayActions.server";
 import { computeAttention } from "@/lib/sharedSteps.server";
-import { startRolloutCore } from "@/lib/rolloutCore.server";
+import { addTaskAction, loadAccount, startRolloutAction } from "@/lib/accountActions.server";
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-
-async function loadAccount(base44, id, { needsRollout = true } = {}) {
-  const user = await getCaller(base44);
-  const account = await loadAsCaller(base44, "Account", id);
-  if (!canEditRecord(user, account)) fail(403, "You can't edit this account");
-  if (needsRollout && (!account.has_rollout || !account.monday_item_id)) fail(400, "This account has no rollout on Monday.com");
-  return { user, account };
-}
 
 export const updateRolloutDates = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().max(64), kickoff_date: DATE.optional(), target_go_live: DATE.optional() }))
@@ -37,29 +28,10 @@ export const updateRolloutDates = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Safe to repeat: reuses an item already on the board for this domain and only adds missing template subitems.
 export const startRollout = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().max(64) }))
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const { user, account } = await loadAccount(base44, data.id, { needsRollout: false });
-    if (account.has_rollout && account.monday_item_id) return { ok: true, already: true };
-    if (!account.domain) fail(400, "This account has no domain");
-    const res = await startRolloutCore(base44, account, user);
-    if (res.error) return { error: res.error };
-    await computeAttention(base44.asServiceRole.entities, base44);
-    return res;
-  });
+  .handler(({ data, context }) => startRolloutAction(context.getBase44(), data));
 
 export const addTask = createServerFn({ method: "POST" })
   .validator(z.object({ account_id: z.string().max(64), title: z.string().trim().min(1).max(200), due_date: DATE }))
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const { user, account } = await loadAccount(base44, data.account_id);
-    const res = await upstream("monday", () => createSubitem(account.monday_item_id, data.title, data.due_date));
-    if (res.error) return { error: res.error };
-    const db = base44.asServiceRole.entities;
-    const task = await db.OnboardingTask.create({ ...res.value, account_monday_item_id: account.monday_item_id, is_archived: false, ...ownerFields(account) });
-    await logChange(db, user, { account, record: task, record_type: "OnboardingTask", field: "Task added", old_value: "", new_value: `${task.title} (due ${task.due_date})`, target: "monday" });
-    return { ok: true, monday_item_id: res.value.monday_item_id };
-  });
+  .handler(({ data, context }) => addTaskAction(context.getBase44(), data));

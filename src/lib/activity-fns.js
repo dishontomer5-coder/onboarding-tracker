@@ -1,45 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { canEditRecord } from "@/lib/permissions";
-import { escapeHtml, fail, getCaller, loadAsCaller, logChange, ownerFields, upstream } from "@/lib/actionCore.server";
-import { hubspotWriter } from "@/lib/hubspot.server";
-import { createCompanyNote } from "@/lib/hubspotActions.server";
-import { postItemUpdate } from "@/lib/mondayActions.server";
+import { getCaller, loadAsCaller } from "@/lib/actionCore.server";
+import { logNoteAction } from "@/lib/accountActions.server";
 
 // HubSpot note on the company first, then (if there is a rollout) a Monday.com update on its item.
 export const logNote = createServerFn({ method: "POST" })
   .validator(z.object({ account_id: z.string().max(64), body: z.string().trim().min(1).max(5000) }))
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44();
-    const user = await getCaller(base44);
-    const account = await loadAsCaller(base44, "Account", data.account_id);
-    if (!canEditRecord(user, account)) fail(403, "You can't add notes to this account");
-    const toHubspot = !!account.hubspot_record_id && account.in_hubspot !== false;
-    const toMonday = !!account.has_rollout && !!account.monday_item_id;
-    if (!toHubspot && !toMonday) fail(400, "This account is not in HubSpot or Monday.com");
-
-    const who = user.full_name || user.email;
-    const html = `${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Onboarding Tracker`;
-    const ids = {};
-    if (toHubspot) {
-      const res = await upstream("hubspot", async () => createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, html));
-      if (res.error) return { error: res.error };
-      ids.hubspot_note_id = res.value;
-    }
-    let warning;
-    if (toMonday) {
-      const res = await upstream("monday", () => postItemUpdate(account.monday_item_id, html));
-      if (res.error && !toHubspot) return { error: res.error };
-      if (res.error) warning = "Saved to HubSpot, but Monday.com didn't accept the note.";
-      else ids.monday_update_id = res.value;
-    }
-
-    const target = ids.hubspot_note_id && ids.monday_update_id ? "both" : ids.hubspot_note_id ? "hubspot" : "monday";
-    const db = base44.asServiceRole.entities;
-    await db.Activity.create({ account_id: account.id, kind: "note", body: data.body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
-    await logChange(db, user, { account, field: "Note", old_value: "", new_value: data.body.slice(0, 200), target });
-    return { ok: true, warning, ...ids };
-  });
+  .handler(({ data, context }) => logNoteAction(context.getBase44(), data));
 
 // Activity and ChangeLog for one account, newest first. Access is decided by reading the account as the caller.
 export const getAccountTimeline = createServerFn({ method: "GET" })
