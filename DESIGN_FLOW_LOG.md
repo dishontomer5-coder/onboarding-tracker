@@ -37,9 +37,9 @@ To ship: run the security scan (Security page), confirm 0 Critical/High, then Pu
 
 ## Morning summary (read this first)
 
-**Status:** 4 batches pushed to `main` (commits 96cd3a1, fdc2392, c779c7a, f256271), each built by Base44 and checked in the
-editor preview. **The published app still runs the pre-design build** (`demo-verified`). To ship: Security → Run Security Scan
-→ confirm 0 Critical/High → Publish (keep Private). To undo everything: revert those 4 commits (or reset `main` to `demo-verified`).
+**Status:** 4 batches + 1 fix commit pushed to `main` (96cd3a1, fdc2392, c779c7a, f256271, 288b26e). Each was built by Base44 on push
+and checked in the editor preview (desktop each time, phone size once). **`npm run lint` / `npm run build` were NOT run** (see Checks). **The published app still runs the pre-design build** (`demo-verified`). To ship: Security → Run Security Scan
+→ confirm 0 Critical/High → Publish (keep Private). To undo everything: revert those commits, or reset `main` to tag `demo-verified` (= commit 4d877f5, pushed to GitHub).
 
 ### 1. Who is signed in (priority 1)
 - New `UserMenu` at the right end of the top bar: avatar with initials + name + scope ("All teams" / "My accounts") on wide
@@ -47,7 +47,8 @@ editor preview. **The published app still runs the pre-design build** (`demo-ver
 - Wired to `useAuth().user`; loading = pulsing avatar placeholder; no name → name derived from the email; nothing → "Signed-in user".
 - The bare sign-out icon is gone: signing out now happens next to the name it signs out. The scope chip next to the title
   stays only below `lg` (on wide screens it is in the menu).
-- Verified in preview as admin: shows "Tomer Dishon / tomerdi@base44.com / Admin · All teams".
+- Verified in preview as admin ("Tomer Dishon / tomerdi@base44.com / Admin · All teams") and acting as AE1
+  ("ae1 test / tomerdi+ae1@base44.com / Member · My accounts", avatar "AT", no Admin nav, 10 accounts in the list).
 
 ### 2. Assistant trigger and panel on the same side (priority 2)
 - Chose **move the trigger** (option A), not anchoring a popover to the left rail: a 448px chat needs a full-height panel, and
@@ -60,7 +61,10 @@ editor preview. **The published app still runs the pre-design build** (`demo-ver
 ### 3. Chat flow fixes found during the audit
 - **Closing the panel used to erase the conversation.** Chat state moved to `useAssistantSession`, owned by the app shell.
   Verified: ask → close → reopen, question and answer still there. (A page reload still starts fresh, by design.)
-- **A failed send used to lock the input forever** (no error handling). Now: error line + the text is put back to retry.
+  Multi-turn verified as AE1: change request → proposed change → "no" → "no task was added" → follow-up question → answer,
+  all in order, nothing written, view follows the newest answer.
+- **A failed send used to lock the input forever** (no error handling). Now: error line + the text is put back to retry, and the
+  failed question is removed from the list so a retry doesn't duplicate it or shift later answers.
 - Empty state now offers 3 read-only starter questions and says "I only see the accounts you can see. I ask before changing anything."
 - Input auto-focuses on desktop only (on phones it would pop the keyboard over the suggestions).
 
@@ -91,13 +95,18 @@ Kept the existing identity: blue primary `#2563EB` (`--primary`), slate neutrals
 
 ### 5. Other visual / flow changes
 - **Real error states** (`ErrorState` with "Try again"): dashboard, accounts list and account page used to show "No accounts
-  need attention" / "No accounts found" / "Account not found" when a load *failed*. Now they say it failed.
+  need attention" / "No accounts found" / "Account not found" when a load *failed*. Now they say it failed. The error card
+  only replaces the page when nothing loaded (`isLoadingError`); a failed background refresh keeps the data on screen.
 - **Accounts list:** column headers (Account / Stage / Target go-live / Plan health / Attention), count in the panel header,
   search-aware empty state with "Show all accounts", focus styling on the search field.
 - **People as names, not raw emails** in the at-risk table (CSM), overdue-per-owner and task rows: "You" for yourself, else a
   name from the email (email kept as a hover tooltip). Client-side only: no new reads, so no new data exposure.
 - Nav: `aria-current="page"` on the active item; notification bell announces the unread count.
-- Docs: user guide (how to open the assistant) and talk track (sign out via the avatar) updated.
+- Docs: user guide (how to open the assistant) and talk track (sign out via the avatar) updated. **They describe the new UI,
+  so they only match once you publish.**
+
+**Security scan on the current `main` (run ~02:15, not published):** up to date, 0 Critical / 0 High / 0 Medium, 2 Low (the
+public Monday webhook route, by design; the Permissions-Policy header). Same as the last published build, so Publish is one click.
 
 ## Needs your review
 1. **Publish** when you're happy (scan first). The interview demo should run on the published app.
@@ -106,12 +115,13 @@ Kept the existing identity: blue primary `#2563EB` (`--primary`), slate neutrals
    a real team with `jane.doe@` emails reads "Jane Doe".
 3. **Task owners on Monday subitems are still the old `+east1/+east2` addresses** (pre-existing data, not changed by this pass).
    If you want tasks owned by CSM1/AE1/SE1 in the demo, that's a data change on the Monday board.
-4. Not verified while "acting as" AE1 (navigating the preview resets the act-as mode); the menu reads the same `useAuth()` user,
-   so it shows whoever is signed in. Quick check: sign in as CSM1 in incognito and look at the top-right avatar.
+4. Not checked with a real Okta sign-in as a non-admin (only "act as"). Quick check after publishing: CSM1 in incognito, look at
+   the top-right avatar.
 5. The accounts page has two search boxes (top bar + page). Kept both: the top bar one works from any page.
 
 ## Checks
-- `npm run lint` / `npm run build` could not run locally: dependencies won't install (the machine's npm registry is the
+- **`npm run lint` / `npm run build` were not run.** They could not run locally: dependencies won't install (the machine's npm registry is the
   internal Wix mirror, unreachable off VPN; installing from the public registry was blocked). Instead: every changed file
-  parse-checked with esbuild, and each batch built by Base44 on push and checked in the editor preview (desktop + phone).
+  parse-checked with esbuild, and each batch built by Base44 on push and checked in the editor preview (desktop every batch,
+  phone size once for batch 1).
 - No tests exist in the project. No backend, entity, agent, or managed file was touched.
