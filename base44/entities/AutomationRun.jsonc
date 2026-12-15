@@ -1,0 +1,91 @@
+{
+  "name": "AutomationRun",
+  "type": "object",
+  "properties": {
+    "rule_key": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "account_name": {
+      "type": "string",
+      "description": "Copied from the account for display"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "success",
+        "skipped",
+        "failed"
+      ],
+      "enumColors": [
+        "green",
+        "gray",
+        "red"
+      ]
+    },
+    "detail": {
+      "type": "string",
+      "description": "Short generic description, never upstream error text"
+    },
+    "dedup_key": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "csm_email": {
+      "type": "string"
+    },
+    "ae_email": {
+      "type": "string"
+    },
+    "se_email": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "rule_key",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

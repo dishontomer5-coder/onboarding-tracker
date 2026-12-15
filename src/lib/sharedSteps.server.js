@@ -1,4 +1,5 @@
 import { changed, listAll, writeAll } from "@/lib/syncUtils.server";
+import { fireAttentionAlerts, normReason } from "@/lib/attentionAlerts.server";
 
 // Steps run at the end of both syncs.
 
@@ -26,13 +27,20 @@ function attentionReason(a, today) {
   return null;
 }
 
-export async function computeAttention(db) {
+// Recomputes attention for every account. With `base44`, accounts whose flag just turned on or whose
+// reason changed to a new value fire the attention alert rule (R2).
+export async function computeAttention(db, base44) {
   const today = new Date().toISOString().slice(0, 10);
   const accounts = await listAll(db.Account);
+  const alerts = [];
   const updates = accounts.flatMap((a) => {
     const reason = attentionReason(a, today);
     const patch = { attention_flag: !!reason, attention_reason: reason ?? "" };
-    return changed(a, patch) ? [{ id: a.id, ...patch }] : [];
+    if (!changed(a, patch)) return [];
+    if (reason && (!a.attention_flag || normReason(a.attention_reason) !== normReason(reason))) alerts.push({ ...a, ...patch });
+    return [{ id: a.id, ...patch }];
   });
-  return writeAll(db.Account, [], updates);
+  const written = await writeAll(db.Account, [], updates);
+  if (base44 && alerts.length) await fireAttentionAlerts(base44, alerts);
+  return written;
 }

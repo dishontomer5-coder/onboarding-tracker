@@ -1,0 +1,61 @@
+{
+  "name": "AutomationRule",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Stable rule id used by the server"
+    },
+    "name": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "string",
+      "description": "When the rule runs"
+    },
+    "condition": {
+      "type": "string",
+      "description": "What must be true for it to act"
+    },
+    "action": {
+      "type": "string",
+      "description": "What it does"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "key",
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "lead"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": false
+  }
+}
