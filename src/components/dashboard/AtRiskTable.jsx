@@ -1,8 +1,11 @@
+import { useAuth } from "@/lib/AuthContext";
+import { personLabel } from "@/lib/people";
 import { Link } from "@tanstack/react-router";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 
 export default function AtRiskTable({ accounts, loading }) {
+  const { user } = useAuth();
   return (
     <Panel title="Needs attention" subtitle="Flagged by the HubSpot and Monday.com syncs" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
       {loading ? (
@@ -26,12 +29,12 @@ export default function AtRiskTable({ accounts, loading }) {
                 {accounts.map((a) => (
                   <tr key={a.id} className="data-row border-b border-border last:border-0">
                     <td className="px-4 py-2.5 font-medium">
-                      <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="hover:text-primary">{a.account_name}</Link>
+                      <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="transition-colors hover:text-primary hover:underline">{a.account_name}</Link>
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.stage ?? "—"}</td>
                     <td className="px-4 py-2.5"><StatusBadge value={a.plan_health} /></td>
                     <td className="px-4 py-2.5 text-muted-foreground">{a.attention_reason || "—"}</td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{a.csm_email ?? "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground" title={a.csm_email ?? undefined}>{a.csm_email ? personLabel(a.csm_email, user) : "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -40,7 +43,7 @@ export default function AtRiskTable({ accounts, loading }) {
           <ul className="divide-y divide-border md:hidden">
             {accounts.map((a) => (
               <li key={a.id}>
-                <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="block space-y-1.5 px-4 py-3 active:bg-muted">
+                <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="block space-y-1.5 px-4 py-3 transition-colors hover:bg-muted active:bg-muted">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{a.account_name}</span>
                     <StatusBadge value={a.plan_health} />

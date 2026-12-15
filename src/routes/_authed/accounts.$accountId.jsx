@@ -11,7 +11,7 @@ import ActivityTimeline from "@/components/account/ActivityTimeline";
 import DealCard from "@/components/account/DealCard";
 import AccountTasks from "@/components/account/AccountTasks";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
-import { LoadingRows } from "@/components/ui-kit/Panel";
+import { ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/accounts/$accountId")({
   head: () => ({ meta: [{ title: "Account · Onboarding Tracker" }] }),
@@ -27,18 +27,34 @@ async function loadAccount(id) {
   }
 }
 
+function BackLink() {
+  return (
+    <Link to="/accounts" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+      <ArrowLeft className="h-4 w-4" /> Accounts
+    </Link>
+  );
+}
+
 function AccountDetail() {
   const { accountId } = Route.useParams();
   const { user } = Route.useRouteContext();
-  const { data: account, isPending } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
+  const { data: account, isPending, isError, refetch } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
 
   if (isPending) return <LoadingRows rows={6} />;
+  if (isError) {
+    return (
+      <div className="space-y-4">
+        <BackLink />
+        <div className="card-surface"><ErrorState title="Couldn't load this account" onRetry={() => refetch()} /></div>
+      </div>
+    );
+  }
   if (!account) {
     return (
       <div className="card-surface p-10 text-center">
         <p className="font-medium">Account not found</p>
         <p className="mt-1 text-sm text-muted-foreground">It doesn't exist or you don't have access to it.</p>
-        <Link to="/accounts" className="mt-4 inline-block text-sm font-medium text-primary">Back to accounts</Link>
+        <Link to="/accounts" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Back to accounts</Link>
       </div>
     );
   }
@@ -49,9 +65,7 @@ function AccountDetail() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/accounts" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Accounts
-        </Link>
+        <BackLink />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="page-title">{account.account_name}</h1>
           <StatusBadge value={account.stage} tone="blue" />

@@ -41,5 +41,5 @@ const EMPTY = { metrics: {}, riskAccounts: [], pastTarget: [], stages: [], healt
 
 export function useDashboardData() {
   const query = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard });
-  return { data: query.data ?? EMPTY, loading: query.isPending };
+  return { data: query.data ?? EMPTY, loading: query.isPending, error: query.isError, retry: query.refetch };
 }

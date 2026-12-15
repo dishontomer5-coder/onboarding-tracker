@@ -1,3 +1,5 @@
+import { useAuth } from "@/lib/AuthContext";
+import { personLabel } from "@/lib/people";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
@@ -7,6 +9,7 @@ import AddTaskForm from "@/components/account/AddTaskForm";
 import { todayISO } from "@/lib/constants";
 
 export default function AccountTasks({ account, editable }) {
+  const { user } = useAuth();
   const { data, isPending } = useQuery({
     queryKey: ["tasks", account.monday_item_id],
     enabled: !!account.monday_item_id,
@@ -26,7 +29,7 @@ export default function AccountTasks({ account, editable }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{t.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    <span className="font-mono">{t.owner_email ?? "Unassigned"}</span>
+                    <span title={t.owner_email ?? undefined}>{personLabel(t.owner_email, user)}</span>
                     {t.blocker_type && <> · Blocker: {t.blocker_type}</>}
                   </p>
                 </div>

@@ -1,3 +1,4 @@
+import { AlertCircle, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Panel({ title, subtitle, action, children, className }) {
@@ -17,6 +18,22 @@ export default function Panel({ title, subtitle, action, children, className }) 
 
 export function EmptyRow({ children }) {
   return <p className="px-4 py-8 text-center text-sm text-muted-foreground">{children}</p>;
+}
+
+// A load failed: say so plainly (never show an empty list instead) and offer a retry.
+export function ErrorState({ title = "Couldn't load this", message = "Something went wrong while loading. Your data is safe.", onRetry, className }) {
+  return (
+    <div role="alert" className={cn("flex flex-col items-center gap-2 px-4 py-8 text-center", className)}>
+      <AlertCircle className="h-6 w-6 text-danger" />
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="max-w-sm text-xs text-muted-foreground">{message}</p>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="mt-1 inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+          <RotateCw className="h-3.5 w-3.5" /> Try again
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function LoadingRows({ rows = 3 }) {

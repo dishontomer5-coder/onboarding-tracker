@@ -8,6 +8,7 @@ import PlanHealthSplit from "@/components/dashboard/PlanHealthSplit";
 import OverdueOwners from "@/components/dashboard/OverdueOwners";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import MondayBoardPanel from "@/components/monday/MondayBoardPanel";
+import { ErrorState } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/")({
   head: () => ({ meta: [{ title: "Dashboard · Onboarding Tracker" }] }),
@@ -15,16 +16,20 @@ export const Route = createFileRoute("/_authed/")({
 });
 
 function Dashboard() {
-  const { data, loading } = useDashboardData();
+  const { data, loading, error, retry } = useDashboardData();
   return (
     <div className="space-y-6">
       <div>
         <h1 className="page-title">Dashboard</h1>
         <p className="mt-1 text-sm text-muted-foreground">Onboarding health across the accounts you can see.</p>
       </div>
-      <MetricStrip metrics={data.metrics} loading={loading} />
+      {error ? (
+        <div className="card-surface"><ErrorState title="Couldn't load the dashboard" message="Account and task numbers didn't load, so nothing below is shown. Try again in a moment." onRetry={() => retry()} /></div>
+      ) : (
+        <MetricStrip metrics={data.metrics} loading={loading} />
+      )}
       <MondayBoardPanel />
-      <div className="grid gap-6 lg:grid-cols-5">
+      {!error && <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <AtRiskTable accounts={data.riskAccounts} loading={loading} />
           <PastTargetList accounts={data.pastTarget} loading={loading} />
@@ -35,7 +40,7 @@ function Dashboard() {
           <PlanHealthSplit rows={data.health} loading={loading} />
           <OverdueOwners rows={data.overdue} loading={loading} />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

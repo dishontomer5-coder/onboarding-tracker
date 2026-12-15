@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
+import Panel, { EmptyRow, ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/constants";
@@ -33,14 +33,18 @@ function AccountsPage() {
         <h1 className="page-title">Accounts</h1>
         <form
           onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("q")?.toString().trim(); navigate({ to: "/accounts", search: v ? { q: v } : {} }); }}
-          className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:w-72"
+          className="flex w-full items-center gap-2 rounded-md border border-input bg-card px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 sm:w-72"
         >
           <Search className="h-4 w-4 text-muted-foreground" />
-          <input key={q} name="q" defaultValue={q ?? ""} placeholder="Search by name" className="h-10 flex-1 bg-transparent text-base outline-none md:text-sm" />
+          <input key={q} name="q" defaultValue={q ?? ""} placeholder="Search by name" aria-label="Search accounts by name" className="h-10 flex-1 bg-transparent text-base outline-none md:text-sm" />
         </form>
       </div>
-      <Panel title={q ? `Results for “${q}”` : "All accounts"}>
-        {query.isPending ? <LoadingRows rows={5} /> : accounts.length === 0 ? <EmptyRow>No accounts found.</EmptyRow> : (
+      <Panel title={q ? `Results for “${q}”` : "All accounts"} subtitle={query.isSuccess ? `${accounts.length}${query.hasNextPage ? "+" : ""} ${accounts.length === 1 ? "account" : "accounts"}` : undefined}>
+        {query.isPending ? <LoadingRows rows={5} /> : query.isError ? <ErrorState title="Couldn't load accounts" onRetry={() => query.refetch()} /> : accounts.length === 0 ? (
+          <EmptyRow>
+            {q ? <>No accounts match “{q}”. <Link to="/accounts" className="font-medium text-primary hover:underline">Show all accounts</Link></> : "No accounts to show yet. Accounts appear here after the next HubSpot sync."}
+          </EmptyRow>
+        ) : (
           <ul className="divide-y divide-border">
             {accounts.map((a) => (
               <li key={a.id}>
