@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { assertAdmin } from "@/lib/admin-guard";
+import { assertAdmin } from "@/lib/adminGuard.server";
 import { fetchBoard, getBoardConfig } from "@/lib/monday.server";
 import { runMondaySync } from "@/lib/mondaySync.server";
 
