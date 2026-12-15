@@ -35,5 +35,83 @@ To ship: run the security scan (Security page), confirm 0 Critical/High, then Pu
 - **Batch 3 — states & polish:** real error states, focus-visible rings, shared `PageHeader`, people shown by name instead of raw email in lists.
 - **Docs:** update the user guide / talk track where the assistant button location or sign-out is described.
 
-## Decisions & trade-offs
-(filled in per batch below)
+## Morning summary (read this first)
+
+**Status:** 4 batches pushed to `main` (commits 96cd3a1, fdc2392, c779c7a, f256271), each built by Base44 and checked in the
+editor preview. **The published app still runs the pre-design build** (`demo-verified`). To ship: Security → Run Security Scan
+→ confirm 0 Critical/High → Publish (keep Private). To undo everything: revert those 4 commits (or reset `main` to `demo-verified`).
+
+### 1. Who is signed in (priority 1)
+- New `UserMenu` at the right end of the top bar: avatar with initials + name + scope ("All teams" / "My accounts") on wide
+  screens, avatar only on narrow ones. Dropdown: full name, email, role badge ("Admin · All teams"), **Sign out**.
+- Wired to `useAuth().user`; loading = pulsing avatar placeholder; no name → name derived from the email; nothing → "Signed-in user".
+- The bare sign-out icon is gone: signing out now happens next to the name it signs out. The scope chip next to the title
+  stays only below `lg` (on wide screens it is in the menu).
+- Verified in preview as admin: shows "Tomer Dishon / tomerdi@base44.com / Admin · All teams".
+
+### 2. Assistant trigger and panel on the same side (priority 2)
+- Chose **move the trigger** (option A), not anchoring a popover to the left rail: a 448px chat needs a full-height panel, and
+  the right edge is where it already opened. The "Ask AI" pill now sits in the top bar, right side, next to the bell, so the
+  panel slides in from the edge right under it. The old round button at the bottom of the left rail is removed.
+- Active state: the pill turns solid violet while open (`aria-expanded`). On desktop the panel covers it while open (the
+  panel header repeats the same violet sparkle, so the two read as one control); on phones it stays visible above the drawer.
+- Phone: same pill (icon only) opens the existing bottom drawer.
+
+### 3. Chat flow fixes found during the audit
+- **Closing the panel used to erase the conversation.** Chat state moved to `useAssistantSession`, owned by the app shell.
+  Verified: ask → close → reopen, question and answer still there. (A page reload still starts fresh, by design.)
+- **A failed send used to lock the input forever** (no error handling). Now: error line + the text is put back to retry.
+- Empty state now offers 3 read-only starter questions and says "I only see the accounts you can see. I ask before changing anything."
+- Input auto-focuses on desktop only (on phones it would pop the keyboard over the suggestions).
+
+### 4. Color / token system
+Kept the existing identity: blue primary `#2563EB` (`--primary`), slate neutrals, Inter. Added, in `src/index.css` +
+`tailwind.config.js`:
+
+| Token | Value | Use |
+|---|---|---|
+| `surface-subtle` | #F8FAFC | panel insets, table headers, chat background |
+| `primary-soft` | #EFF6FF | active nav, unread notification, role badge |
+| `success` / `-soft` / `-foreground` | #16A34A / #DCFCE7 / #166534 | On track, Done, Live |
+| `warning` / `-soft` / `-foreground` | #D97706 / #FEF3C7 / #92400E | At risk, blockers |
+| `danger` / `-soft` / `-subtle` / `-border` / `-foreground` | #DC2626 / #FEE2E2 / #FEF2F2 / #FECACA / #991B1B | Off track, attention, errors |
+| `info-soft` / `-foreground` | #DBEAFE / #1E40AF | stage badges |
+| `neutral` / `-foreground` | #94A3B8 / #475569 | gray badges/marks |
+| **`ai` / `-soft` / `-foreground`** | **#7C3AED** / #FAF5FF / white | **only** the assistant: trigger, panel header, send button, starters |
+| `shadow-card` / `shadow-pop` | | card / popover elevation |
+
+- Every hard-coded hex outside the shadcn kit (`components/ui/`) and the Google logo is now a token (about 45 replacements in
+  20 files); `bg-white` → `bg-card`; one `.page-title` class for all page headings. Verified visually: dashboard looks the same.
+- Why violet for AI: it must be distinct from the blue primary (actions) and from the red/amber/green status colors, so
+  "this is the AI" is never confused with "this is a status". Contrast: white on #7C3AED ≈ 5.7:1 (passes AA).
+- Focus: a global `:focus-visible` outline (2px, ring color) on every hand-rolled link/button; shadcn components keep their own
+  ring. Plus `.focus-ring` utility for new controls.
+- Spacing/radius/type were already consistent (6px radius, 4px grid, 15px panel titles, `clamp` page titles), so I only
+  centralized them, no rescale.
+
+### 5. Other visual / flow changes
+- **Real error states** (`ErrorState` with "Try again"): dashboard, accounts list and account page used to show "No accounts
+  need attention" / "No accounts found" / "Account not found" when a load *failed*. Now they say it failed.
+- **Accounts list:** column headers (Account / Stage / Target go-live / Plan health / Attention), count in the panel header,
+  search-aware empty state with "Show all accounts", focus styling on the search field.
+- **People as names, not raw emails** in the at-risk table (CSM), overdue-per-owner and task rows: "You" for yourself, else a
+  name from the email (email kept as a hover tooltip). Client-side only: no new reads, so no new data exposure.
+- Nav: `aria-current="page"` on the active item; notification bell announces the unread count.
+- Docs: user guide (how to open the assistant) and talk track (sign out via the avatar) updated.
+
+## Needs your review
+1. **Publish** when you're happy (scan first). The interview demo should run on the published app.
+2. **Test users show as "Tomerdi+csm1", "Tomerdi+east1"**: names come from emails because other users' real names aren't
+   readable client-side (that would need a service-role lookup, which reopens the exposure the scan flagged). Fine for a demo;
+   a real team with `jane.doe@` emails reads "Jane Doe".
+3. **Task owners on Monday subitems are still the old `+east1/+east2` addresses** (pre-existing data, not changed by this pass).
+   If you want tasks owned by CSM1/AE1/SE1 in the demo, that's a data change on the Monday board.
+4. Not verified while "acting as" AE1 (navigating the preview resets the act-as mode); the menu reads the same `useAuth()` user,
+   so it shows whoever is signed in. Quick check: sign in as CSM1 in incognito and look at the top-right avatar.
+5. The accounts page has two search boxes (top bar + page). Kept both: the top bar one works from any page.
+
+## Checks
+- `npm run lint` / `npm run build` could not run locally: dependencies won't install (the machine's npm registry is the
+  internal Wix mirror, unreachable off VPN; installing from the public registry was blocked). Instead: every changed file
+  parse-checked with esbuild, and each batch built by Base44 on push and checked in the editor preview (desktop + phone).
+- No tests exist in the project. No backend, entity, agent, or managed file was touched.
