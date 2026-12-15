@@ -45,6 +45,14 @@ function AccountsPage() {
             {q ? <>No accounts match “{q}”. <Link to="/accounts" className="font-medium text-primary hover:underline">Show all accounts</Link></> : "No accounts to show yet. Accounts appear here after the next HubSpot sync."}
           </EmptyRow>
         ) : (
+          <>
+          <div aria-hidden className="hidden items-center gap-x-4 border-b border-border bg-surface-subtle px-4 py-2 text-xs font-medium text-muted-foreground md:flex">
+            <span className="flex-1">Account</span>
+            <span className="hidden w-40 lg:block">Stage</span>
+            <span className="w-32">Target go-live</span>
+            <span className="w-24">Plan health</span>
+            <span className="w-24">Attention</span>
+          </div>
           <ul className="divide-y divide-border">
             {accounts.map((a) => (
               <li key={a.id}>
@@ -55,12 +63,13 @@ function AccountsPage() {
                   </div>
                   <span className="hidden w-40 text-sm text-muted-foreground lg:block">{a.stage ?? "—"}</span>
                   <span className="hidden w-32 text-sm text-muted-foreground md:block">{formatDate(a.target_go_live)}</span>
-                  <StatusBadge value={a.plan_health} />
-                  {a.attention_flag && <StatusBadge value="Attention" tone="red" />}
+                  <span className="md:w-24"><StatusBadge value={a.plan_health} /></span>
+                  <span className="md:w-24">{a.attention_flag ? <StatusBadge value="Attention" tone="red" /> : <span className="hidden text-sm text-muted-foreground md:inline">—</span>}</span>
                 </Link>
               </li>
             ))}
           </ul>
+          </>
         )}
         {query.hasNextPage && (
           <div className="border-t border-border p-3 text-center">

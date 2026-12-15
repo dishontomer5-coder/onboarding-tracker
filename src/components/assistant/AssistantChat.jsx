@@ -15,8 +15,9 @@ export default function AssistantChat({ session }) {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [items.length]);
 
+  // Focus the input on desktop only; on phones it would pop the keyboard over the suggestions.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia("(min-width: 768px)").matches) inputRef.current?.focus();
   }, []);
 
   const submit = async (content) => {
