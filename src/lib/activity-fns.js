@@ -13,7 +13,7 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
   .validator(z.object({ account_id: z.string().max(64) }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
-    await getCaller(base44);
+    const caller = await getCaller(base44);
     const account = await loadAsCaller(base44, "Account", data.account_id);
     const db = base44.asServiceRole.entities;
     const [activities, changes, runs, rules] = await Promise.all([
@@ -23,12 +23,25 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
       db.AutomationRule.filter({}, { limit: 20 }),
     ]);
     const ruleName = new Map(rules.items.map((r) => [r.key, r.name]));
+    // Only admins see email addresses; everyone else sees a name or the person's role on this account.
+    const isAdmin = caller.role === "admin";
+    const lc = (v) => (v ?? "").toLowerCase();
+    const roleOf = (email) => {
+      const e = lc(email);
+      if (!e) return "A teammate";
+      if (e === lc(caller.email)) return "You";
+      if (e === lc(account.csm_email)) return "The CSM";
+      if (e === lc(account.ae_email)) return "The AE";
+      if (e === lc(account.se_email)) return "The SE";
+      return "A teammate";
+    };
+    const person = (name, email) => (isAdmin ? name || email : name || roleOf(email));
     const items = [
       ...runs.items.map((r) => ({ id: r.id, type: "automation", at: r.created_at, who: "Automation", rule: ruleName.get(r.rule_key) ?? r.rule_key, status: r.status, text: r.detail })),
-      ...activities.items.map((a) => ({ id: a.id, type: a.kind, at: a.created_at, who: a.author_email, target: a.target, text: a.body })),
+      ...activities.items.map((a) => ({ id: a.id, type: a.kind, at: a.created_at, who: person(null, a.author_email), target: a.target, text: a.body })),
       // A note's ChangeLog row duplicates its Activity entry, so it is left out here.
       ...changes.items.filter((c) => c.field !== "Note").map((c) => ({
-        id: c.id, type: "change", at: c.changed_at, who: c.changed_by_name || c.changed_by_email, target: c.target_system ?? "monday",
+        id: c.id, type: "change", at: c.changed_at, who: person(c.changed_by_name, c.changed_by_email), target: c.target_system ?? "monday",
         field: c.field, record: c.record_type === "OnboardingTask" ? c.record_name : null, from: c.old_value, to: c.new_value,
       })),
     ];
