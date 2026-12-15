@@ -10,6 +10,7 @@ export default function AssistantChat() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const sentRef = useRef([]);
   const endRef = useRef(null);
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export default function AssistantChat() {
     setSending(true);
     const convo = conversation ?? (await base44.agents.createConversation({ agent_name: AGENT, metadata: { name: content.slice(0, 60) } }));
     if (!conversation) setConversation(convo);
+    sentRef.current.push(content);
     setMessages((m) => [...m, { role: "user", content }]);
     await base44.agents.addMessage(convo, { role: "user", content });
     setSending(false);
@@ -50,7 +52,15 @@ export default function AssistantChat() {
             Ask about your accounts, or tell me what to update.
           </div>
         )}
-        {messages.map((m, i) => <MessageBubble key={i} message={m} />)}
+        {(() => {
+          let u = 0;
+          return messages.map((m, i) => {
+            const isUser = m.role === "user";
+            const typed = isUser ? sentRef.current[u++] : undefined;
+            const hasText = typeof m.content === "string" ? m.content.trim() : m.content;
+            return <MessageBubble key={i} message={isUser && !hasText && typed ? { ...m, content: typed } : m} />;
+          });
+        })()}
         <div ref={endRef} />
       </div>
       <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-white p-3">
