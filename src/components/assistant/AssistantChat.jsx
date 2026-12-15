@@ -5,6 +5,25 @@ import MessageBubble from "@/components/assistant/MessageBubble";
 
 const AGENT = "onboarding_assistant";
 
+// The live subscription can deliver only the assistant's messages. When it has no user messages,
+// put each question the user typed before the assistant turn (agent_loop_id) that answers it.
+function withQuestions(messages, sent) {
+  if (messages.some((m) => m.role === "user")) return messages;
+  const out = [];
+  let u = 0;
+  let loop;
+  for (const m of messages) {
+    const key = m.agent_loop_id ?? "single";
+    if (key !== loop) {
+      if (u < sent.length) out.push({ role: "user", content: sent[u++] });
+      loop = key;
+    }
+    out.push(m);
+  }
+  while (u < sent.length) out.push({ role: "user", content: sent[u++] });
+  return out;
+}
+
 export default function AssistantChat() {
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -38,7 +57,7 @@ export default function AssistantChat() {
     const convo = conversation ?? (await base44.agents.createConversation({ agent_name: AGENT, metadata: { name: content.slice(0, 60) } }));
     if (!conversation) setConversation(convo);
     sentRef.current.push(content);
-    setMessages((m) => [...m, { role: "user", content }]);
+    setMessages((m) => [...m]); // re-render so the question shows right away
     await base44.agents.addMessage(convo, { role: "user", content });
     setSending(false);
   };
@@ -46,21 +65,13 @@ export default function AssistantChat() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-4">
-        {messages.length === 0 && (
+        {messages.length === 0 && sentRef.current.length === 0 && (
           <div className="py-10 text-center text-sm text-muted-foreground">
             <Sparkles className="mx-auto mb-2 h-6 w-6 text-[#2563EB]" />
             Ask about your accounts, or tell me what to update.
           </div>
         )}
-        {(() => {
-          let u = 0;
-          return messages.map((m, i) => {
-            const isUser = m.role === "user";
-            const typed = isUser ? sentRef.current[u++] : undefined;
-            const hasText = typeof m.content === "string" ? m.content.trim() : m.content;
-            return <MessageBubble key={i} message={isUser && !hasText && typed ? { ...m, content: typed } : m} />;
-          });
-        })()}
+        {withQuestions(messages, sentRef.current).map((m, i) => <MessageBubble key={m.id ?? i} message={m} />)}
         <div ref={endRef} />
       </div>
       <form onSubmit={send} className="flex items-center gap-2 border-t border-border bg-white p-3">
