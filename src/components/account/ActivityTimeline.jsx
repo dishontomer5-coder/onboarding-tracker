@@ -6,14 +6,15 @@ import { getAccountTimeline } from "@/lib/activity-fns";
 import { formatDateTime } from "@/lib/constants";
 
 const TARGET = { hubspot: "HubSpot", monday: "Monday.com", both: "HubSpot + Monday.com" };
+export const RUN_TONE = { success: "green", skipped: "gray", failed: "red" };
 
 function Entry({ e }) {
-  const title = e.type === "note" ? "Note" : e.type === "system" ? "System" : e.record ? `${e.field} · ${e.record}` : e.field;
+  const title = e.type === "automation" ? `Automation · ${e.rule}` : e.type === "note" ? "Note" : e.type === "system" ? "System" : e.record ? `${e.field} · ${e.record}` : e.field;
   return (
     <li className="space-y-1 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span className="font-medium text-foreground">{title}</span>
-        <StatusBadge value={TARGET[e.target]} tone="gray" />
+        {e.type === "automation" ? <StatusBadge value={e.status} tone={RUN_TONE[e.status]} /> : <StatusBadge value={TARGET[e.target]} tone="gray" />}
         <span>{e.who}</span>
         <span>· {formatDateTime(e.at)}</span>
       </div>

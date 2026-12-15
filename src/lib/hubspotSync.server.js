@@ -1,6 +1,6 @@
 import { SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
 import { hubspotClient } from "@/lib/hubspot.server";
-import { computeAttention, copyOwnersToTasks } from "@/lib/sharedSteps.server";
+import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { onClosedWon } from "@/lib/closedWon.server";
 
 // hubspotSync: HubSpot companies (+ their deals) -> Account, matched by domain. Never touches Monday.com fields.
@@ -117,6 +117,7 @@ export async function runHubspotSync(base44) {
       markMissing: (r) => (r.in_hubspot !== false ? { in_hubspot: false } : null),
     });
     stats.rows_written += await copyOwnersToTasks(db);
+    stats.rows_written += await copyOwnersToAccountRows(db);
     stats.rows_written += await computeAttention(db, base44);
     // R1: existing accounts whose deal became Closed Won in HubSpot since the last sync.
     for (const a of await listAll(db.Account)) {

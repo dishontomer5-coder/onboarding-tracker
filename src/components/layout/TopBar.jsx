@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { LogOut, Search, Sparkles } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { teamContext } from "@/lib/constants";
+import NotificationBell from "@/components/layout/NotificationBell";
 
 export default function TopBar({ user, onOpenAssistant }) {
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ export default function TopBar({ user, onOpenAssistant }) {
       <button type="button" onClick={onOpenAssistant} className="ml-auto flex h-11 w-11 items-center justify-center rounded-md text-[#2563EB] md:hidden" aria-label="Open onboarding assistant">
         <Sparkles className="h-5 w-5" />
       </button>
+      <NotificationBell user={user} />
       <button type="button" onClick={logout} title="Sign out" className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-[#F1F5F9] hover:text-foreground md:h-9 md:w-9">
         <LogOut className="h-4 w-4" />
         <span className="sr-only">Sign out</span>

@@ -3,6 +3,7 @@ import { ShieldAlert } from "lucide-react";
 import AdminTable from "@/components/admin/AdminTable";
 import MondaySettings from "@/components/monday/MondaySettings";
 import SyncPanel from "@/components/admin/SyncPanel";
+import LiveUpdatesPanel from "@/components/admin/LiveUpdatesPanel";
 import { runHubspotSyncNow } from "@/lib/hubspot-fns";
 import { runMondaySyncNow } from "@/lib/monday-fns";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
@@ -65,6 +66,7 @@ function AdminPage() {
       <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} />
       <SyncPanel title="Monday.com sync" source="monday" buttonLabel="Sync Monday.com now" runFn={runMondaySyncNow} />
       <MondaySettings />
+      <LiveUpdatesPanel />
       <AdminTable title="Change log" entity="ChangeLog" sort="-changed_at" columns={CHANGE_COLUMNS} />
       <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} />
       <AdminTable title="Webhook events" entity="WebhookEvent" sort="-received_at" columns={WEBHOOK_COLUMNS} />

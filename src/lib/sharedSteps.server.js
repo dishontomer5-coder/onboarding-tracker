@@ -16,6 +16,22 @@ export async function copyOwnersToTasks(db) {
   return writeAll(db.OnboardingTask, [], updates);
 }
 
+// Activity and AutomationRun rows copy owners and team from their Account (by account_id), so access follows the account.
+export async function copyOwnersToAccountRows(db) {
+  const byId = new Map((await listAll(db.Account)).map((a) => [a.id, a]));
+  let written = 0;
+  for (const entity of [db.Activity, db.AutomationRun]) {
+    const updates = (await listAll(entity)).flatMap((r) => {
+      const a = r.account_id && byId.get(r.account_id);
+      if (!a) return [];
+      const patch = { csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, team: a.team ?? null };
+      return changed(r, patch) ? [{ id: r.id, ...patch }] : [];
+    });
+    written += await writeAll(entity, [], updates);
+  }
+  return written;
+}
+
 const DAY = 86400000;
 
 function attentionReason(a, today) {

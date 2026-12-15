@@ -132,6 +132,22 @@
       "default": false,
       "description": "True while the account is on the monday.com board"
     },
+    "rollout_status": {
+      "type": "string",
+      "enum": [
+        "creating",
+        "started"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "description": "Claim taken while a rollout is being created on Monday.com, so it is never created twice"
+    },
+    "rollout_claimed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "attention_flag": {
       "type": "boolean",
       "default": false,

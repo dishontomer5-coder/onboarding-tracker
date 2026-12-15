@@ -49,11 +49,15 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
     await getCaller(base44);
     const account = await loadAsCaller(base44, "Account", data.account_id);
     const db = base44.asServiceRole.entities;
-    const [activities, changes] = await Promise.all([
+    const [activities, changes, runs, rules] = await Promise.all([
       db.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 50 }),
       db.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
+      db.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
+      db.AutomationRule.filter({}, { limit: 20 }),
     ]);
+    const ruleName = new Map(rules.items.map((r) => [r.key, r.name]));
     const items = [
+      ...runs.items.map((r) => ({ id: r.id, type: "automation", at: r.created_at, who: "Automation", rule: ruleName.get(r.rule_key) ?? r.rule_key, status: r.status, text: r.detail })),
       ...activities.items.map((a) => ({ id: a.id, type: a.kind, at: a.created_at, who: a.author_email, target: a.target, text: a.body })),
       // A note's ChangeLog row duplicates its Activity entry, so it is left out here.
       ...changes.items.filter((c) => c.field !== "Note").map((c) => ({
