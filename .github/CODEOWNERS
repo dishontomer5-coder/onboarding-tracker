@@ -1,0 +1,6 @@
+# Changes to data model, security rules, agents, automations, connectors and server code need the app owner's review.
+/base44/            @dishontomer5-coder
+/src/lib/*.server.js @dishontomer5-coder
+/src/routes/api/    @dishontomer5-coder
+/.github/           @dishontomer5-coder
+/scripts/           @dishontomer5-coder
