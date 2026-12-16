@@ -3,11 +3,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import { AlertTriangle, GripVertical } from "lucide-react";
+import { AlertTriangle, GripVertical, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/lib/AuthContext";
 import { STAGES, formatDate, todayISO } from "@/lib/constants";
@@ -91,7 +92,7 @@ function Board({ columns, cardsFor, onMove, renderCard, canDrag }) {
                         {(dp, ds) => (
                           <div ref={dp.innerRef} {...dp.draggableProps} {...dp.dragHandleProps}
                             className={cn("card-surface group px-3 py-2.5", ds.isDragging && "shadow-pop ring-2 ring-primary/30", canDrag(a) && "cursor-grab active:cursor-grabbing")}>
-                            {renderCard(a)}
+                            {renderCard(a, col)}
                           </div>
                         )}
                       </Draggable>
@@ -109,14 +110,26 @@ function Board({ columns, cardsFor, onMove, renderCard, canDrag }) {
   );
 }
 
-function CardTitle({ a, draggable }) {
+// Title row; when the card can move, a "Move to" menu does the same as dragging (keyboard, phone, no drag needed).
+function CardTitle({ a, draggable, columns, current, onMove }) {
   return (
     <div className="flex items-start gap-1.5">
       {draggable && <GripVertical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/60 group-hover:text-muted-foreground" aria-hidden />}
       <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="min-w-0 flex-1 truncate text-sm font-medium text-foreground hover:text-primary hover:underline" onClick={(e) => e.stopPropagation()}>
         {a.account_name}
       </Link>
-      {a.attention_flag && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-danger" aria-label="Needs attention" />}
+      {a.attention_flag && <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" aria-label="Needs attention" />}
+      {draggable && (
+        <DropdownMenu>
+          <DropdownMenuTrigger className="-mr-1 -mt-0.5 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={`Move ${a.account_name}`}>
+            <MoreHorizontal className="h-4 w-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel className="text-xs text-muted-foreground">Move to</DropdownMenuLabel>
+            {columns.filter((c) => c !== current).map((c) => <DropdownMenuItem key={c} onSelect={() => onMove(a.id, c)}>{c}</DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </div>
   );
 }
@@ -155,7 +168,7 @@ function RolloutBoard({ accounts }) {
           const late = a.target_go_live && a.target_go_live < today && stageOf(a) !== "Live";
           return (
             <>
-              <CardTitle a={a} draggable={canEditRecord(user, a)} />
+              <CardTitle a={a} draggable={canEditRecord(user, a)} columns={STAGES} current={stageOf(a)} onMove={move} />
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 <StatusBadge value={a.plan_health} />
                 {a.target_go_live && <span className={cn("text-xs", late ? "font-medium text-danger-foreground" : "text-muted-foreground")}>Go-live {formatDate(a.target_go_live)}</span>}
@@ -228,7 +241,7 @@ function DealBoard({ accounts }) {
         onMove={move}
         renderCard={(a) => (
           <>
-            <CardTitle a={a} draggable={canEditDeal(user, a) && !a.deal_is_closed} />
+            <CardTitle a={a} draggable={canEditDeal(user, a) && !a.deal_is_closed} columns={columns} current={stageOf(a)} onMove={move} />
             <p className="mt-1.5 text-sm font-semibold tabular-nums">{money(a.deal_amount)}</p>
             <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
               {a.deal_close_date && <span>Close {formatDate(a.deal_close_date)}</span>}
