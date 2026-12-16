@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/automationCore.server";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -64,19 +65,29 @@ export const enableLiveUpdates = createServerFn({ method: "POST" })
     const db = base44.asServiceRole.entities;
     const origin = new URL(getRequest().url).origin;
     if (!origin.startsWith("https://")) return { error: "Live updates need a secure (https) address." };
+    if (origin !== new URL(APP_URL).origin) return { error: "Turn on live updates from the published app, not the editor preview." };
+    // Create the new webhooks first; remove the old ones only once every new one exists,
+    // so a failure part-way never leaves the board with no live updates.
+    const old = (await db.MondayWebhook.filter({}, { limit: 50 })).items;
+    const created = [];
     try {
-      const old = (await db.MondayWebhook.filter({}, { limit: 20 })).items;
-      const onBoard = new Set((await listBoardWebhooks()).map((w) => w.id));
-      for (const h of old) {
-        if (onBoard.has(h.webhook_id)) await deleteBoardWebhook(h.webhook_id);
-        await db.MondayWebhook.delete(h.id);
-      }
       for (const event of WEBHOOK_EVENTS) {
-        const webhook_id = await createBoardWebhook(`${origin}${WEBHOOK_PATH}${secret}`, event);
-        await db.MondayWebhook.create({ webhook_id, event, url_host: new URL(origin).host, created_at: new Date().toISOString() });
+        created.push({ webhook_id: await createBoardWebhook(`${origin}${WEBHOOK_PATH}${secret}`, event), event });
       }
     } catch {
-      return { error: "Couldn't set up live updates on Monday.com." };
+      for (const c of created) await deleteBoardWebhook(c.webhook_id).catch(() => {});
+      return { error: "Couldn't set up live updates on Monday.com. The existing ones were kept." };
+    }
+    try {
+      const now = new Date().toISOString();
+      for (const c of created) await db.MondayWebhook.create({ ...c, url_host: new URL(origin).host, created_at: now });
+      const onBoard = new Set((await listBoardWebhooks()).map((w) => w.id));
+      for (const h of old) {
+        if (onBoard.has(h.webhook_id)) await deleteBoardWebhook(h.webhook_id).catch(() => {});
+        await db.MondayWebhook.delete(h.id);
+      }
+    } catch {
+      return { error: "Live updates were set up, but some old ones couldn't be removed." };
     }
     return liveStatus(base44);
   });
