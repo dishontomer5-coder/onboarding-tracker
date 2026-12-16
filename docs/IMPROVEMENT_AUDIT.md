@@ -101,3 +101,13 @@ HubSpot: find company ✓, owners shown ✓, edit owners ✓ (admin/lead), deal 
 Monday.com: rollout kanban ✓, stage/health/dates ✓, task status/due/owner ✓, add task ✓, bulk task edits ✓, filter/sort tasks ✓, updates ✓, who changed what ✓.
 
 Final Demo reset: Dec 16 12:25 in the published app — preview 0 upstream deletions, Apply → "Reset finished. Monday.com sync: success, HubSpot sync: success."
+
+Final visual pass (published app, admin, desktop, Dec 16 12:30, after reset):
+| Page | Result |
+|---|---|
+| Dashboard | 4 clickable metrics (9/5/5/19), Needs attention table with reasons, Overdue per owner and Blockers rows clickable; one accent per meaning |
+| Accounts | Filter chips, sort, owner line + "Needs attention" tag, stage/go-live/health/renewal columns |
+| Account (Bluepeak) | Summary strip (renewal 35d, $120K, go-live 37d late, team with edit pencil), edit bar, tasks with owner/due/status, Contacts with Add |
+| Tasks | Open/Overdue/Stuck/Done/All tabs with counts, owner filter, sort by due date, select-for-bulk checkboxes, overdue dates in red |
+| Boards | Rollouts kanban by stage with health chips and attention icon, Deal pipeline toggle, "Signed but no rollout" line |
+| Automations | 4 rules in When/If/Then form with on/off toggles, runs list, manual digest button |
