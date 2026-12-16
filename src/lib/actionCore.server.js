@@ -53,6 +53,7 @@ export function logChange(db, user, { account, record = account, record_type = "
     changed_by_email: user.email,
     changed_by_name: user.full_name ?? "",
     changed_at: new Date().toISOString(),
+    ...ownerFields(account),
   });
 }
 

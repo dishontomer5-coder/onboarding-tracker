@@ -15,11 +15,13 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
     const base44 = context.getBase44();
     const caller = await getCaller(base44);
     const account = await loadAsCaller(base44, "Account", data.account_id);
+    // History rows are read as the caller, so their own read rules (which follow the account's owners) apply.
+    const mine = base44.entities;
     const db = base44.asServiceRole.entities;
     const [activities, changes, runs, rules] = await Promise.all([
-      db.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 50 }),
-      db.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
-      db.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
+      mine.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 50 }),
+      mine.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
+      mine.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
       db.AutomationRule.filter({}, { limit: 20 }),
     ]);
     const ruleName = new Map(rules.items.map((r) => [r.key, r.name]));

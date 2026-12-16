@@ -59,6 +59,19 @@
     "changed_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "csm_email": {
+      "type": "string",
+      "description": "Copied from the account, so access follows the account"
+    },
+    "ae_email": {
+      "type": "string"
+    },
+    "se_email": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
     }
   },
   "required": [
@@ -68,9 +81,34 @@
   ],
   "rls": {
     "read": {
-      "user_condition": {
-        "role": "admin"
-      }
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "create": {
       "user_condition": {
