@@ -133,3 +133,36 @@ public Monday webhook route, by design; the Permissions-Policy header). Same as 
   account, each task with days late, status and owner), plus All rollouts / Live from the Monday card.
 - Filter chips on the Accounts page, and a one-line explanation of each rule with the next step to take. Search works inside a view.
 - Verified in preview as admin: 5 / 5 / 19 tasks across 12 accounts, matching the cards.
+
+## Dec 16, replace-both pass (goal: the app replaces HubSpot and Monday.com)
+Audit and story results: `docs/IMPROVEMENT_AUDIT.md`. Rollback tag for this pass: `pre-goal-dec16`.
+
+**What changed, and why**
+- **Contacts** (new `Contact` entity, synced from HubSpot company associations): list on the account page, add a contact
+  (created in HubSpot and associated to the company), edit title/phone. Email is copy-only, never a mailto, so nobody emails
+  the test portal's contacts. A contacts read failure doesn't fail the account sync; the sync status says so.
+- **Account summary strip** under the header: renewal (date + days, red if overdue), deal amount and stage, go-live
+  (date + days late), CSM/AE/SE by name. Replaces the 25-row details dump; record IDs moved to a collapsed admin-only section.
+- **Task owners**: picker on every task (account team only), written to a new owner column on the Monday subitem. Template
+  tasks on a new rollout get owners (CSM; "Configure SSO" goes to the SE).
+- **Tasks page** (new nav item): every task you can see; Open/Overdue/Stuck/Done/All; owner filter (Me / person);
+  sort by due/account/status/owner; inline edits; bulk status, push due date, assign to me / to a role.
+- **Boards page** (new nav item): rollout kanban by stage (drag or "Move to" menu, saved to Monday.com) and deal pipeline
+  by HubSpot stage (drag or menu). Moving to a closed stage asks first and explains that Closed Won starts the rollout.
+  The dashboard's "Open in Monday.com" became "Open board" (in the app).
+- **Account team** dialog (admin, or lead of that team): change CSM/AE/SE, saved to the HubSpot company; tasks, contacts
+  and history move with the account, so access changes at once.
+- **Log activity**: Note or Call (contact, outcome: Connected / Left voicemail / No answer / Meeting booked).
+- **Accounts list**: CSM and AE under each name, Renewal column always shown, sort by name / renewal / go-live.
+- **Dashboard order**: metrics → Needs attention + Go-live missed → Overdue by owner + Blockers → Monday board. Duplicate
+  stage/health charts removed; Blockers bars scaled to the total.
+- **Account header**: an account with no rollout shows "Signed · no rollout" / "Deal: <stage>" instead of two empty badges.
+- **Demo reset** now also restores contacts and company owners, but only once a baseline that includes them is saved.
+
+**Judgment calls**
+- Calls are logged as a HubSpot note with a "Call with X · outcome" header, not a HubSpot Call engagement: one write path,
+  same timeline, and enough for the demo. Real Call objects are a later step.
+- Changing account owners is admin/lead only (CSMs can't hand accounts away). Task owners can be changed by anyone who can
+  edit the account, but only to someone on that account's team.
+- Bulk edits run one write per task (each permission-checked and logged), not one bulk API call: slower, same rules.
+- Boards on a phone scroll sideways instead of stacking, matching Monday.com's own mobile board.
