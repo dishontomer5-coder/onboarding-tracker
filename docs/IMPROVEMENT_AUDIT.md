@@ -23,6 +23,8 @@ Severity: **B** blocks the job · **S** slows it · **U** looks unfinished · **
 
 ## 2. Function (parity)
 
+> Sections 2–3 are the Phase 1 snapshot (before fixes). Current status: see "Parity checklist status after batches 1–4" at the end (every routine row ✓).
+
 ### HubSpot
 
 | Job | Status | Notes | Sev | Rank |
@@ -97,3 +99,5 @@ Phone width (375px): Tasks stacks rows; Boards scrolls sideways (like Monday.com
 ### Parity checklist status after batches 1–4
 HubSpot: find company ✓, owners shown ✓, edit owners ✓ (admin/lead), deal stage/amount/close ✓, contacts ✓ (list, add, edit title/phone), log notes ✓, log calls ✓ (stored as a note with outcome, not a HubSpot Call engagement), tasks ✓, deal pipeline board ✓. Deal history made outside the app ✓: the HubSpot sync logs deal stage/amount/close date and CSM/AE/SE changes made in HubSpot itself as "HubSpot (changed in HubSpot)". Tested: Juniper amount 64,000→66,000 edited in HubSpot → sync → change log row; restored to 64,000.
 Monday.com: rollout kanban ✓, stage/health/dates ✓, task status/due/owner ✓, add task ✓, bulk task edits ✓, filter/sort tasks ✓, updates ✓, who changed what ✓.
+
+Final Demo reset: Dec 16 12:25 in the published app — preview 0 upstream deletions, Apply → "Reset finished. Monday.com sync: success, HubSpot sync: success."
