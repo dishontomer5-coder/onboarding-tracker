@@ -97,7 +97,7 @@ Test users: CSM1 `tomerdi+csm1@base44.com` (7 accounts), AE1 `tomerdi+ae1@base44
 
 - **Every number clicks through** to the records behind it, and every record leads to an action.
 - **Every action gives feedback**: a confirmation, the record updating in place, and a timeline entry. Failures say what happened and that nothing was changed.
-- **No reason to leave the app** for routine work. If a job needs HubSpot or Monday.com, that's a gap to list.
+- **No reason to leave the app** for routine work. The app replaces HubSpot and Monday.com for account teams; any routine job that needs either tool is a bug, not a limitation.
 - **Access is the same everywhere**: dashboard, lists, account page, assistant, WhatsApp, notifications.
 - **Back and navigation are predictable**: filters and search survive going into an account and back.
 - **Empty, loading and error states** say what's going on and what to do next.

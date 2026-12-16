@@ -13,7 +13,10 @@ Context:
 
 Phase 1, audit (no code changes). Write docs/IMPROVEMENT_AUDIT.md with three sections:
 1. Flow: act as each story's user, start from the dashboard and do the job click by click. Log every "now what?", unclickable number, dead end, missing feedback, lost filter or place on Back, and access leak.
-2. Function: list what a CSM, AE or SE routinely does in HubSpot or Monday.com that the app can't do yet (e.g. bulk-update tasks, reassign, filter/sort by owner or date, see a deal's history, board/kanban view of rollouts, search across tasks). Mark each: needed for a story, or nice to have.
+2. Function (parity): the app is meant to REPLACE HubSpot and Monday.com for account teams, not sit beside them. Build a parity checklist of what a CSM, AE or SE routinely does in each tool and mark each row: done in the app / partly / missing.
+   - HubSpot: find a company; see and edit its owners, deal stage, amount and close date; see deal history; contacts at the company (who to call, their role, email/phone); log notes and calls; create and complete tasks; pipeline view of deals by stage.
+   - Monday.com: board view of rollouts by group/stage (kanban), items and subitems (tasks) with status, owner and due date; reassign, re-date and bulk-update tasks; updates/comments on an item; filter and sort by owner, status, date; see what changed and who changed it.
+   Any routine job that still forces someone to open HubSpot or Monday.com counts as "blocks the job". Every "Open in HubSpot/Monday.com" link is a gap marker: list it and say what job it covers.
 3. Visuals: screenshot every page at desktop and phone width. Judge each against a clear bar: obvious hierarchy (one thing to look at first), consistent spacing and type, color used only for meaning, readable tables, tidy empty/loading/error states, nothing cramped, cut off or misaligned. Note the worst offenders with screenshots.
 Rate every item: blocks the job / slows it / looks unfinished / nice to have, and rank by user value for the effort.
 
@@ -26,5 +29,5 @@ Rules:
 - Never type passwords, secrets or tokens; leave sign-ins to me.
 - Don't break what works: routes, access rules, syncs, automations, Demo reset. Re-check access as a non-admin after any data or permission change.
 - Report honestly: say what you could not test (WhatsApp needs my phone; no team-lead test user exists).
-- Stop when every story passes, the "blocks" and "slows" items are done, every page meets the visual bar, and the remaining items need a decision from me. End with a short list of those decisions and the top 3 changes worth showing in the demo.
+- Stop when every story passes, every routine row in the parity checklist is done in the app (or explicitly deferred by me), the "blocks" and "slows" items are done, every page meets the visual bar, and the remaining items need a decision from me. End with a short list of those decisions and the top 3 changes worth showing in the demo.
 ```
