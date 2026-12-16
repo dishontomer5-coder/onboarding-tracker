@@ -80,15 +80,17 @@ Gap markers: `MondayBoardActions.jsx` "Open in Monday.com" (covers: board/kanban
 | # | Story | Walked as | Result | What I saw |
 |---|---|---|---|---|
 | 1 | CSM Monday 9:00 | CSM1 | Pass | Dashboard 6 / 3 / 4 / 12 for CSM1. Need attention → list with reasons. Bluepeak: summary strip (renewal 35d, $120K Proposal, go-live 37d late, team by name), tasks with owner picker, contacts, Log activity. Reassigned a task owner; Monday.com confirmed. |
-| 2 | CSM go-live slips | admin + CSM1 | Pass (partly) | Go-live and health edit bar writes to Monday.com (tested in earlier passes); notes post to HubSpot + Monday.com. Not re-walked end to end as CSM1 today. |
+| 2 | CSM go-live slips | CSM1 | Pass | Halcyon health → At risk: flagged at once ("Renewal in 46 days, rollout At risk"), attention alert notified 2 owners (bell +1), Monday.com updated. Logged a Call with Elena Duarte (contact picker, outcome): HubSpot note + Monday update. Found: the call showed twice in the timeline → fixed. |
 | 3 | AE renewal prep | AE1 | Pass | Summary strip shows commercial + delivery side together; assistant brief scoped to AE1 (earlier pass); deal stage editable from the Deal card and the Deal pipeline board. |
-| 4 | AE deal closes | AE1 | Pass | Deal pipeline → Brightwater "Move to" Closed Won → confirm dialog explains the effect → HubSpot updated, rollout created at Kickoff with 5 tasks, bell +1. Found: template tasks had no owner → fixed (CSM owns, SSO goes to SE). Undone by Demo reset. |
-| 5 | SE technical blockers | SE1 | Pass | Tasks → Overdue + Owner "Me" → 4 technical tasks across 4 accounts, inline status/due/owner. Forbidden deal edit refused by the server (earlier pass). |
+| 4 | AE deal closes | AE1 | Pass | Deal pipeline → Brightwater "Move to" Closed Won → confirm dialog explains the effect → HubSpot updated, rollout created at Kickoff with 5 tasks, bell +1. Found: template tasks had no owner → fixed and re-run: toast "Rollout started automatically…", Monday owners AE1 ×4 (no CSM on Brightwater, so the AE) and SE1 on Configure SSO. Undone by Demo reset. |
+| 5 | SE technical blockers | SE1 | Pass | Tasks → Overdue + Owner "Me" → 4 technical tasks across 4 accounts, inline status/due/owner. Bulk "push due date +7" on 2 tasks: 16/10→23/10, 30/10→06/11 on Monday.com. Forbidden deal edit refused by the server (earlier pass). |
 | 6 | Team lead | admin | Partly | Owner rows on the dashboard link to Tasks filtered by owner; Automations page shows runs and failures. No team-lead test user exists, so only walked as admin. |
 | 7 | WhatsApp | — | Not tested | WhatsApp needs Tomer's phone to connect. The in-app assistant passed the same access checks (CSM1, AE1, SE1). |
-| 8 | Admin reset | admin | Pass | Sync status on Admin; Preview reset listed exactly the Brightwater rehearsal (Monday item + 5 subitems, deal stage, close date, 20 app rows); Apply → both syncs success. |
+| 8 | Admin reset | admin | Pass | Preview listed every rehearsal change. Found: Monday.com updates (from notes, calls, edits) were never removed → reset now deletes updates posted after the baseline. Second reset removed the Brightwater item, health, task dates, the HubSpot note and 4 updates; checked on Monday.com afterwards. |
 
-Access after the owner change (batch 4): set Oakline's CSM to CSM1 as admin → CSM1 saw 8 accounts incl. Oakline immediately → reverted to Unassigned.
+Access after the owner change (batch 4): set Oakline's CSM to CSM1 as admin → CSM1 saw 8 accounts incl. Oakline immediately → reverted to Unassigned → CSM1 back to 7, Oakline gone (revocation checked).
+
+All walks used the editor preview's "Act as", which runs the same code as the published app.
 
 Phone width (375px): Tasks stacks rows; Boards scrolls sideways (like Monday.com mobile); bottom nav shows all 6 sections.
 
