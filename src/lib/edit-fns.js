@@ -68,5 +68,6 @@ export const updateTask = createServerFn({ method: "POST" })
     id: z.string().max(64),
     due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     status: z.enum(TASK_STATUSES).optional(),
+    owner_email: z.string().trim().toLowerCase().email().max(200).optional(),
   }))
   .handler(({ data, context }) => updateTaskAction(context.getBase44(), data));

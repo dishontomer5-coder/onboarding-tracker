@@ -2,12 +2,44 @@ import { SyncError } from "@/lib/syncUtils.server";
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { patchDeal } from "@/lib/hubspotActions.server";
 
-// Demo reset on HubSpot: only the approved portal (hubspotWriter checks it), only deals and notes, never contacts.
+// Demo reset on HubSpot: only the approved portal (hubspotWriter checks it). Deals and notes, and contacts: only
+// contacts added after the baseline are deleted, and only title/phone/email of baseline contacts are restored.
 const ID = /^\d{1,30}$/;
 const id = (v) => {
   if (!ID.test(String(v ?? ""))) throw new SyncError("Invalid HubSpot id");
   return String(v);
 };
+
+const CONTACT_FIELDS = ["jobtitle", "phone", "email"];
+
+async function companyContacts(hs, companyId) {
+  const ids = [];
+  let after;
+  do {
+    const q = new URLSearchParams({ limit: "500" });
+    if (after) q.set("after", after);
+    const page = await hs(`/crm/v4/objects/companies/${id(companyId)}/associations/contacts?${q}`);
+    ids.push(...(page.results ?? []).map((r) => String(r.toObjectId)));
+    after = page.paging?.next?.after;
+  } while (after);
+  if (!ids.length) return [];
+  const body = { properties: ["firstname", "lastname", ...CONTACT_FIELDS], inputs: ids.map((c) => ({ id: c })) };
+  const { results } = await hs("/crm/v3/objects/contacts/batch/read", { method: "POST", body });
+  return results.map((c) => ({
+    id: String(c.id),
+    name: [c.properties?.firstname, c.properties?.lastname].filter(Boolean).join(" ") || c.properties?.email || `Contact ${c.id}`,
+    ...Object.fromEntries(CONTACT_FIELDS.map((f) => [f, c.properties?.[f] || null])),
+  }));
+}
+
+export function contactDiff(base, live) {
+  return CONTACT_FIELDS.filter((f) => (base[f] ?? null) !== (live[f] ?? null)).map((f) => ({ field: f === "jobtitle" ? "title" : f, key: f, from: live[f], to: base[f] }));
+}
+
+export const deleteContact = (hs, contactId) => hs(`/crm/v3/objects/contacts/${id(contactId)}`, { method: "DELETE" });
+
+export const restoreContact = (hs, base, keys) =>
+  hs(`/crm/v3/objects/contacts/${id(base.id)}`, { method: "PATCH", body: { properties: Object.fromEntries(keys.map((k) => [k, base[k] ?? ""])) } });
 
 async function noteIds(hs, companyId) {
   const ids = [];
@@ -44,6 +76,7 @@ export async function hubspotSnapshot(base44, companies) {
       amount: d?.amount || null,
       close_date: d?.closedate || null,
       note_ids: await noteIds(hs, c.company_id),
+      contacts: await companyContacts(hs, c.company_id).catch(() => undefined),
     });
   }
   return { hs, companies: out };

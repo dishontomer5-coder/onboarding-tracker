@@ -2,12 +2,12 @@ import { MONDAY_SYNC_CONFIG as C, SyncError, monday } from "@/lib/mondaySync.ser
 import { COL, SUBITEM_BOARD_ID, assertBoard } from "@/lib/mondayActions.server";
 
 // Demo reset on Monday.com: only the rollout board and its subitems board, each write re-checks the item's board.
-const ITEM = `id name group { id title } column_values(ids: ["${COL.stage}", "${COL.health}", "${COL.kickoff}", "${COL.golive}"]) { id text } subitems { id name board { id } column_values(ids: ["${COL.status}", "${COL.due}"]) { id text } }`;
+const ITEM = `id name group { id title } column_values(ids: ["${COL.stage}", "${COL.health}", "${COL.kickoff}", "${COL.golive}"]) { id text } subitems { id name board { id } column_values(ids: ["${COL.status}", "${COL.due}", "${COL.owner}"]) { id text } }`;
 const val = (x, col) => x.column_values?.find((c) => c.id === col)?.text?.trim() || null;
 const day = (v) => v?.slice(0, 10) ?? null;
 
 export const ITEM_FIELDS = ["stage", "plan_health", "kickoff_date", "target_go_live", "group_id"];
-export const SUBITEM_FIELDS = ["status", "due_date"];
+export const SUBITEM_FIELDS = ["status", "due_date", "owner_email"];
 
 export async function mondaySnapshot() {
   const first = await monday(`query ($b: [ID!]) { boards(ids: $b) { items_page(limit: 100) { cursor items { ${ITEM} } } } }`, { b: [C.boardId] });
@@ -26,7 +26,7 @@ export async function mondaySnapshot() {
   }));
   const subitems = raw.flatMap((i) => (i.subitems ?? [])
     .filter((s) => String(s.board?.id) === SUBITEM_BOARD_ID)
-    .map((s) => ({ id: String(s.id), name: s.name, parent_id: String(i.id), status: val(s, COL.status), due_date: day(val(s, COL.due)) })));
+    .map((s) => ({ id: String(s.id), name: s.name, parent_id: String(i.id), status: val(s, COL.status), due_date: day(val(s, COL.due)), owner_email: val(s, COL.owner)?.toLowerCase() ?? null })));
   return { items, subitems };
 }
 
@@ -39,7 +39,8 @@ export async function deleteMondayItem(id, board) {
 const label = (v) => (v ? { label: v } : {});
 const date = (v) => (v ? { date: v } : {});
 const ITEM_VALUE = { stage: [COL.stage, label], plan_health: [COL.health, label], kickoff_date: [COL.kickoff, date], target_go_live: [COL.golive, date] };
-const SUB_VALUE = { status: [COL.status, label], due_date: [COL.due, date] };
+const owner = (v) => ({ email: v ?? "", text: v ?? "" });
+const SUB_VALUE = { status: [COL.status, label], due_date: [COL.due, date], owner_email: [COL.owner, owner] };
 
 async function setValues(board, id, map, base, fields) {
   const values = Object.fromEntries(fields.filter((f) => map[f]).map((f) => [map[f][0], map[f][1](base[f])]));

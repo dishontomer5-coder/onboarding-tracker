@@ -22,14 +22,20 @@ export async function updateTaskAction(base44, data) {
   const changes = {};
   if (data.due_date && data.due_date !== record.due_date) changes.due_date = data.due_date;
   if (data.status && data.status !== record.status) changes.status = data.status;
+  const db = base44.asServiceRole.entities;
+  const account = await accountOfTask(db, record);
+  if (data.owner_email && data.owner_email !== (record.owner_email ?? "").toLowerCase()) {
+    // A task can only go to someone on the account team.
+    const team = [account.csm_email, account.ae_email, account.se_email].filter(Boolean).map((e) => e.toLowerCase());
+    if (!team.includes(data.owner_email)) fail(400, "Tasks can only be assigned to the account's CSM, AE or SE");
+    changes.owner_email = data.owner_email;
+  }
   if (!Object.keys(changes).length) return { ok: true };
   const res = await upstream("monday", () => updateSubitem(record.monday_item_id, changes));
   if (res.error) return { error: res.error };
-  const db = base44.asServiceRole.entities;
-  const saved = { status: res.value.status, due_date: res.value.due_date };
+  const saved = { status: res.value.status, due_date: res.value.due_date, owner_email: res.value.owner_email ?? record.owner_email ?? null };
   await db.OnboardingTask.update(record.id, saved);
-  const account = await accountOfTask(db, record);
-  for (const [field, label] of [["due_date", "Due date"], ["status", "Status"]]) {
+  for (const [field, label] of [["due_date", "Due date"], ["status", "Status"], ["owner_email", "Owner"]]) {
     if (field in changes) await logChange(db, user, { account, record, record_type: "OnboardingTask", field: label, old_value: record[field], new_value: saved[field], target: "monday" });
   }
   return { ok: true, ...saved };

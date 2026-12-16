@@ -1,0 +1,86 @@
+{
+  "name": "Contact",
+  "type": "object",
+  "properties": {
+    "hubspot_contact_id": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string",
+      "description": "Account the contact belongs to"
+    },
+    "company_hubspot_id": {
+      "type": "string"
+    },
+    "first_name": {
+      "type": "string"
+    },
+    "last_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "job_title": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "is_archived": {
+      "type": "boolean",
+      "default": false
+    },
+    "csm_email": {
+      "type": "string",
+      "description": "Copied from the account, so access follows the account"
+    },
+    "ae_email": {
+      "type": "string"
+    },
+    "se_email": {
+      "type": "string"
+    },
+    "team": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hubspot_contact_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.csm_email": "{{user.email}}"
+        },
+        {
+          "data.ae_email": "{{user.email}}"
+        },
+        {
+          "data.se_email": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "data.team": "{{user.data.team}}"
+            },
+            {
+              "user_condition": {
+                "role": "lead"
+              }
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

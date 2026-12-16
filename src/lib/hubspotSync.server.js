@@ -2,6 +2,7 @@ import { SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertA
 import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { onClosedWon } from "@/lib/closedWon.server";
+import { fetchContactLinks, fetchContacts, upsertContacts } from "@/lib/hubspotContacts.server";
 
 // hubspotSync: HubSpot companies (+ their deals) -> Account, matched by domain. Never touches Monday.com fields.
 const BASE = "https://api.hubapi.com";
@@ -116,6 +117,15 @@ export async function runHubspotSync(base44) {
       stamp: { hubspot_synced_at: new Date().toISOString() },
       markMissing: (r) => (r.in_hubspot !== false ? { in_hubspot: false } : null),
     });
+    // Contacts are a separate read so a missing contacts scope can't stop the account sync; the panel says when they're missing.
+    try {
+      const links = await fetchContactLinks(hubspot, companies.map((c) => String(c.id)));
+      const props = await fetchContacts(hubspot, [...new Set(links.map((l) => l.contact_id))]);
+      stats.rows_read += props.size;
+      stats.rows_written += await upsertContacts(db, links, props);
+    } catch {
+      stats.contacts_failed = true;
+    }
     stats.rows_written += await copyOwnersToTasks(db);
     stats.rows_written += await copyOwnersToAccountRows(db);
     stats.rows_written += await computeAttention(db, base44);

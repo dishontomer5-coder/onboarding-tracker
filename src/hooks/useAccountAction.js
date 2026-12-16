@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-const KEYS = ["account", "tasks", "accounts", "dashboard", "timeline"];
+const KEYS = ["account", "tasks", "accounts", "dashboard", "timeline", "contacts", "all-tasks"];
 
 // Runs a write-back server function with a saving state, a toast, and a data refresh on success.
 export default function useAccountAction(fn, successMessage) {

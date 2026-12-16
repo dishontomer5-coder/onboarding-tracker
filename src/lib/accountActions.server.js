@@ -61,7 +61,11 @@ export async function startRolloutAction(base44, data) {
 
 export async function addTaskAction(base44, data) {
   const { user, account } = await loadAccount(base44, data.account_id);
-  const res = await upstream("monday", () => createSubitem(account.monday_item_id, data.title, data.due_date));
+  // New tasks belong to whoever adds them if they're on the account team, otherwise to the CSM.
+  const me = user.email?.toLowerCase();
+  const team = [account.csm_email, account.ae_email, account.se_email].filter(Boolean).map((e) => e.toLowerCase());
+  const owner = team.includes(me) ? me : account.csm_email?.toLowerCase() ?? null;
+  const res = await upstream("monday", () => createSubitem(account.monday_item_id, data.title, data.due_date, owner));
   if (res.error) return { error: res.error };
   const db = base44.asServiceRole.entities;
   const task = await db.OnboardingTask.create({ ...res.value, account_monday_item_id: account.monday_item_id, is_archived: false, ...ownerFields(account) });

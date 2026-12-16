@@ -10,6 +10,8 @@ import LogNoteBox from "@/components/account/LogNoteBox";
 import ActivityTimeline from "@/components/account/ActivityTimeline";
 import DealCard from "@/components/account/DealCard";
 import AccountTasks from "@/components/account/AccountTasks";
+import AccountSummary from "@/components/account/AccountSummary";
+import ContactsPanel from "@/components/account/ContactsPanel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 
@@ -74,6 +76,7 @@ function AccountDetail() {
         </div>
         {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-danger-foreground">{account.attention_reason}</p>}
       </div>
+      <AccountSummary account={account} />
       {canEdit && hasRollout && <AccountEditControls account={account} />}
       {canEdit && !hasRollout && <StartRolloutButton account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
@@ -83,8 +86,9 @@ function AccountDetail() {
           <ActivityTimeline account={account} />
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
+          <ContactsPanel account={account} editable={canEdit} />
           {canEditDeal(user, account) && account.hubspot_deal_id && <DealCard account={account} />}
-          <AccountFields account={account} />
+          <AccountFields account={account} isAdmin={user?.role === "admin"} />
         </div>
       </div>
     </div>

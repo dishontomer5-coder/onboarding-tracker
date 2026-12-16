@@ -1,7 +1,7 @@
 import { listAll } from "@/lib/syncUtils.server";
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { ROLLOUT_BOARD_ID, SUBITEM_BOARD_ID, deleteMondayItem, restoreItem, restoreSubitem } from "@/lib/demoMonday.server";
-import { deleteNote, restoreDeal } from "@/lib/demoHubspot.server";
+import { deleteContact, deleteNote, restoreContact, restoreDeal } from "@/lib/demoHubspot.server";
 import { APP_TABLES, buildPlan, captureSnapshot, snapshotCounts } from "@/lib/demoPlan.server";
 import { runMondaySync } from "@/lib/mondaySync.server";
 import { runHubspotSync } from "@/lib/hubspotSync.server";
@@ -65,12 +65,14 @@ export async function applyReset(base44, user) {
   for (const s of plan.deleteSubitems) await step(log, `Deleted Monday.com subitem "${s.name}"`, () => deleteMondayItem(s.id, SUBITEM_BOARD_ID));
   for (const r of plan.restoreItems) await step(log, `Restored "${r.name}" on Monday.com`, () => restoreItem(r.id, r.base, r.changes.map((c) => c.key ?? c.field)));
   for (const r of plan.restoreSubitems) await step(log, `Restored task "${r.name}" on Monday.com`, () => restoreSubitem(r.id, r.base, r.changes.map((c) => c.field)));
-  if (plan.deleteNotes.length || plan.restoreDeals.length) {
+  if (plan.deleteNotes.length || plan.restoreDeals.length || plan.deleteContacts.length || plan.restoreContacts.length) {
     let hs = null;
     await step(log, "Connected to HubSpot", async () => { hs = await hubspotWriter(base44); });
     if (hs) {
       for (const n of plan.deleteNotes) await step(log, `Deleted HubSpot note ${n.id} on ${n.company}`, () => deleteNote(hs, n.id));
       for (const d of plan.restoreDeals) await step(log, `Restored the ${d.company} deal on HubSpot`, () => restoreDeal(hs, d.base));
+      for (const c of plan.deleteContacts) await step(log, `Deleted HubSpot contact "${c.name}" on ${c.company}`, () => deleteContact(hs, c.id));
+      for (const r of plan.restoreContacts) await step(log, `Restored contact "${r.name}" on HubSpot`, () => restoreContact(hs, r.base, r.changes.map((c) => c.key)));
     }
   }
 
@@ -83,7 +85,7 @@ export async function applyReset(base44, user) {
   }
   for (const a of plan.clearRollouts) await db.Account.update(a.id, { monday_item_id: null, monday_group_id: null, monday_group: null, rollout_status: null, rollout_claimed_at: null });
 
-  const counts = `Monday items ${plan.deleteItems.length}, subitems ${plan.deleteSubitems.length}, restored items ${plan.restoreItems.length}, restored tasks ${plan.restoreSubitems.length}; HubSpot notes ${plan.deleteNotes.length}, deals ${plan.restoreDeals.length}; app rows ${Object.values(deleted).reduce((a, b) => a + b, 0)}; failed ${log.failed.length}`;
+  const counts = `Monday items ${plan.deleteItems.length}, subitems ${plan.deleteSubitems.length}, restored items ${plan.restoreItems.length}, restored tasks ${plan.restoreSubitems.length}; HubSpot notes ${plan.deleteNotes.length}, deals ${plan.restoreDeals.length}, contacts ${plan.deleteContacts.length + plan.restoreContacts.length}; app rows ${Object.values(deleted).reduce((a, b) => a + b, 0)}; failed ${log.failed.length}`;
   await db.ChangeLog.create({
     record_type: "System", record_id: baseline.id, record_name: "Demo reset", field: "Demo reset", old_value: `Baseline ${baseline.captured_at}`, new_value: counts,
     target_system: "both", changed_by_email: user.email, changed_by_name: user.full_name ?? "", changed_at: new Date().toISOString(),

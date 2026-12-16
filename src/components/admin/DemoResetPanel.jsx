@@ -36,7 +36,7 @@ export default function DemoResetPanel() {
       {status.isPending ? <LoadingRows rows={2} /> : (
         <div className="space-y-4 px-4 py-3">
           <p className="text-sm text-muted-foreground">
-            {b ? `Baseline saved ${formatDateTime(b.captured_at)}: ${b.counts.items} items, ${b.counts.subitems} subitems, ${b.counts.companies} companies, ${b.counts.notes} notes.` : "No baseline saved yet."}
+            {b ? `Baseline saved ${formatDateTime(b.captured_at)}: ${b.counts.items} items, ${b.counts.subitems} subitems, ${b.counts.companies} companies, ${b.counts.notes} notes${b.counts.contacts ? `, ${b.counts.contacts} contacts` : ""}.` : "No baseline saved yet."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => saveM.mutate()}>{saveM.isPending ? "Saving…" : "Save baseline"}</Button>

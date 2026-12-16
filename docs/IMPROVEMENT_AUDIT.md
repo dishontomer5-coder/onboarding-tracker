@@ -1,6 +1,6 @@
 # Improvement audit (Dec 16, 2026)
 
-Phase 1 of `docs/GOAL_PROMPT.md`. Method: walked the live app as admin and, through the editor's "Act as", as CSM1; read every route, component and server function; compared against what an account team does daily in HubSpot and Monday.com.
+Phase 1 of `docs/GOAL_PROMPT.md`. Method: walked the live app as admin (all pages, desktop); walked story 3 as AE1 with real actions (dashboard → Need attention → Marlowe → asked the assistant for a renewal brief) at desktop and phone width; checked CSM1's account history and list counts earlier the same day; read every route, component and server function; compared against what an account team does daily in HubSpot and Monday.com. Story 5 (SE1) was checked against the code: there is no cross-account task list to walk, which is finding F3.
 
 Severity: **B** blocks the job · **S** slows it · **U** looks unfinished · **N** nice to have. Rank = user value for the effort (1 = do first).
 
@@ -16,6 +16,9 @@ Severity: **B** blocks the job · **S** slows it · **U** looks unfinished · **
 | F6 | 6 | "Blockers by type" bars all render full width (every count is 1, scaled to the max), so the chart says nothing; rows aren't clickable. | U | Scale to total open tasks, link each row to Tasks filtered by blocker. | 4 |
 | F7 | all | Names show as "Tomerdi+csm1"/"Tomerdi+11" (derived from email). Account details show raw emails in mono. | U | Show the person's Base44 name when known; never mono for people. (Test users' Okta names are the remaining limit; see decisions.) | 4 |
 | F8 | 3 | Activity is empty after Demo reset, so the AE's renewal-prep story shows "No activity yet." | S | Seed the baseline with a few realistic notes before saving it (done at the end, then re-save baseline). | 6 |
+| F10 | 3 | AE1: assistant renewal brief was accurate and scoped to AE1's data (pass). Below 1024px the Deal card drops under tasks, notes and activity, so the AE scrolls past everything to reach the deal. | S | Header summary (F2) shows renewal + amount at the top at every width. | 2 |
+| F11 | all | Phone: the "New task" input collapses to a sliver next to the date field. | U | Full-width input on small screens. | 2 |
+| F12 | 1, 3 | Kestrel's renewal date (Dec 8, 2026) has already passed and nothing says so. | S | Show "Renewal overdue" in the header summary and the attention reason. | 3 |
 | F9 | 1 | Filters survive Back (search params) — OK. Bell items link to accounts — OK. Clickable metrics — OK. | — | none | — |
 
 ## 2. Function (parity)

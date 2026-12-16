@@ -1,5 +1,6 @@
-export default function BarList({ rows, color = "hsl(var(--primary))" }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
+// Bars are a share of `total` when given (so equal small counts don't all fill the track), else of the largest row.
+export default function BarList({ rows, color = "hsl(var(--primary))", total }) {
+  const max = Math.max(1, total ?? Math.max(...rows.map((r) => r.count)));
   return (
     <ul className="space-y-3 p-4">
       {rows.map((r) => (

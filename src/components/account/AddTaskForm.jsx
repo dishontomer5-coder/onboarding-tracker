@@ -21,7 +21,7 @@ export default function AddTaskForm({ account }) {
 
   return (
     <form onSubmit={submit} className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
-      <Input placeholder="New task" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} disabled={add.isPending} className="h-8 min-w-0 flex-1 text-sm" aria-label="Task name" />
+      <Input placeholder="New task" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} disabled={add.isPending} className="h-8 min-w-0 basis-full text-sm sm:basis-0 sm:flex-1" aria-label="Task name" />
       <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} disabled={add.isPending} className="h-8 w-40 text-xs" aria-label="Due date" />
       <Button type="submit" size="sm" className="h-8" disabled={add.isPending || !title.trim() || !due}>
         {add.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Plus className="mr-1.5 h-3.5 w-3.5" />}

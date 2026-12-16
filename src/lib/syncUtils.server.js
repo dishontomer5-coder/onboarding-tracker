@@ -74,8 +74,9 @@ export async function recordSyncRun(base44, source, work) {
     started_at,
     finished_at: new Date().toISOString(),
     status: error ? "failed" : "success",
-    ...stats,
-    error,
+    rows_read: stats.rows_read,
+    rows_written: stats.rows_written,
+    error: error ?? (stats.contacts_failed ? "Accounts synced; contacts couldn't be read from HubSpot" : null),
   });
   return { ok: !error, run };
 }

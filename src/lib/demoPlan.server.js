@@ -1,6 +1,6 @@
 import { listAll } from "@/lib/syncUtils.server";
 import { ITEM_FIELDS, SUBITEM_FIELDS, mondaySnapshot } from "@/lib/demoMonday.server";
-import { dealDiff, hubspotSnapshot } from "@/lib/demoHubspot.server";
+import { contactDiff, dealDiff, hubspotSnapshot } from "@/lib/demoHubspot.server";
 
 export const APP_TABLES = ["Activity", "AutomationRun", "Notification", "WebhookEvent"];
 
@@ -22,11 +22,13 @@ export const snapshotCounts = (p) => ({
   companies: p.hubspot.companies.length,
   deals: p.hubspot.companies.filter((c) => c.deal_id).length,
   notes: p.hubspot.companies.reduce((n, c) => n + c.note_ids.length, 0),
+  contacts: p.hubspot.companies.reduce((n, c) => n + (c.contacts?.length ?? 0), 0),
 });
 
 const show = (v) => (v == null || v === "" ? "empty" : `"${v}"`);
+// Fields missing from an older baseline are left alone rather than cleared.
 const diff = (base, live, fields) =>
-  fields.filter((f) => (base[f] ?? null) !== (live[f] ?? null)).map((f) => ({ field: f, from: live[f] ?? null, to: base[f] ?? null }));
+  fields.filter((f) => f in base && (base[f] ?? null) !== (live[f] ?? null)).map((f) => ({ field: f, from: live[f] ?? null, to: base[f] ?? null }));
 
 // Compares live upstream with the baseline. Changes nothing.
 export async function buildPlan(base44, baseline) {
@@ -58,11 +60,25 @@ export async function buildPlan(base44, baseline) {
   const liveCo = new Map(hub.companies.map((c) => [c.company_id, c]));
   const deleteNotes = [];
   const restoreDeals = [];
+  const deleteContacts = [];
+  const restoreContacts = [];
   for (const base of B.hubspot.companies) {
     const now = liveCo.get(base.company_id);
     if (!now) continue;
     const keep = new Set(base.note_ids);
     for (const n of now.note_ids) if (!keep.has(n)) deleteNotes.push({ id: n, company: base.name });
+    // Contacts: only when the baseline recorded them (older baselines didn't).
+    if (base.contacts) {
+      const baseContacts = new Map(base.contacts.map((c) => [c.id, c]));
+      for (const c of now.contacts ?? []) {
+        const b = baseContacts.get(c.id);
+        if (!b) deleteContacts.push({ id: c.id, company: base.name, name: c.name });
+        else {
+          const changes = contactDiff(b, c);
+          if (changes.length) restoreContacts.push({ id: c.id, company: base.name, name: c.name, base: b, changes });
+        }
+      }
+    }
     if (base.deal_id) {
       const changes = dealDiff(base, now);
       if (changes.length) restoreDeals.push({ deal_id: base.deal_id, company: base.name, base, changes });
@@ -73,7 +89,7 @@ export async function buildPlan(base44, baseline) {
   const app = Object.fromEntries(await Promise.all(APP_TABLES.map(async (t) => [t, await db[t].count(since)])));
   const clearRollouts = (await listAll(db.Account)).filter((a) => a.monday_item_id && gone.has(a.monday_item_id)).map((a) => ({ id: a.id, name: a.account_name }));
 
-  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteNotes.length;
+  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteNotes.length + deleteContacts.length;
   const lines = [
     ...deleteItems.map((i) => `Monday.com: delete item "${i.name}" and its ${i.subitems} subitem(s)`),
     ...deleteSubitems.map((s) => `Monday.com: delete subitem "${s.name}"`),
@@ -81,10 +97,12 @@ export async function buildPlan(base44, baseline) {
     ...restoreSubitems.flatMap((r) => r.changes.map((c) => `Monday.com: task "${r.name}" ${c.field.replace("_", " ")} ${show(c.from)} → ${show(c.to)}`)),
     ...deleteNotes.map((n) => `HubSpot: delete note ${n.id} on ${n.company}`),
     ...restoreDeals.flatMap((d) => d.changes.map((c) => `HubSpot: ${d.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
+    ...deleteContacts.map((c) => `HubSpot: delete contact "${c.name}" added to ${c.company}`),
+    ...restoreContacts.flatMap((r) => r.changes.map((c) => `HubSpot: contact "${r.name}" (${r.company}) ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...clearRollouts.map((a) => `App: clear the rollout link on ${a.name}`),
     ...APP_TABLES.filter((t) => app[t]).map((t) => `App: delete ${app[t]} ${t} row(s) created after the baseline`),
     "App: add one 'Demo reset' change log entry, then run both syncs and recompute attention",
     ...missing.map((m) => `Note: ${m}`),
   ];
-  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, restoreItems, restoreSubitems, deleteNotes, restoreDeals, app, clearRollouts, missing, upstreamDeletes, lines };
+  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, app, clearRollouts, missing, upstreamDeletes, lines };
 }
