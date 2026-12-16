@@ -220,7 +220,7 @@ function DealBoard({ accounts }) {
     try {
       const res = await update({ data: { id, stage } });
       if (res?.error) throw new Error(res.error);
-      toast.success(`${a.account_name} moved to ${stage} in HubSpot`);
+      toast.success(`${a.account_name} moved to ${stage} in HubSpot`, res?.automation ? { description: `${res.automation}: Monday.com item and template tasks created, account team notified.` } : undefined);
       ["accounts", "account", "dashboard", "timeline", "tasks", "all-tasks"].forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
     } catch (e) {
       undo(id);

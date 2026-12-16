@@ -1,7 +1,10 @@
 import { logChange, ownerFields, upstream } from "@/lib/actionCore.server";
 import { createRolloutItem, createSubitem, findItemByDomain, itemFields, subitemFields } from "@/lib/mondayActions.server";
 
-const TEMPLATE = [["Kickoff call", 7], ["Workspace setup", 14], ["Configure SSO", 30], ["Build first app", 45], ["Go-live review", 60]];
+// [task, days from today, role that owns it]. Technical work goes to the SE; everything else to the CSM.
+const TEMPLATE = [["Kickoff call", 7, "csm"], ["Workspace setup", 14, "csm"], ["Configure SSO", 30, "se"], ["Build first app", 45, "csm"], ["Go-live review", 60, "csm"]];
+const ownerFor = (account, role) =>
+  (account[`${role}_email`] || account.csm_email || account.ae_email || null)?.toLowerCase() ?? null;
 const CLAIM_TTL_MS = 10 * 60 * 1000;
 const plusDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
@@ -28,8 +31,8 @@ export async function startRolloutCore(base44, account, actor) {
     await db.Account.update(account.id, { monday_item_id: String(item.id) });
     const subitems = (item.subitems ?? []).map(subitemFields);
     const have = new Set(subitems.map((s) => s.title));
-    for (const [name, days] of TEMPLATE) {
-      if (!have.has(name)) subitems.push(await createSubitem(item.id, name, plusDays(days)));
+    for (const [name, days, role] of TEMPLATE) {
+      if (!have.has(name)) subitems.push(await createSubitem(item.id, name, plusDays(days), ownerFor(account, role)));
     }
     return { item: itemFields(item), subitems };
   });

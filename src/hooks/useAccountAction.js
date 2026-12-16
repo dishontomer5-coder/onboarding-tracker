@@ -13,7 +13,7 @@ export default function useAccountAction(fn, successMessage) {
     onSuccess: (res) => {
       if (res?.error) return toast.error(res.error);
       if (res?.warning) toast.warning(res.warning);
-      else toast.success(successMessage);
+      else toast.success(successMessage, res?.automation ? { description: `${res.automation}: Monday.com item and template tasks created, account team notified.` } : undefined);
       KEYS.forEach((k) => queryClient.invalidateQueries({ queryKey: [k] }));
     },
     onError: () => toast.error("Couldn't save. Nothing was changed."),
