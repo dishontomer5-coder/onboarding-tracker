@@ -4,38 +4,18 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import AssistantChat from "@/components/assistant/AssistantChat";
-import { useAuth } from "@/lib/AuthContext";
-import { getWhatsAppChatLink } from "@/lib/whatsapp-fns";
 
 const TITLE = "Onboarding assistant";
 const SUBTITLE = "Answers from the accounts you can see";
 
-// First time: open Base44's connect link. The SDK adds the signed-in session, so WhatsApp gets a
-// one-time activation code that ties the phone to this user. After that this browser remembers the
-// link and opens the plain chat (no code pasted again). "Link again" forces a new code, e.g. to
-// switch WhatsApp to a different login.
-const linkedKey = (email) => `wa-linked:${email ?? "unknown"}`;
-
-async function openWhatsApp(email, relink) {
-  const connectUrl = base44.agents.getWhatsAppConnectURL("onboarding_assistant");
-  if (relink || !localStorage.getItem(linkedKey(email))) {
-    window.open(connectUrl, "_blank", "noopener");
-    localStorage.setItem(linkedKey(email), "1");
-    return;
-  }
-  const win = window.open("", "_blank"); // opened now, so the browser doesn't block it after the await
-  try {
-    const { url } = await getWhatsAppChatLink();
-    win.location.href = url || connectUrl;
-  } catch {
-    win.location.href = connectUrl;
-  }
+// Links WhatsApp to this user, once. The SDK adds the signed-in session to Base44's connect link, which
+// opens WhatsApp with a one-time activation code. Base44 picks a number from a pool on every link, so
+// there is no stable "plain chat" link to open instead: after linking, users chat from WhatsApp itself.
+function openWhatsApp() {
+  window.open(base44.agents.getWhatsAppConnectURL("onboarding_assistant"), "_blank", "noopener");
 }
 
 function Heading({ Title, Description }) {
-  const { user } = useAuth();
-  const email = user?.email;
-  const linked = typeof window !== "undefined" && !!localStorage.getItem(linkedKey(email));
   return (
     <div className="flex w-full items-center gap-2.5 text-left">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ai-soft text-ai">
@@ -47,22 +27,13 @@ function Heading({ Title, Description }) {
       </div>
       <button
         type="button"
-        onClick={() => openWhatsApp(email, false)}
-        title={linked ? "Open your WhatsApp chat with the assistant" : "Link WhatsApp to your login (one time)"}
+        onClick={openWhatsApp}
+        title="One-time setup: links your WhatsApp to this login. After that, just open the chat in WhatsApp."
         className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <MessageCircle className="h-3.5 w-3.5" />
         Link WhatsApp
       </button>
-      {linked && (
-        <button
-          type="button"
-          onClick={() => openWhatsApp(email, true)}
-          className="shrink-0 text-[11px] text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-        >
-          Link again
-        </button>
-      )}
     </div>
   );
 }
