@@ -54,7 +54,7 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
       ...runs.items.map((r) => ({ id: r.id, type: "automation", at: r.created_at, who: "Automation", rule: ruleName.get(r.rule_key) ?? r.rule_key, status: r.status, text: r.detail })),
       ...activities.items.map((a) => ({ id: a.id, type: a.kind, at: a.created_at, who: person(null, a.author_email), target: a.target, text: a.body })),
       // A note's ChangeLog row duplicates its Activity entry, so it is left out here.
-      ...changes.items.filter((c) => c.field !== "Note").map((c) => ({
+      ...changes.items.filter((c) => c.field !== "Note" && c.field !== "Call").map((c) => ({
         id: c.id, type: "change", at: c.changed_at, who: person(c.changed_by_name, c.changed_by_email), target: c.target_system ?? "monday",
         field: c.field, record: c.record_type === "OnboardingTask" ? c.record_name : null, from: c.old_value, to: c.new_value,
       })),
