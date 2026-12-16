@@ -31,7 +31,7 @@ Severity: **B** blocks the job · **S** slows it · **U** looks unfinished · **
 | See owners | partly | Raw emails in details list | U | 2 |
 | Edit owners | missing | see F5 | B | 3 |
 | Deal stage / amount / close date | done | Deal card writes to HubSpot | — | — |
-| Deal history | partly | Timeline shows changes made in the app; changes made by the sync aren't logged | S | 5 |
+| Deal history | done (Dec 16) | Timeline shows app changes and, since Dec 16, deal and owner changes made in HubSpot itself | S | 5 |
 | **Contacts at the company** (name, role, email, phone) | **missing** | Nothing synced; the import has one contact per company | B | 1 |
 | Add a contact | missing | | B | 1 |
 | Log notes | done | HubSpot note + Monday update | — | — |
@@ -95,5 +95,5 @@ All walks used the editor preview's "Act as", which runs the same code as the pu
 Phone width (375px): Tasks stacks rows; Boards scrolls sideways (like Monday.com mobile); bottom nav shows all 6 sections.
 
 ### Parity checklist status after batches 1–4
-HubSpot: find company ✓, owners shown ✓, edit owners ✓ (admin/lead), deal stage/amount/close ✓, contacts ✓ (list, add, edit title/phone), log notes ✓, log calls ✓ (stored as a note with outcome, not a HubSpot Call engagement), tasks ✓, deal pipeline board ✓. Deal history made outside the app: still only app-made changes (deferred, decision).
+HubSpot: find company ✓, owners shown ✓, edit owners ✓ (admin/lead), deal stage/amount/close ✓, contacts ✓ (list, add, edit title/phone), log notes ✓, log calls ✓ (stored as a note with outcome, not a HubSpot Call engagement), tasks ✓, deal pipeline board ✓. Deal history made outside the app ✓: the HubSpot sync logs deal stage/amount/close date and CSM/AE/SE changes made in HubSpot itself as "HubSpot (changed in HubSpot)". Tested: Juniper amount 64,000→66,000 edited in HubSpot → sync → change log row; restored to 64,000.
 Monday.com: rollout kanban ✓, stage/health/dates ✓, task status/due/owner ✓, add task ✓, bulk task edits ✓, filter/sort tasks ✓, updates ✓, who changed what ✓.
