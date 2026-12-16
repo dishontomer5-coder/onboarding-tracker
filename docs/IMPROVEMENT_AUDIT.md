@@ -111,3 +111,17 @@ Final visual pass (published app, admin, desktop, Dec 16 12:30, after reset):
 | Tasks | Open/Overdue/Stuck/Done/All tabs with counts, owner filter, sort by due date, select-for-bulk checkboxes, overdue dates in red |
 | Boards | Rollouts kanban by stage with health chips and attention icon, Deal pipeline toggle, "Signed but no rollout" line |
 | Automations | 4 rules in When/If/Then form with on/off toggles, runs list, manual digest button |
+
+Visual bar (docs/GOAL_PROMPT.md): obvious hierarchy, consistent spacing/type, color only for meaning, readable tables, tidy empty/loading/error states, nothing cramped/cut off/misaligned.
+
+| Page | Hierarchy | Spacing/type | Color = meaning | Tables | Empty/error states | Layout | Result |
+|---|---|---|---|---|---|---|---|
+| Dashboard | metrics row first, red only on Need attention | ✓ | ✓ | ✓ | load error → Try again (batch 2) | ✓ | Pass |
+| Accounts | filter chips → list | ✓ | ✓ (health chips, red tag) | headers + count | ✓ | ✓ | Pass |
+| Account, active (Bluepeak) | name + reason, summary strip | ✓ | ✓ | ✓ | — | ✓ | Pass |
+| Account, no rollout (Brightwater) | same | ✓ | ✓ | — | "No rollout on Monday.com yet" + Start rollout; "No tasks linked" | ✓ | Pass |
+| Tasks | tabs with counts → list | ✓ | ✓ (overdue red) | ✓ | ✓ | ✓ | Pass |
+| Boards | columns by stage | ✓ | ✓ | — | "Signed but no rollout" line | scrolls sideways by design | Pass |
+| Automations | rules in When/If/Then | ✓ | ✓ (On chips) | ✓ | ✓ | ✓ | Pass |
+| Admin | one card per job, primary buttons | ✓ | ✓ (success/active chips) | change log table | disabled Change board until input | ✓ | Pass |
+Phone width (375px) checked in Phase 3 re-walk (see above).
