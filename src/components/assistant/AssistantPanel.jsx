@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+import { MessageCircle, Sparkles } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -7,9 +8,15 @@ import AssistantChat from "@/components/assistant/AssistantChat";
 const TITLE = "Onboarding assistant";
 const SUBTITLE = "Answers from the accounts you can see";
 
+// Opens Base44's WhatsApp link for this agent. The SDK adds the signed-in session to the link,
+// so the WhatsApp chat is tied to this user and answers with this user's access.
+function openWhatsApp() {
+  window.open(base44.agents.getWhatsAppConnectURL("onboarding_assistant"), "_blank", "noopener");
+}
+
 function Heading({ Title, Description }) {
   return (
-    <div className="flex items-center gap-2.5 text-left">
+    <div className="flex w-full items-center gap-2.5 text-left">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ai-soft text-ai">
         <Sparkles className="h-4 w-4" />
       </span>
@@ -17,6 +24,14 @@ function Heading({ Title, Description }) {
         <Title className="text-[15px] font-semibold leading-tight">{TITLE}</Title>
         <Description className="text-xs text-muted-foreground">{SUBTITLE}</Description>
       </div>
+      <button
+        type="button"
+        onClick={openWhatsApp}
+        className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <MessageCircle className="h-3.5 w-3.5" />
+        WhatsApp
+      </button>
     </div>
   );
 }
