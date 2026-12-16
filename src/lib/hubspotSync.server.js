@@ -1,3 +1,4 @@
+import { logChange } from "@/lib/actionCore.server";
 import { SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
 import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
@@ -18,6 +19,9 @@ const PROPERTY_LABELS = {
 export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
 
 export const OWNER_FIELDS = ["csm_email", "ae_email", "se_email"];
+
+const HUBSPOT_ACTOR = { email: "hubspot-sync", full_name: "HubSpot (changed in HubSpot)" };
+const SYNC_LOGGED = [["deal_stage", "Deal stage"], ["deal_amount", "Deal amount"], ["deal_close_date", "Close date"], ["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
 
 export async function resolveProperties(hubspot) {
   const { results } = await hubspot("/crm/v3/properties/companies");
@@ -114,7 +118,8 @@ export async function runHubspotSync(base44) {
       return [{ domain, patch, create: { has_rollout: false } }];
     });
 
-    const wonBefore = new Map((await listAll(db.Account)).map((a) => [a.id, !!a.deal_is_closed_won]));
+    const before = await listAll(db.Account);
+    const wonBefore = new Map(before.map((a) => [a.id, !!a.deal_is_closed_won]));
     stats.rows_written += await upsertAccounts(db, rows, {
       stamp: { hubspot_synced_at: new Date().toISOString() },
       markMissing: (r) => (r.in_hubspot !== false ? { in_hubspot: false } : null),
@@ -127,6 +132,18 @@ export async function runHubspotSync(base44) {
       stats.rows_written += await upsertContacts(db, links, props);
     } catch {
       stats.contacts_failed = true;
+    }
+    // Changes made in HubSpot itself (not through the app) go into the account's history too.
+    // App-made changes already updated the account, so they show no difference here.
+    const prev = new Map(before.map((a) => [a.id, a]));
+    for (const a of await listAll(db.Account)) {
+      const old = prev.get(a.id);
+      if (!old || !a.in_hubspot) continue;
+      for (const [field, label] of SYNC_LOGGED) {
+        if ((old[field] ?? null) !== (a[field] ?? null)) {
+          await logChange(db, HUBSPOT_ACTOR, { account: a, field: label, old_value: old[field] ?? "", new_value: a[field] ?? "", target: "hubspot" });
+        }
+      }
     }
     stats.rows_written += await copyOwnersToTasks(db);
     stats.rows_written += await copyOwnersToAccountRows(db);
