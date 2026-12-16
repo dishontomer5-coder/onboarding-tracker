@@ -45,7 +45,7 @@ function attentionReason(a, today) {
 
 // Recomputes attention for every account. With `base44`, accounts whose flag just turned on or whose
 // reason changed to a new value fire the attention alert rule (R2).
-export async function computeAttention(db, base44) {
+export async function computeAttention(db, base44, { seedRules = false } = {}) {
   const today = new Date().toISOString().slice(0, 10);
   const accounts = await listAll(db.Account);
   const alerts = [];
@@ -58,5 +58,17 @@ export async function computeAttention(db, base44) {
   });
   const written = await writeAll(db.Account, [], updates);
   if (base44 && alerts.length) await fireAttentionAlerts(base44, alerts);
+  if (base44) await runCustomRules(db, base44, { seedOnly: seedRules });
   return written;
+}
+
+// Rule-builder rules run after every account change. Loaded lazily (it imports the Monday.com and
+// HubSpot writers, which import this file), and a failing rule never breaks the change that triggered it.
+export async function runCustomRules(db, base44, opts) {
+  try {
+    const { evaluateCustomRules } = await import("@/lib/customRules.server");
+    await evaluateCustomRules(db, base44, opts);
+  } catch (e) {
+    console.error("custom rules failed", e?.message);
+  }
 }

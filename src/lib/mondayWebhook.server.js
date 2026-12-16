@@ -2,7 +2,7 @@ import { secrets } from "base44:runtime";
 import { MONDAY_SYNC_CONFIG as C, monday } from "@/lib/mondaySync.server";
 import { SUBITEM_BOARD_ID } from "@/lib/mondayActions.server";
 import { fetchBoardRecord } from "@/lib/mondayActions.server";
-import { computeAttention } from "@/lib/sharedSteps.server";
+import { computeAttention, runCustomRules } from "@/lib/sharedSteps.server";
 import { AutomationError, runRule } from "@/lib/automationCore.server";
 import { sleep } from "@/lib/syncUtils.server";
 
@@ -130,6 +130,7 @@ export async function processMondayEvent(base44, event) {
     await computeAttention(db, base44);
     return `${account.account_name} updated from Monday.com`;
   });
+  if (record.kind === "subitem" && run.status === "success") await runCustomRules(db, base44);
   return run.status === "success" ? "processed" : run.status;
 }
 

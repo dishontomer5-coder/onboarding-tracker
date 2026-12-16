@@ -1,0 +1,32 @@
+{
+  "name": "RuleWatch",
+  "type": "object",
+  "properties": {
+    "rule_key": {
+      "type": "string",
+      "description": "AutomationRule.key this value belongs to"
+    },
+    "record_id": {
+      "type": "string",
+      "description": "Account or OnboardingTask id"
+    },
+    "value": {
+      "type": "string",
+      "description": "Last value the rule saw, so it fires only when the value changes"
+    }
+  },
+  "required": [
+    "rule_key",
+    "record_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

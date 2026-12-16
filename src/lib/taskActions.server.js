@@ -1,6 +1,7 @@
 import { canEditRecord } from "@/lib/permissions";
 import { fail, getCaller, loadAsCaller, logChange, upstream } from "@/lib/actionCore.server";
 import { updateSubitem } from "@/lib/mondayActions.server";
+import { runCustomRules } from "@/lib/sharedSteps.server";
 
 // Task actions shared by the app's server functions and the assistant's tools.
 
@@ -38,5 +39,6 @@ export async function updateTaskAction(base44, data) {
   for (const [field, label] of [["due_date", "Due date"], ["status", "Status"], ["owner_email", "Owner"]]) {
     if (field in changes) await logChange(db, user, { account, record, record_type: "OnboardingTask", field: label, old_value: record[field], new_value: saved[field], target: "monday" });
   }
+  await runCustomRules(db, base44);
   return { ok: true, ...saved };
 }

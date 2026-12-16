@@ -105,7 +105,8 @@ export async function applyReset(base44, user) {
 
   const monday = await runMondaySync(base44);
   const hubspot = await runHubspotSync(base44);
-  await computeAttention(db, base44);
+  // Rules record the reset values without firing, so a reset never triggers them.
+  await computeAttention(db, base44, { seedRules: true });
   await db.DemoBaseline.update(baseline.id, { reset_until: plusMin(3), last_reset_at: new Date().toISOString() });
   return { done: log.done, failed: log.failed, app_deleted: deleted, syncs: { monday: monday.ok ? "success" : "failed", hubspot: hubspot.ok ? "success" : "failed" } };
 }

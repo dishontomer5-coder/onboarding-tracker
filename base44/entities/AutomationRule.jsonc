@@ -24,6 +24,21 @@
     "enabled": {
       "type": "boolean",
       "default": true
+    },
+    "custom": {
+      "type": "boolean",
+      "description": "Made in the rule builder (built-in rules are false)"
+    },
+    "config": {
+      "type": "object",
+      "description": "Rule builder settings: trigger, conditions, actions"
+    },
+    "created_by": {
+      "type": "string"
+    },
+    "seeded": {
+      "type": "boolean",
+      "description": "True once the rule has recorded the current values, so it only fires on later changes"
     }
   },
   "required": [

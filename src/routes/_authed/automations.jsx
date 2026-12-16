@@ -17,7 +17,7 @@ function AutomationsPage() {
         <h1 className="page-title">Automations</h1>
         {isAdmin && <DigestNowButton />}
       </div>
-      <RuleList isAdmin={isAdmin} />
+      <RuleList user={user} />
       <RunsTable />
     </div>
   );
