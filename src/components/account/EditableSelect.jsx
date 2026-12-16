@@ -17,7 +17,7 @@ export default function EditableSelect({ label, value, options, onSave, classNam
   });
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <Select value={value ?? undefined} onValueChange={(v) => v !== value && save.mutate(v)} disabled={save.isPending}>
         <SelectTrigger className={`h-8 text-xs ${className}`} aria-label={label}>
           <SelectValue placeholder={`Set ${label.toLowerCase()}`} />

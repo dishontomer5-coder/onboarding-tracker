@@ -130,12 +130,11 @@ function TasksPage() {
           <EmptyRow>{view === "overdue" ? "Nothing overdue. Nice." : "No tasks match these filters."}</EmptyRow>
         ) : (
           <div role="table" aria-label="Tasks">
-            <div role="row" className="hidden grid-cols-[2rem_minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_9.5rem_9.5rem] items-center gap-3 border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
+            <div role="row" className="hidden grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem] items-center gap-3 border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
               <span role="columnheader">
                 {editableShown.length > 0 && <Checkbox checked={allPicked} onCheckedChange={(v) => setSelected(v ? new Set(editableShown.map((r) => r.id)) : new Set())} aria-label="Select all tasks" />}
               </span>
-              <span role="columnheader">Task</span>
-              <span role="columnheader">Account</span>
+              <span role="columnheader">Task · account</span>
               <span role="columnheader">Owner</span>
               <span role="columnheader">Due</span>
               <span role="columnheader">Status</span>
@@ -145,14 +144,14 @@ function TasksPage() {
                 const editable = !!t.account && canEditRecord(user, t.account);
                 const overdue = t.due_date && t.due_date < today && t.status !== "Done";
                 return (
-                  <li key={t.id} role="row" className={cn("data-row grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 md:grid-cols-[2rem_minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_9.5rem_9.5rem]", selected.has(t.id) && "bg-primary-soft/60")}>
+                  <li key={t.id} role="row" className={cn("data-row grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 md:grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem]", selected.has(t.id) && "bg-primary-soft/60")}>
                     <span role="cell">{editable && <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Select ${t.title}`} />}</span>
                     <div role="cell" className="min-w-0">
                       <p className="truncate text-sm font-medium" title={t.title}>{t.title}</p>
-                      {t.blocker_type && <p className="text-xs text-warning-foreground">Blocker: {t.blocker_type}</p>}
-                    </div>
-                    <div role="cell" className="col-start-2 min-w-0 text-sm md:col-start-auto">
-                      {t.account ? <Link to="/accounts/$accountId" params={{ accountId: t.account.id }} className="truncate text-primary hover:underline">{t.account.account_name}</Link> : <span className="text-muted-foreground">—</span>}
+                      <p className="truncate text-xs">
+                        {t.account ? <Link to="/accounts/$accountId" params={{ accountId: t.account.id }} className="text-primary hover:underline">{t.account.account_name}</Link> : <span className="text-muted-foreground">No account</span>}
+                        {t.blocker_type && <span className="text-warning-foreground"> · Blocker: {t.blocker_type}</span>}
+                      </p>
                     </div>
                     <div role="cell" className="col-start-2 min-w-0 text-sm md:col-start-auto">
                       {t.account ? <TaskOwnerControl task={t} account={t.account} user={user} editable={editable} /> : personLabel(t.owner_email, user)}

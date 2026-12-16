@@ -14,5 +14,5 @@ export default function TaskOwnerControl({ task, account, user, editable }) {
   const seen = new Set();
   const options = team.filter((o) => !seen.has(o.value) && seen.add(o.value));
   if (owner && !seen.has(owner)) options.push({ value: owner, label: personLabel(owner, user) });
-  return <EditableSelect label="Owner" value={owner} options={options} className="h-7 w-48 border-transparent bg-transparent px-1.5 shadow-none hover:border-border" onSave={(owner_email) => update({ data: { id: task.id, owner_email } })} />;
+  return <EditableSelect label="Owner" value={owner} options={options} className="h-7 w-full max-w-[12rem] border-transparent bg-transparent px-1.5 shadow-none hover:border-border" onSave={(owner_email) => update({ data: { id: task.id, owner_email } })} />;
 }
