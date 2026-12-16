@@ -70,8 +70,14 @@ function AccountDetail() {
         <BackLink />
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="page-title">{account.account_name}</h1>
-          <StatusBadge value={account.stage} tone="blue" />
-          <StatusBadge value={account.plan_health} />
+          {hasRollout ? (
+            <>
+              {account.stage && <StatusBadge value={account.stage} tone="blue" />}
+              {account.plan_health && <StatusBadge value={account.plan_health} />}
+            </>
+          ) : (
+            <StatusBadge value={account.deal_is_closed_won ? "Signed · no rollout" : account.deal_stage ? `Deal: ${account.deal_stage}` : "No rollout"} tone="gray" />
+          )}
           {account.attention_flag && <StatusBadge value="Needs attention" tone="red" />}
         </div>
         {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-danger-foreground">{account.attention_reason}</p>}
