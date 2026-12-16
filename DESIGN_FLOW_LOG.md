@@ -125,3 +125,11 @@ public Monday webhook route, by design; the Permissions-Policy header). Same as 
   parse-checked with esbuild, and each batch built by Base44 on push and checked in the editor preview (desktop every batch,
   phone size once for batch 1).
 - No tests exist in the project. No backend, entity, agent, or managed file was touched.
+
+## Follow-up (Dec 16, morning): every number is clickable
+- The 4 dashboard cards and the 4 Monday board numbers open `/accounts?view=…`, which lists exactly what the number counts
+  (same query rules as the counts in `useDashboardData` / `boardSummary`, kept in `src/lib/accountViews.js`).
+- Views: Needs attention (reason, CSM, renewal date), In onboarding, Go-live missed (days late), Overdue tasks (grouped by
+  account, each task with days late, status and owner), plus All rollouts / Live from the Monday card.
+- Filter chips on the Accounts page, and a one-line explanation of each rule with the next step to take. Search works inside a view.
+- Verified in preview as admin: 5 / 5 / 19 tasks across 12 accounts, matching the cards.
