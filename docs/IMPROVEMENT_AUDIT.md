@@ -1,0 +1,73 @@
+# Improvement audit (Dec 16, 2026)
+
+Phase 1 of `docs/GOAL_PROMPT.md`. Method: walked the live app as admin and, through the editor's "Act as", as CSM1; read every route, component and server function; compared against what an account team does daily in HubSpot and Monday.com.
+
+Severity: **B** blocks the job · **S** slows it · **U** looks unfinished · **N** nice to have. Rank = user value for the effort (1 = do first).
+
+## 1. Flow
+
+| # | Story | What happened | Sev | Fix | Rank |
+|---|---|---|---|---|---|
+| F1 | 1, 6 | Dashboard puts the Monday.com board card (stage bars, health bars, a 12-row rollout list) above "Needs attention". The table a CSM came for is two screens down. | S | Order the dashboard by urgency: metrics → Needs attention + Go-live missed → my tasks due → distribution charts. Drop the duplicate stage/health blocks. | 2 |
+| F2 | 1, 3 | Account page has no summary. Renewal date, deal amount, owners and how late go-live is are scattered between the edit bar, the Deal form and a 25-row "Account details" list. | S | Header summary strip: renewal (date + days), deal amount and stage, go-live (date + late badge), CSM/AE/SE by name. | 2 |
+| F3 | 1, 5, 6 | No place to see *tasks* across accounts. "Overdue tasks" groups by account only; "Overdue tasks per owner" rows aren't clickable; SE can't list their technical tasks. | B | New **Tasks** page: all tasks I can see, filter by owner/status/due window/blocker, sort, inline edit, bulk status/date. Owner rows and blocker rows on the dashboard link into it. | 1 |
+| F4 | 1, 2 | Task owner can't be changed (only status and due date). Reassigning work means opening Monday.com. | B | Owner picker on each task (account team members), written to the Monday.com subitem. | 1 |
+| F5 | 2 | Account owners (CSM/AE/SE) can't be changed in the app. | B | Admin/lead can reassign owners; written to HubSpot company properties; access follows on next read. | 3 |
+| F6 | 6 | "Blockers by type" bars all render full width (every count is 1, scaled to the max), so the chart says nothing; rows aren't clickable. | U | Scale to total open tasks, link each row to Tasks filtered by blocker. | 4 |
+| F7 | all | Names show as "Tomerdi+csm1"/"Tomerdi+11" (derived from email). Account details show raw emails in mono. | U | Show the person's Base44 name when known; never mono for people. (Test users' Okta names are the remaining limit; see decisions.) | 4 |
+| F8 | 3 | Activity is empty after Demo reset, so the AE's renewal-prep story shows "No activity yet." | S | Seed the baseline with a few realistic notes before saving it (done at the end, then re-save baseline). | 6 |
+| F9 | 1 | Filters survive Back (search params) — OK. Bell items link to accounts — OK. Clickable metrics — OK. | — | none | — |
+
+## 2. Function (parity)
+
+### HubSpot
+
+| Job | Status | Notes | Sev | Rank |
+|---|---|---|---|---|
+| Find a company | done | Top-bar search + Accounts search | — | — |
+| See owners | partly | Raw emails in details list | U | 2 |
+| Edit owners | missing | see F5 | B | 3 |
+| Deal stage / amount / close date | done | Deal card writes to HubSpot | — | — |
+| Deal history | partly | Timeline shows changes made in the app; changes made by the sync aren't logged | S | 5 |
+| **Contacts at the company** (name, role, email, phone) | **missing** | Nothing synced; the import has one contact per company | B | 1 |
+| Add a contact | missing | | B | 1 |
+| Log notes | done | HubSpot note + Monday update | — | — |
+| Log calls / meetings | missing | Only plain notes | S | 4 |
+| Tasks | done (as Monday subitems) | | — | — |
+| Pipeline view of deals by stage | missing | | B | 3 |
+
+### Monday.com
+
+| Job | Status | Notes | Sev | Rank |
+|---|---|---|---|---|
+| Board/kanban of rollouts by stage | missing | Only bar charts + list; "Open in Monday.com" link is the gap marker | B | 3 |
+| Change stage / health / group / dates | done | Account edit bar | — | — |
+| Task status / due date | done | | — | — |
+| Task owner | missing | see F4 | B | 1 |
+| Add task | done | | — | — |
+| Bulk-update tasks | missing | | S | 2 |
+| Filter/sort tasks by owner, status, date | missing | see F3 | B | 1 |
+| Updates/comments on an item | done | Log note posts a Monday update | — | — |
+| Who changed what | done | Account timeline | — | — |
+
+Gap markers: `MondayBoardActions.jsx` "Open in Monday.com" (covers: board/kanban view of rollouts). No "Open in HubSpot" links exist.
+
+## 3. Visuals (desktop, admin)
+
+| Page | Issue | Sev | Rank |
+|---|---|---|---|
+| Dashboard | Too long (5 screens); stage and health shown twice; no single focal point below the metrics | U | 2 |
+| Dashboard | Blockers chart: all bars full (F6) | U | 4 |
+| Account | "Account details" is a 25-row dump repeating stage, health, deal fields; raw IDs (Monday item, HubSpot record, workspace) shown to every user | U | 2 |
+| Account | Edit bar, Deal form and details all show the same fields in three styles | U | 2 |
+| Accounts list | No owner or renewal column; can't sort; domain in mono under every name is noise | S | 3 |
+| Automations | Clear; fine | — | — |
+| All | Phone width: checked in Phase 3 after the layout changes | — | — |
+
+## Plan (Phase 2 batches)
+
+1. **Contacts + account header + details cleanup + dashboard order** (F1, F2, contacts, visuals on Dashboard/Account).
+2. **Tasks page** with filters, sort, owner reassign, bulk edit; dashboard owner/blocker rows link into it (F3, F4, F6).
+3. **Boards**: rollout kanban (drag to change stage → Monday.com) and deal pipeline (drag to change stage → HubSpot); replace the "Open in Monday.com" link.
+4. **Owners + calls + accounts list**: reassign CSM/AE/SE (HubSpot), log a call, owner/renewal columns and sorting (F5, F7).
+5. **Prove**: re-walk, phone pass, scan, publish, seed + re-save baseline, Demo reset, docs.
