@@ -1,12 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getCaller, loadAsCaller } from "@/lib/actionCore.server";
-import { logNoteAction } from "@/lib/accountActions.server";
+import { logNoteAction, updateOwnersAction } from "@/lib/accountActions.server";
 
 // HubSpot note on the company first, then (if there is a rollout) a Monday.com update on its item.
 export const logNote = createServerFn({ method: "POST" })
-  .validator(z.object({ account_id: z.string().max(64), body: z.string().trim().min(1).max(5000) }))
+  .validator(z.object({
+    account_id: z.string().max(64),
+    body: z.string().trim().min(1).max(5000),
+    kind: z.enum(["note", "call"]).optional(),
+    contact: z.string().trim().max(200).optional(),
+    outcome: z.enum(["Connected", "Left voicemail", "No answer", "Meeting booked"]).optional(),
+  }))
   .handler(({ data, context }) => logNoteAction(context.getBase44(), data));
+
+const ownerEmail = z.union([z.literal(""), z.string().trim().toLowerCase().email().max(200)]).optional();
+// Account team (CSM/AE/SE): admins and team leads only; written to HubSpot.
+export const updateOwners = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().max(64), csm_email: ownerEmail, ae_email: ownerEmail, se_email: ownerEmail }))
+  .handler(({ data, context }) => updateOwnersAction(context.getBase44(), data));
 
 // Activity and ChangeLog for one account, newest first. Access is decided by reading the account as the caller.
 export const getAccountTimeline = createServerFn({ method: "GET" })

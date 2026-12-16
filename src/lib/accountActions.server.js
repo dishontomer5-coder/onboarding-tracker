@@ -3,7 +3,8 @@ import { escapeHtml, fail, getCaller, loadAsCaller, logChange, ownerFields, upst
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { createCompanyNote } from "@/lib/hubspotActions.server";
 import { createSubitem, postItemUpdate } from "@/lib/mondayActions.server";
-import { computeAttention } from "@/lib/sharedSteps.server";
+import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
+import { OWNER_FIELDS, resolveProperties } from "@/lib/hubspotSync.server";
 import { startRolloutCore } from "@/lib/rolloutCore.server";
 
 // Account actions shared by the app's server functions and the assistant's tools.
@@ -26,7 +27,10 @@ export async function logNoteAction(base44, data) {
   if (!toHubspot && !toMonday) fail(400, "This account is not in HubSpot or Monday.com");
 
   const who = user.full_name || user.email;
-  const html = `${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Onboarding Tracker`;
+  // A call is stored as a note with a call header, so it shows on the HubSpot company timeline and Monday.com item.
+  const isCall = data.kind === "call";
+  const header = isCall ? `<b>Call${data.contact ? ` with ${escapeHtml(data.contact)}` : ""}${data.outcome ? ` · ${escapeHtml(data.outcome)}` : ""}</b><br>` : "";
+  const html = `${header}${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Onboarding Tracker`;
   const ids = {};
   if (toHubspot) {
     const res = await upstream("hubspot", async () => createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, html));
@@ -43,8 +47,9 @@ export async function logNoteAction(base44, data) {
 
   const target = ids.hubspot_note_id && ids.monday_update_id ? "both" : ids.hubspot_note_id ? "hubspot" : "monday";
   const db = base44.asServiceRole.entities;
-  const activity = await db.Activity.create({ account_id: account.id, kind: "note", body: data.body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
-  await logChange(db, user, { account, field: "Note", old_value: "", new_value: data.body.slice(0, 200), target });
+  const body = isCall ? `Call${data.contact ? ` with ${data.contact}` : ""}${data.outcome ? ` (${data.outcome})` : ""}: ${data.body}` : data.body;
+  const activity = await db.Activity.create({ account_id: account.id, kind: isCall ? "call" : "note", body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
+  await logChange(db, user, { account, field: isCall ? "Call" : "Note", old_value: "", new_value: body.slice(0, 200), target });
   return { ok: true, warning, activity_id: activity.id, ...ids };
 }
 
@@ -71,4 +76,38 @@ export async function addTaskAction(base44, data) {
   const task = await db.OnboardingTask.create({ ...res.value, account_monday_item_id: account.monday_item_id, is_archived: false, ...ownerFields(account) });
   await logChange(db, user, { account, record: task, record_type: "OnboardingTask", field: "Task added", old_value: "", new_value: `${task.title} (due ${task.due_date})`, target: "monday" });
   return { ok: true, monday_item_id: res.value.monday_item_id };
+}
+// Account team: only admins or a lead of the account's team. HubSpot first (it is the source of owners),
+// then the account and every owner-stamped copy (tasks, contacts, history) so access changes right away.
+export async function updateOwnersAction(base44, data) {
+  const user = await getCaller(base44);
+  const account = await loadAsCaller(base44, "Account", data.id);
+  const isLead = user.role === "lead" && !!user.team && account.team === user.team;
+  if (user.role !== "admin" && !isLead) fail(403, "Only an admin or the team lead can change the account team");
+  if (!account.hubspot_record_id || account.in_hubspot === false) fail(400, "This account is not in HubSpot");
+  const changes = {};
+  for (const f of OWNER_FIELDS) {
+    if (data[f] === undefined) continue;
+    const next = data[f] ? data[f].toLowerCase() : null;
+    if (next !== (account[f]?.toLowerCase() ?? null)) changes[f] = next;
+  }
+  if (!Object.keys(changes).length) return { ok: true };
+
+  const res = await upstream("hubspot", async () => {
+    const hs = await hubspotWriter(base44);
+    const propMap = await resolveProperties(hs);
+    const properties = Object.fromEntries(Object.entries(changes).map(([f, v]) => [propMap[f], v ?? ""]));
+    await hs(`/crm/v3/objects/companies/${encodeURIComponent(account.hubspot_record_id)}`, { method: "PATCH", body: { properties } });
+  });
+  if (res.error) return { error: res.error };
+
+  const db = base44.asServiceRole.entities;
+  await db.Account.update(account.id, changes);
+  await copyOwnersToTasks(db);
+  await copyOwnersToAccountRows(db);
+  const label = { csm_email: "CSM", ae_email: "AE", se_email: "SE" };
+  for (const [f, v] of Object.entries(changes)) {
+    await logChange(db, user, { account: { ...account, ...changes }, field: label[f], old_value: account[f] ?? "", new_value: v ?? "", target: "hubspot" });
+  }
+  return { ok: true };
 }

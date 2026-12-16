@@ -1,6 +1,6 @@
 import { listAll } from "@/lib/syncUtils.server";
 import { ITEM_FIELDS, SUBITEM_FIELDS, mondaySnapshot } from "@/lib/demoMonday.server";
-import { contactDiff, dealDiff, hubspotSnapshot } from "@/lib/demoHubspot.server";
+import { contactDiff, dealDiff, hubspotSnapshot, ownerDiff } from "@/lib/demoHubspot.server";
 
 export const APP_TABLES = ["Activity", "AutomationRun", "Notification", "WebhookEvent"];
 
@@ -62,6 +62,7 @@ export async function buildPlan(base44, baseline) {
   const restoreDeals = [];
   const deleteContacts = [];
   const restoreContacts = [];
+  const restoreOwners = [];
   for (const base of B.hubspot.companies) {
     const now = liveCo.get(base.company_id);
     if (!now) continue;
@@ -79,6 +80,8 @@ export async function buildPlan(base44, baseline) {
         }
       }
     }
+    const ownerChanges = ownerDiff(base, now);
+    if (ownerChanges.length) restoreOwners.push({ company_id: base.company_id, company: base.name, base, changes: ownerChanges });
     if (base.deal_id) {
       const changes = dealDiff(base, now);
       if (changes.length) restoreDeals.push({ deal_id: base.deal_id, company: base.name, base, changes });
@@ -97,6 +100,7 @@ export async function buildPlan(base44, baseline) {
     ...restoreSubitems.flatMap((r) => r.changes.map((c) => `Monday.com: task "${r.name}" ${c.field.replace("_", " ")} ${show(c.from)} → ${show(c.to)}`)),
     ...deleteNotes.map((n) => `HubSpot: delete note ${n.id} on ${n.company}`),
     ...restoreDeals.flatMap((d) => d.changes.map((c) => `HubSpot: ${d.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
+    ...restoreOwners.flatMap((r) => r.changes.map((c) => `HubSpot: ${r.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...deleteContacts.map((c) => `HubSpot: delete contact "${c.name}" added to ${c.company}`),
     ...restoreContacts.flatMap((r) => r.changes.map((c) => `HubSpot: contact "${r.name}" (${r.company}) ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...clearRollouts.map((a) => `App: clear the rollout link on ${a.name}`),
@@ -104,5 +108,5 @@ export async function buildPlan(base44, baseline) {
     "App: add one 'Demo reset' change log entry, then run both syncs and recompute attention",
     ...missing.map((m) => `Note: ${m}`),
   ];
-  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, app, clearRollouts, missing, upstreamDeletes, lines };
+  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, restoreOwners, app, clearRollouts, missing, upstreamDeletes, lines };
 }

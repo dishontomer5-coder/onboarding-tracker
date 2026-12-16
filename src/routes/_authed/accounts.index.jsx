@@ -16,19 +16,26 @@ export const Route = createFileRoute("/_authed/accounts/")({
   validateSearch: (s) => ({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
     view: typeof s.view === "string" && ACCOUNT_VIEWS[s.view] ? s.view : undefined,
+    sort: typeof s.sort === "string" && SORTS[s.sort] ? s.sort : undefined,
   }),
   head: () => ({ meta: [{ title: "Accounts · Onboarding Tracker" }] }),
   component: AccountsPage,
 });
 
+const SORTS = {
+  name: { label: "Name", sort: "account_name" },
+  renewal: { label: "Renewal (soonest)", sort: "deal_close_date" },
+  golive: { label: "Go-live (soonest)", sort: "target_go_live" },
+};
+
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const daysLate = (iso) => differenceInCalendarDays(new Date(), parseISO(iso));
 
 function AccountsPage() {
-  const { q, view } = Route.useSearch();
+  const { q, view, sort } = Route.useSearch();
   const navigate = useNavigate();
   const def = view ? ACCOUNT_VIEWS[view] : null;
-  const setView = (v) => navigate({ to: "/accounts", search: { ...(q ? { q } : {}), ...(v ? { view: v } : {}) } });
+  const setView = (v) => navigate({ to: "/accounts", search: { ...(q ? { q } : {}), ...(v ? { view: v } : {}), ...(sort ? { sort } : {}) } });
 
   return (
     <div className="space-y-6">
@@ -49,9 +56,19 @@ function AccountsPage() {
           <Chip key={v} active={view === v} onClick={() => setView(v)}>{ACCOUNT_VIEWS[v].label}</Chip>
         ))}
         {view && !CHIP_VIEWS.includes(view) && <Chip active onClick={() => setView(undefined)}>{def.label} <X className="h-3.5 w-3.5" /></Chip>}
+        {view !== "overdue" && (
+          <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
+            Sort
+            <select value={sort ?? "default"} onChange={(e) => navigate({ to: "/accounts", search: (s) => ({ ...s, sort: e.target.value === "default" ? undefined : e.target.value }) })}
+              className="h-8 rounded-md border border-input bg-card px-2 text-sm text-foreground focus-ring">
+              <option value="default">{def?.sort ? "Most urgent" : "Name"}</option>
+              {Object.entries(SORTS).filter(([k]) => def?.sort || k !== "name").map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select>
+          </label>
+        )}
       </div>
 
-      {view === "overdue" ? <OverdueList q={q} /> : <AccountList q={q} view={view} />}
+      {view === "overdue" ? <OverdueList q={q} /> : <AccountList q={q} view={view} sort={sort} />}
     </div>
   );
 }
@@ -72,15 +89,15 @@ function Chip({ active, onClick, children }) {
   );
 }
 
-function AccountList({ q, view }) {
+function AccountList({ q, view, sort }) {
   const def = view ? ACCOUNT_VIEWS[view] : null;
   const { user } = useAuth();
   const query = useInfiniteQuery({
-    queryKey: ["accounts", view ?? "all", q ?? ""],
+    queryKey: ["accounts", view ?? "all", q ?? "", sort ?? "default"],
     queryFn: ({ pageParam }) =>
       base44.entities.Account.filter(
         { ...(def ? def.query() : {}), ...(q ? { account_name: { $regex: escapeRegex(q), $options: "i" } } : {}) },
-        { sort: def?.sort ?? "account_name", limit: 50, cursor: pageParam }
+        { sort: (sort && SORTS[sort].sort) ?? def?.sort ?? "account_name", limit: 50, cursor: pageParam }
       ),
     initialPageParam: undefined,
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
@@ -105,7 +122,7 @@ function AccountList({ q, view }) {
             <span className="hidden w-40 lg:block">Stage</span>
             <span className="w-32">Target go-live</span>
             <span className="w-24">Plan health</span>
-            <span className="w-24">{view === "attention" ? "Renewal" : "Attention"}</span>
+            <span className="w-28">Renewal</span>
           </div>
           <ul className="divide-y divide-border">
             {accounts.map((a) => (
@@ -115,8 +132,11 @@ function AccountList({ q, view }) {
                     <p className="truncate text-sm font-medium">{a.account_name}</p>
                     {a.attention_flag && a.attention_reason && (view === "attention" || view === "golive")
                       ? <p className="text-sm text-danger-foreground">{a.attention_reason}</p>
-                      : <p className="mono-id truncate">{a.domain ?? "—"}</p>}
-                    {view === "attention" && a.csm_email && <p className="text-xs text-muted-foreground" title={a.csm_email}>CSM: {personLabel(a.csm_email, user)}</p>}
+                      : null}
+                    <p className="truncate text-xs text-muted-foreground">
+                      CSM {a.csm_email ? personLabel(a.csm_email, user) : "unassigned"}{a.ae_email ? ` · AE ${personLabel(a.ae_email, user)}` : ""}
+                      {a.attention_flag && view !== "attention" && view !== "golive" && <span className="ml-2 font-medium text-danger-foreground">Needs attention</span>}
+                    </p>
                   </div>
                   <span className="hidden w-40 text-sm text-muted-foreground lg:block">{a.stage ?? (a.has_rollout ? "—" : "No rollout")}</span>
                   <span className="hidden w-32 text-sm md:block">
@@ -125,11 +145,7 @@ function AccountList({ q, view }) {
                       : <span className="text-muted-foreground">{formatDate(a.target_go_live)}</span>}
                   </span>
                   <span className="md:w-24"><StatusBadge value={a.plan_health} /></span>
-                  <span className="md:w-24">
-                    {view === "attention"
-                      ? <span className="text-sm text-muted-foreground">{formatDate(a.deal_close_date)}</span>
-                      : a.attention_flag ? <StatusBadge value="Attention" tone="red" /> : <span className="hidden text-sm text-muted-foreground md:inline">—</span>}
-                  </span>
+                  <span className="text-sm text-muted-foreground md:w-28">{a.deal_close_date ? formatDate(a.deal_close_date) : "—"}</span>
                 </Link>
               </li>
             ))}

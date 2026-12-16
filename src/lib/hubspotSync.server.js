@@ -17,7 +17,9 @@ const PROPERTY_LABELS = {
 };
 export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
 
-async function resolveProperties(hubspot) {
+export const OWNER_FIELDS = ["csm_email", "ae_email", "se_email"];
+
+export async function resolveProperties(hubspot) {
   const { results } = await hubspot("/crm/v3/properties/companies");
   const byLabel = new Map(results.map((p) => [p.label?.trim().toLowerCase(), p.name]));
   const map = {};

@@ -2,6 +2,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { personLabel } from "@/lib/people";
 import { formatDate, todayISO } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import AccountTeamDialog from "@/components/account/AccountTeamDialog";
 
 const DAY = 86400000;
 const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
@@ -42,6 +43,7 @@ export default function AccountSummary({ account: a }) {
     goLiveNote = "Live";
   }
 
+  const canChangeTeam = !!user && (user.role === "admin" || (user.role === "lead" && !!user.team && user.team === a.team)) && !!a.hubspot_record_id && a.in_hubspot !== false;
   const person = (email) => (email ? personLabel(email, user) : "Unassigned");
 
   return (
@@ -50,7 +52,10 @@ export default function AccountSummary({ account: a }) {
       <Cell label="Deal" value={money(a.deal_amount)} note={a.deal_stage} />
       <Cell label="Target go-live" value={a.has_rollout ? formatDate(a.target_go_live) : "No rollout"} note={a.has_rollout ? goLiveNote : null} tone={goLiveTone} />
       <div className="min-w-0 px-4 py-3">
-        <p className="text-xs font-medium text-muted-foreground">Account team</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-medium text-muted-foreground">Account team</p>
+          {canChangeTeam && <AccountTeamDialog account={a} />}
+        </div>
         <dl className="mt-0.5 space-y-0.5 text-sm">
           {[["CSM", a.csm_email], ["AE", a.ae_email], ["SE", a.se_email]].map(([role, email]) => (
             <div key={role} className="flex gap-2">

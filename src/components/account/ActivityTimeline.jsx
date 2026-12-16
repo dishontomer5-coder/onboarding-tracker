@@ -9,7 +9,7 @@ const TARGET = { hubspot: "HubSpot", monday: "Monday.com", both: "HubSpot + Mond
 export const RUN_TONE = { success: "green", skipped: "gray", failed: "red" };
 
 function Entry({ e }) {
-  const title = e.type === "automation" ? `Automation · ${e.rule}` : e.type === "note" ? "Note" : e.type === "system" ? "System" : e.record ? `${e.field} · ${e.record}` : e.field;
+  const title = e.type === "automation" ? `Automation · ${e.rule}` : e.type === "note" ? "Note" : e.type === "call" ? "Call" : e.type === "system" ? "System" : e.record ? `${e.field} · ${e.record}` : e.field;
   return (
     <li className="space-y-1 px-4 py-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
