@@ -52,6 +52,11 @@ export async function buildPlan(base44, baseline) {
   const restoreSubitems = live.subitems.filter((s) => bSubs.has(s.id))
     .map((s) => ({ id: s.id, name: s.name, base: bSubs.get(s.id), changes: diff(bSubs.get(s.id), s, SUBITEM_FIELDS) }))
     .filter((r) => r.changes.length);
+  // Updates posted after the baseline on items that stay (deleted items take their updates with them).
+  const itemName = new Map(live.items.map((i) => [i.id, i.name]));
+  const deleteUpdates = (live.updates ?? [])
+    .filter((u) => bItems.has(u.item_id) && u.created_at && new Date(u.created_at) > new Date(baseline.captured_at))
+    .map((u) => ({ id: u.id, item_id: u.item_id, name: itemName.get(u.item_id) }));
   const missing = [
     ...B.monday.items.filter((i) => !liveItemIds.has(i.id)).map((i) => `Monday.com item "${i.name}" no longer exists and can't be restored`),
     ...B.monday.subitems.filter((s) => !liveSubIds.has(s.id) && liveItemIds.has(s.parent_id)).map((s) => `Monday.com subitem "${s.name}" no longer exists and can't be restored`),
@@ -92,12 +97,13 @@ export async function buildPlan(base44, baseline) {
   const app = Object.fromEntries(await Promise.all(APP_TABLES.map(async (t) => [t, await db[t].count(since)])));
   const clearRollouts = (await listAll(db.Account)).filter((a) => a.monday_item_id && gone.has(a.monday_item_id)).map((a) => ({ id: a.id, name: a.account_name }));
 
-  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteNotes.length + deleteContacts.length;
+  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteUpdates.length + deleteNotes.length + deleteContacts.length;
   const lines = [
     ...deleteItems.map((i) => `Monday.com: delete item "${i.name}" and its ${i.subitems} subitem(s)`),
     ...deleteSubitems.map((s) => `Monday.com: delete subitem "${s.name}"`),
     ...restoreItems.flatMap((r) => r.changes.map((c) => `Monday.com: "${r.name}" ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...restoreSubitems.flatMap((r) => r.changes.map((c) => `Monday.com: task "${r.name}" ${c.field.replace("_", " ")} ${show(c.from)} → ${show(c.to)}`)),
+    ...Object.entries(deleteUpdates.reduce((g, u) => ((g[u.name] ??= []).push(u), g), {})).map(([name, us]) => `Monday.com: delete ${us.length} update(s) posted on "${name}" after the baseline`),
     ...deleteNotes.map((n) => `HubSpot: delete note ${n.id} on ${n.company}`),
     ...restoreDeals.flatMap((d) => d.changes.map((c) => `HubSpot: ${d.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...restoreOwners.flatMap((r) => r.changes.map((c) => `HubSpot: ${r.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
@@ -108,5 +114,5 @@ export async function buildPlan(base44, baseline) {
     "App: add one 'Demo reset' change log entry, then run both syncs and recompute attention",
     ...missing.map((m) => `Note: ${m}`),
   ];
-  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, restoreOwners, app, clearRollouts, missing, upstreamDeletes, lines };
+  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, deleteUpdates, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, restoreOwners, app, clearRollouts, missing, upstreamDeletes, lines };
 }

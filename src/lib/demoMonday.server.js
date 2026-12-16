@@ -2,7 +2,7 @@ import { MONDAY_SYNC_CONFIG as C, SyncError, monday } from "@/lib/mondaySync.ser
 import { COL, SUBITEM_BOARD_ID, assertBoard } from "@/lib/mondayActions.server";
 
 // Demo reset on Monday.com: only the rollout board and its subitems board, each write re-checks the item's board.
-const ITEM = `id name group { id title } column_values(ids: ["${COL.stage}", "${COL.health}", "${COL.kickoff}", "${COL.golive}"]) { id text } subitems { id name board { id } column_values(ids: ["${COL.status}", "${COL.due}", "${COL.owner}"]) { id text } }`;
+const ITEM = `id name group { id title } column_values(ids: ["${COL.stage}", "${COL.health}", "${COL.kickoff}", "${COL.golive}"]) { id text } subitems { id name board { id } column_values(ids: ["${COL.status}", "${COL.due}", "${COL.owner}"]) { id text } } updates(limit: 100) { id created_at }`;
 const val = (x, col) => x.column_values?.find((c) => c.id === col)?.text?.trim() || null;
 const day = (v) => v?.slice(0, 10) ?? null;
 
@@ -27,7 +27,15 @@ export async function mondaySnapshot() {
   const subitems = raw.flatMap((i) => (i.subitems ?? [])
     .filter((s) => String(s.board?.id) === SUBITEM_BOARD_ID)
     .map((s) => ({ id: String(s.id), name: s.name, parent_id: String(i.id), status: val(s, COL.status), due_date: day(val(s, COL.due)), owner_email: val(s, COL.owner)?.toLowerCase() ?? null })));
-  return { items, subitems };
+  // Item updates (comments): notes, calls and field edits from the app each post one.
+  const updates = raw.flatMap((i) => (i.updates ?? []).map((u) => ({ id: String(u.id), item_id: String(i.id), created_at: u.created_at })));
+  return { items, subitems, updates };
+}
+
+// Deletes one update after checking that its item is on the rollout board.
+export async function deleteMondayUpdate(id, itemId) {
+  await assertBoard(itemId, C.boardId);
+  await monday(`mutation ($id: ID!) { delete_update(id: $id) { id } }`, { id });
 }
 
 // Deleting an item also deletes its subitems.
