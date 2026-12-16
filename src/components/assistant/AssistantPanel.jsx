@@ -52,7 +52,7 @@ function Heading({ Title, Description }) {
         className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <MessageCircle className="h-3.5 w-3.5" />
-        WhatsApp
+        Link WhatsApp
       </button>
       {linked && (
         <button
