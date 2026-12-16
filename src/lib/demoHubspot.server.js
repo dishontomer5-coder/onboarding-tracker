@@ -108,6 +108,10 @@ export async function restoreOwners(hs, companyId, base, keys) {
   await hs(`/crm/v3/objects/companies/${id(companyId)}`, { method: "PATCH", body: { properties } });
 }
 
+// Accounts created in the app after the baseline: their HubSpot deal and company go.
+export const deleteDeal = (hs, dealId) => hs(`/crm/v3/objects/deals/${id(dealId)}`, { method: "DELETE" });
+export const deleteCompany = (hs, companyId) => hs(`/crm/v3/objects/companies/${id(companyId)}`, { method: "DELETE" });
+
 export const deleteNote = (hs, noteId) => hs(`/crm/v3/objects/notes/${id(noteId)}`, { method: "DELETE" });
 
 export const restoreDeal = (hs, base) =>

@@ -95,9 +95,15 @@ export async function buildPlan(base44, baseline) {
 
   const since = { created_date: { $gt: baseline.captured_at } };
   const app = Object.fromEntries(await Promise.all(APP_TABLES.map(async (t) => [t, await db[t].count(since)])));
-  const clearRollouts = (await listAll(db.Account)).filter((a) => a.monday_item_id && gone.has(a.monday_item_id)).map((a) => ({ id: a.id, name: a.account_name }));
+  // Accounts created after the baseline (New account): delete their HubSpot company and deal, and the app records.
+  const baseCompanies = new Set(B.hubspot.companies.map((c) => String(c.company_id)));
+  const allAccounts = await listAll(db.Account);
+  const deleteAccounts = allAccounts
+    .filter((a) => a.created_date && new Date(a.created_date) > new Date(baseline.captured_at) && !(a.hubspot_record_id && baseCompanies.has(String(a.hubspot_record_id))))
+    .map((a) => ({ id: a.id, name: a.account_name, company_id: a.in_hubspot !== false ? a.hubspot_record_id ?? null : null, deal_id: a.hubspot_deal_id ?? null, monday_item_id: a.monday_item_id ?? null }));
+  const clearRollouts = allAccounts.filter((a) => a.monday_item_id && gone.has(a.monday_item_id) && !deleteAccounts.some((d) => d.id === a.id)).map((a) => ({ id: a.id, name: a.account_name }));
 
-  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteUpdates.length + deleteNotes.length + deleteContacts.length;
+  const upstreamDeletes = deleteItems.reduce((n, i) => n + 1 + i.subitems, 0) + deleteSubitems.length + deleteUpdates.length + deleteNotes.length + deleteContacts.length + deleteAccounts.reduce((n, a) => n + (a.company_id ? 1 : 0) + (a.deal_id ? 1 : 0), 0);
   const lines = [
     ...deleteItems.map((i) => `Monday.com: delete item "${i.name}" and its ${i.subitems} subitem(s)`),
     ...deleteSubitems.map((s) => `Monday.com: delete subitem "${s.name}"`),
@@ -109,10 +115,11 @@ export async function buildPlan(base44, baseline) {
     ...restoreOwners.flatMap((r) => r.changes.map((c) => `HubSpot: ${r.company} ${c.field} ${show(c.from)} → ${show(c.to)}`)),
     ...deleteContacts.map((c) => `HubSpot: delete contact "${c.name}" added to ${c.company}`),
     ...restoreContacts.flatMap((r) => r.changes.map((c) => `HubSpot: contact "${r.name}" (${r.company}) ${c.field} ${show(c.from)} → ${show(c.to)}`)),
+    ...deleteAccounts.map((a) => `HubSpot + app: delete account "${a.name}" created after the baseline${a.deal_id ? " and its deal" : ""}`),
     ...clearRollouts.map((a) => `App: clear the rollout link on ${a.name}`),
     ...APP_TABLES.filter((t) => app[t]).map((t) => `App: delete ${app[t]} ${t} row(s) created after the baseline`),
     "App: add one 'Demo reset' change log entry, then run both syncs and recompute attention",
     ...missing.map((m) => `Note: ${m}`),
   ];
-  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, deleteUpdates, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, restoreOwners, app, clearRollouts, missing, upstreamDeletes, lines };
+  return { captured_at: baseline.captured_at, deleteItems, deleteSubitems, deleteUpdates, restoreItems, restoreSubitems, deleteNotes, restoreDeals, deleteContacts, restoreContacts, restoreOwners, deleteAccounts, app, clearRollouts, missing, upstreamDeletes, lines };
 }
