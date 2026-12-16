@@ -6,6 +6,7 @@ import BlockersChart from "@/components/dashboard/BlockersChart";
 import OverdueOwners from "@/components/dashboard/OverdueOwners";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import MondayBoardPanel from "@/components/monday/MondayBoardPanel";
+import NewAccountDialog from "@/components/accounts/NewAccountDialog";
 import { ErrorState } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/")({
@@ -17,9 +18,12 @@ function Dashboard() {
   const { data, loading, error, retry } = useDashboardData();
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Onboarding health across the accounts you can see.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="page-title">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Onboarding health across the accounts you can see.</p>
+        </div>
+        <NewAccountDialog />
       </div>
       {error ? (
         <div className="card-surface"><ErrorState title="Couldn't load the dashboard" message="Account and task numbers didn't load, so nothing below is shown. Try again in a moment." onRetry={() => retry()} /></div>

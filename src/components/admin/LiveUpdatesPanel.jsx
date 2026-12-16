@@ -9,7 +9,11 @@ import { enableLiveUpdates, getLiveUpdatesStatus } from "@/lib/automation-fns";
 import { formatDateTime } from "@/lib/constants";
 
 const TONE = { active: "green", "not set up": "gray", unknown: "amber", "missing on Monday.com": "red" };
-const EVENT = { change_column_value: "Column changed", create_item: "Item created" };
+const EVENT = {
+  change_column_value: "Column changed", change_name: "Item renamed", create_item: "Item created", item_deleted: "Item deleted",
+  item_archived: "Item archived", item_restored: "Item restored", create_subitem: "Task added", change_subitem_column_value: "Task changed",
+  change_subitem_name: "Task renamed", subitem_deleted: "Task deleted", subitem_archived: "Task archived",
+};
 
 export default function LiveUpdatesPanel() {
   const queryClient = useQueryClient();
@@ -41,7 +45,7 @@ export default function LiveUpdatesPanel() {
           {!s.secret_set && <p className="text-danger-foreground">The webhook secret isn't set yet, so live updates can't be enabled.</p>}
           {s.hooks.map((h) => (
             <div key={h.event} className="flex flex-wrap items-center gap-2">
-              <span className="w-32 font-medium">{EVENT[h.event] ?? h.event}</span>
+              <span className="w-36 font-medium">{EVENT[h.event] ?? h.event}</span>
               <StatusBadge value={h.state} tone={TONE[h.state]} />
               {h.host && <span className="text-xs text-muted-foreground">to {h.host}</span>}
             </div>

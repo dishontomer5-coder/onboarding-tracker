@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ACCOUNT_VIEWS, CHIP_VIEWS, loadOverdueByAccount } from "@/lib/accountViews";
 import { formatDate } from "@/lib/constants";
 import { useAuth } from "@/lib/AuthContext";
+import NewAccountDialog from "@/components/accounts/NewAccountDialog";
 import { personLabel } from "@/lib/people";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,7 @@ function AccountsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="page-title">Accounts</h1>
+        <div className="flex items-center gap-3"><h1 className="page-title">Accounts</h1><NewAccountDialog /></div>
         <form
           onSubmit={(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("q")?.toString().trim(); navigate({ to: "/accounts", search: { ...(v ? { q: v } : {}), ...(view ? { view } : {}) } }); }}
           className="flex w-full items-center gap-2 rounded-md border border-input bg-card px-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 sm:w-72"
