@@ -74,3 +74,24 @@ Gap markers: `MondayBoardActions.jsx` "Open in Monday.com" (covers: board/kanban
 3. **Boards**: rollout kanban (drag to change stage → Monday.com) and deal pipeline (drag to change stage → HubSpot); replace the "Open in Monday.com" link.
 4. **Owners + calls + accounts list**: reassign CSM/AE/SE (HubSpot), log a call, owner/renewal columns and sorting (F5, F7).
 5. **Prove**: re-walk, phone pass, scan, publish, seed + re-save baseline, Demo reset, docs.
+
+## Phase 3: story re-walk (Dec 16, 10:15–10:40)
+
+| # | Story | Walked as | Result | What I saw |
+|---|---|---|---|---|
+| 1 | CSM Monday 9:00 | CSM1 | Pass | Dashboard 6 / 3 / 4 / 12 for CSM1. Need attention → list with reasons. Bluepeak: summary strip (renewal 35d, $120K Proposal, go-live 37d late, team by name), tasks with owner picker, contacts, Log activity. Reassigned a task owner; Monday.com confirmed. |
+| 2 | CSM go-live slips | admin + CSM1 | Pass (partly) | Go-live and health edit bar writes to Monday.com (tested in earlier passes); notes post to HubSpot + Monday.com. Not re-walked end to end as CSM1 today. |
+| 3 | AE renewal prep | AE1 | Pass | Summary strip shows commercial + delivery side together; assistant brief scoped to AE1 (earlier pass); deal stage editable from the Deal card and the Deal pipeline board. |
+| 4 | AE deal closes | AE1 | Pass | Deal pipeline → Brightwater "Move to" Closed Won → confirm dialog explains the effect → HubSpot updated, rollout created at Kickoff with 5 tasks, bell +1. Found: template tasks had no owner → fixed (CSM owns, SSO goes to SE). Undone by Demo reset. |
+| 5 | SE technical blockers | SE1 | Pass | Tasks → Overdue + Owner "Me" → 4 technical tasks across 4 accounts, inline status/due/owner. Forbidden deal edit refused by the server (earlier pass). |
+| 6 | Team lead | admin | Partly | Owner rows on the dashboard link to Tasks filtered by owner; Automations page shows runs and failures. No team-lead test user exists, so only walked as admin. |
+| 7 | WhatsApp | — | Not tested | WhatsApp needs Tomer's phone to connect. The in-app assistant passed the same access checks (CSM1, AE1, SE1). |
+| 8 | Admin reset | admin | Pass | Sync status on Admin; Preview reset listed exactly the Brightwater rehearsal (Monday item + 5 subitems, deal stage, close date, 20 app rows); Apply → both syncs success. |
+
+Access after the owner change (batch 4): set Oakline's CSM to CSM1 as admin → CSM1 saw 8 accounts incl. Oakline immediately → reverted to Unassigned.
+
+Phone width (375px): Tasks stacks rows; Boards scrolls sideways (like Monday.com mobile); bottom nav shows all 6 sections.
+
+### Parity checklist status after batches 1–4
+HubSpot: find company ✓, owners shown ✓, edit owners ✓ (admin/lead), deal stage/amount/close ✓, contacts ✓ (list, add, edit title/phone), log notes ✓, log calls ✓ (stored as a note with outcome, not a HubSpot Call engagement), tasks ✓, deal pipeline board ✓. Deal history made outside the app: still only app-made changes (deferred, decision).
+Monday.com: rollout kanban ✓, stage/health/dates ✓, task status/due/owner ✓, add task ✓, bulk task edits ✓, filter/sort tasks ✓, updates ✓, who changed what ✓.
