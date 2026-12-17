@@ -93,7 +93,7 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <form onSubmit={submit}>
+        <form onSubmit={submit} onKeyDown={(e) => { if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.type !== "submit") e.preventDefault(); }}>
           <DialogHeader>
             <DialogTitle>{rule ? "Edit rule" : "New rule"}</DialogTitle>
             <DialogDescription>

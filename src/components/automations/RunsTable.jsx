@@ -34,7 +34,7 @@ export default function RunsTable() {
               {rows.map((r) => (
                 <tr key={r.id} className="data-row border-b border-border last:border-0">
                   <td className="whitespace-nowrap px-4 py-2.5">{formatDateTime(r.created_at)}</td>
-                  <td className="px-4 py-2.5">{names.get(r.rule_key) ?? r.rule_key}</td>
+                  <td className="px-4 py-2.5">{names.get(r.rule_key) ?? (r.rule_key?.startsWith("custom_") ? "Deleted custom rule" : r.rule_key)}</td>
                   <td className="px-4 py-2.5">
                     {r.account_id ? <Link to="/accounts/$accountId" params={{ accountId: r.account_id }} className="text-primary hover:underline">{r.account_name ?? "Account"}</Link> : "—"}
                   </td>
