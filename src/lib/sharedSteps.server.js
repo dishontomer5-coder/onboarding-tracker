@@ -3,20 +3,20 @@ import { fireAttentionAlerts, normReason } from "@/lib/attentionAlerts.server";
 
 // Steps run at the end of both syncs.
 
-// Tasks take csm_email, ae_email, se_email and team from their Account.
+// Tasks take csm_email, ae_email, se_email and territory from their Account.
 export async function copyOwnersToTasks(db) {
   const accounts = await listAll(db.Account);
   const byItem = new Map(accounts.filter((a) => a.monday_item_id && a.has_rollout).map((a) => [a.monday_item_id, a]));
   const tasks = await listAll(db.OnboardingTask);
   const updates = tasks.flatMap((t) => {
     const a = byItem.get(t.account_monday_item_id);
-    const patch = { csm_email: a?.csm_email ?? null, ae_email: a?.ae_email ?? null, se_email: a?.se_email ?? null, team: a?.team ?? null };
+    const patch = { csm_email: a?.csm_email ?? null, ae_email: a?.ae_email ?? null, se_email: a?.se_email ?? null, territory: a?.territory ?? null };
     return changed(t, patch) ? [{ id: t.id, ...patch }] : [];
   });
   return writeAll(db.OnboardingTask, [], updates);
 }
 
-// Activity, AutomationRun, ChangeLog and Contact rows copy owners and team from their Account (by account_id), so access follows the account.
+// Activity, AutomationRun, ChangeLog and Contact rows copy owners and territory from their Account (by account_id), so access follows the account.
 export async function copyOwnersToAccountRows(db) {
   const byId = new Map((await listAll(db.Account)).map((a) => [a.id, a]));
   let written = 0;
@@ -24,7 +24,7 @@ export async function copyOwnersToAccountRows(db) {
     const updates = (await listAll(entity)).flatMap((r) => {
       const a = r.account_id && byId.get(r.account_id);
       if (!a) return [];
-      const patch = { csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, team: a.team ?? null };
+      const patch = { csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, territory: a.territory ?? null };
       return changed(r, patch) ? [{ id: r.id, ...patch }] : [];
     });
     written += await writeAll(entity, [], updates);

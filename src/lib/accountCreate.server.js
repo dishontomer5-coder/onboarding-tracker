@@ -30,16 +30,16 @@ async function optionValue(hs, propName, wanted) {
 }
 
 // Creates the company (and optionally its deal) in HubSpot, then the account in the app, then optionally its
-// Monday.com rollout. Admins and leads can create any account; anyone else must be on the account team they set.
+// Monday.com rollout. Admins can create any account and leads any account in their territory; anyone else must be on the account team they set.
 export async function createAccountAction(base44, data) {
   const user = await getCaller(base44);
   const me = user.email?.toLowerCase();
   const owners = { csm_email: data.csm_email || null, ae_email: data.ae_email || null, se_email: data.se_email || null };
-  const isLeadOfTeam = user.role === "lead" && !!user.team && (data.team || user.team) === user.team;
-  if (user.role !== "admin" && !isLeadOfTeam && !Object.values(owners).includes(me)) {
+  const isLeadOfTerritory = user.role === "lead" && !!user.territory && (data.territory || user.territory) === user.territory;
+  if (user.role !== "admin" && !isLeadOfTerritory && !Object.values(owners).includes(me)) {
     return { error: "Add yourself as the CSM, AE or SE, or you won't be able to see this account." };
   }
-  const team = data.team || (user.role === "lead" ? user.team : null) || null;
+  const territory = data.territory || (user.role === "lead" ? user.territory : null) || null;
   const domain = normDomain(data.domain);
   if (!domain) return { error: "Enter a valid domain, for example acme.com." };
 
@@ -51,8 +51,8 @@ export async function createAccountAction(base44, data) {
     const propMap = await resolveProperties(hs);
     const properties = { name: data.name, domain };
     for (const f of ["csm_email", "ae_email", "se_email"]) if (owners[f]) properties[propMap[f]] = owners[f];
-    const teamValue = team && (await optionValue(hs, propMap.team, team));
-    if (teamValue) properties[propMap.team] = teamValue;
+    const territoryValue = territory && (await optionValue(hs, propMap.territory, territory));
+    if (territoryValue) properties[propMap.territory] = territoryValue;
     const statusValue = data.customer_status && (await optionValue(hs, propMap.customer_status, data.customer_status));
     if (statusValue) properties[propMap.customer_status] = statusValue;
     const company = await hs("/crm/v3/objects/companies", { method: "POST", body: { properties } });
@@ -85,7 +85,7 @@ export async function createAccountAction(base44, data) {
   const now = new Date().toISOString();
   const account = await db.Account.create({
     account_name: data.name, domain, hubspot_record_id: companyId, in_hubspot: true, has_rollout: false,
-    customer_status: data.customer_status || null, team, ...owners, ...dealFields(deal, stages), hubspot_synced_at: now,
+    customer_status: data.customer_status || null, territory, ...owners, ...dealFields(deal, stages), hubspot_synced_at: now,
   });
   await logChange(db, user, { account, field: "Account created", old_value: "", new_value: `${data.name} (${domain})`, target: "hubspot" });
 

@@ -22,14 +22,14 @@ Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, dat
 
 - The app is **private**: only invited users, signing in through workspace SSO (Okta). `/register` redirects to `/login`; there is no self-registration.
 - Pages under `src/routes/_authed/` are gated by `requireSignedIn`.
-- Roles: `admin`, `lead`, `user`. Lead access is scoped by the user's `team` field (set manually on the user).
+- Roles: `admin`, `lead`, `executive`, `user`. Lead access is scoped by the user's `territory` field (West or East, set manually on the user). The user's `team` is their job team (Sales, Solutions Engineering, Onboarding, IT). Role, team and territory are editable by app editors only.
 
 ## 3. Data model and RLS
 
 | Entity | Purpose | Read | Write (clients) |
 |---|---|---|---|
-| Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same team, or admin | none (server only) |
-| OnboardingTask | Monday subitems; owners/team copied from the account | same as Account | none |
+| Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same territory, or admin | none (server only) |
+| OnboardingTask | Monday subitems; owners/territory copied from the account | same as Account | none |
 | Activity | Notes and system events per account; owners copied | same as Account | none |
 | AutomationRun | One row per rule run; owners copied | same as Account | none |
 | Notification | In-app notifications | recipient or admin | recipient may change `read` only |
@@ -43,7 +43,7 @@ Server code reads records **as the caller** (so RLS decides access) before it sw
 
 ## 4. Sync (upstream → app)
 
-- **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, CS team, Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`.
+- **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, Territory (falling back to CS team), Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`.
 - **Monday.com** (`src/lib/mondaySync.server.js`): items → Account rollout fields (by domain), subitems → OnboardingTask, groups → MondayGroup. Records no longer on the board are archived, never deleted.
 - Both run every 15 minutes (workflows **HubSpot Sync**, **Monday Sync**, admin-only routes) or from the Admin page, write one `SyncRun`, then copy owners and recompute `attention_flag` / `attention_reason` server-side.
 
@@ -53,7 +53,7 @@ Shared action modules used by both the UI and the assistant: `accountActions.ser
 
 Every action:
 1. Gets the caller with `base44.auth.me()`; reads the record as the caller (not found → 404).
-2. Checks `canEditRecord` (admin, the account's CSM/AE/SE, or a lead of its team) or `canEditDeal` (admin, AE owner, or lead of the team). The same functions drive the UI.
+2. Checks `canEditRecord` (admin, the account's CSM/AE/SE, or a lead of its territory) or `canEditDeal` (admin, AE owner, or lead of the territory). The same functions drive the UI.
 3. Writes to HubSpot/Monday.com **first** (only the approved portal/boards, checked on each call); on failure nothing changes locally and the user sees a short generic message.
 4. Updates the entity from the upstream response and writes `ChangeLog` (and `Activity` for notes and rollouts).
 
@@ -96,6 +96,6 @@ Each run writes an `AutomationRun`. Disabled rules record "skipped". The webhook
 ## 10. Known limitations
 
 - Monday.com activity is attributed to the token owner (comments name the real user).
-- Lead access depends on a manually set `team` on the user.
+- Lead access depends on a manually set `territory` on the user.
 - The assistant's confirmation rule is instruction-based.
 - Items or subitems deleted upstream after the baseline can't be recreated by the demo reset (they are listed in the preview).

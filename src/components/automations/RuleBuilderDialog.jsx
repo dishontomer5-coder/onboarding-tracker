@@ -27,13 +27,13 @@ const newAction = (type) =>
 const blank = () => ({
   name: "",
   trigger: { type: "account_field", field: "plan_health", to: "Off track" },
-  conditions: { team: "", customer_status: "", min_amount: "", renewal_within_days: "" },
+  conditions: { territory: "", customer_status: "", min_amount: "", renewal_within_days: "" },
   actions: [newAction("notify")],
 });
 const fromRule = (r) => ({
   name: r.name,
   trigger: { type: r.config.trigger.type, field: r.config.trigger.field ?? "plan_health", to: r.config.trigger.to ?? "" },
-  conditions: { team: "", customer_status: "", ...r.config.conditions, min_amount: r.config.conditions?.min_amount ?? "", renewal_within_days: r.config.conditions?.renewal_within_days ?? "" },
+  conditions: { territory: "", customer_status: "", ...r.config.conditions, min_amount: r.config.conditions?.min_amount ?? "", renewal_within_days: r.config.conditions?.renewal_within_days ?? "" },
   actions: r.config.actions,
 });
 
@@ -60,7 +60,7 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
       queryClient.invalidateQueries({ queryKey: ["automation-rules"] });
       onOpenChange(false);
     },
-    onError: (e) => toast.error(e?.message?.includes("leads") || e?.message?.includes("own team") ? e.message : "Couldn't save the rule. Check the fields and try again."),
+    onError: (e) => toast.error(e?.message?.includes("leads") || e?.message?.includes("own territory") ? e.message : "Couldn't save the rule. Check the fields and try again."),
   });
 
   const t = form.trigger;
@@ -80,7 +80,7 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
       name: form.name.trim(),
       trigger: { type: t.type, ...(t.type === "account_field" ? { field: t.field } : {}), to: ["account_field", "task_status"].includes(t.type) ? t.to : "" },
       conditions: {
-        team: c.team, customer_status: c.customer_status,
+        territory: c.territory, customer_status: c.customer_status,
         ...(c.min_amount !== "" ? { min_amount: Number(c.min_amount) } : {}),
         ...(c.renewal_within_days !== "" ? { renewal_within_days: Number(c.renewal_within_days) } : {}),
       },
@@ -127,9 +127,9 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
             <section className="space-y-2 rounded-md border border-border p-3">
               <p className="text-sm font-semibold">If <span className="font-normal text-muted-foreground">(optional, all must be true)</span></p>
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1.5"><Label htmlFor="rb-team">Team</Label>
-                  <select id="rb-team" className={selectCls} value={isLead ? user.team : form.conditions.team} onChange={setCond("team")} disabled={isLead}>
-                    <option value="">Any team</option><option>East</option><option>West</option></select></div>
+                <div className="space-y-1.5"><Label htmlFor="rb-territory">Territory</Label>
+                  <select id="rb-territory" className={selectCls} value={isLead ? user.territory : form.conditions.territory} onChange={setCond("territory")} disabled={isLead}>
+                    <option value="">Any territory</option><option>East</option><option>West</option></select></div>
                 <div className="space-y-1.5"><Label htmlFor="rb-status">Customer status</Label>
                   <select id="rb-status" className={selectCls} value={form.conditions.customer_status} onChange={setCond("customer_status")}>
                     <option value="">Any status</option><option>Prospect</option><option>Current Customer</option></select></div>
@@ -138,7 +138,7 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
                 <div className="space-y-1.5"><Label htmlFor="rb-renewal">Renewal within (days)</Label>
                   <Input id="rb-renewal" type="number" min="1" max="730" step="1" value={form.conditions.renewal_within_days} onChange={setCond("renewal_within_days")} placeholder="Any time" /></div>
               </div>
-              {isLead && <p className="text-xs text-muted-foreground">As a team lead, your rules apply to team {user.team} only.</p>}
+              {isLead && <p className="text-xs text-muted-foreground">As a lead, your rules apply to the {user.territory} territory only.</p>}
             </section>
 
             <section className="space-y-3 rounded-md border border-border p-3">

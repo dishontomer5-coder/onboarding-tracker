@@ -31,7 +31,7 @@ export async function runOverdueDigest(base44) {
   for (const [email, list] of byOwner) {
     list.sort((a, b) => a.due_date.localeCompare(b.due_date));
     const lines = list.map((t) => `${t.title} · ${names.get(t.account_monday_item_id) ?? "Unknown account"} (due ${t.due_date})`);
-    const owners = { csm_email: email, ae_email: null, se_email: null, team: null };
+    const owners = { csm_email: email, ae_email: null, se_email: null, territory: null };
     await runRule(db, { key: "overdue_task_digest", owners, dedup_key: `overdue_task_digest:${email}:${today}` }, async () => {
       const title = `You have ${list.length} overdue task${list.length === 1 ? "" : "s"}`;
       await notify(db, [email], { account: null, title, body: lines.join("\n") });

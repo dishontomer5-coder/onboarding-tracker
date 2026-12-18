@@ -122,7 +122,7 @@ export async function processMondayEvent(base44, event) {
       // A task added (or restored) on Monday.com: it carries the account's owners so access follows the account.
       await db.OnboardingTask.create({
         ...fields, monday_item_id: itemId, account_monday_item_id: record.parentId, is_archived: false,
-        csm_email: account.csm_email ?? null, ae_email: account.ae_email ?? null, se_email: account.se_email ?? null, team: account.team ?? null,
+        csm_email: account.csm_email ?? null, ae_email: account.ae_email ?? null, se_email: account.se_email ?? null, territory: account.territory ?? null,
       });
       return `Task "${fields.title}" added from Monday.com`;
     }

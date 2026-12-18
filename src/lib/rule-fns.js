@@ -6,7 +6,7 @@ import { ACCOUNT_FIELDS, TASK_STATUSES, TRIGGER_OPTIONS } from "@/lib/ruleOption
 
 const TRIGGER_KEYS = TRIGGER_OPTIONS.map(([k]) => k);
 
-// Rule builder: admins manage any custom rule; a team lead's rules always apply to their own team only.
+// Rule builder: admins manage any custom rule; a lead's rules always apply to their own territory only.
 
 const role = z.enum(["csm", "ae", "se"]);
 const text = (max) => z.string().trim().max(max).optional().default("");
@@ -24,7 +24,7 @@ const ruleInput = z.object({
     to: z.string().trim().max(80).optional().default(""),
   }),
   conditions: z.object({
-    team: z.enum(["", "East", "West"]).optional().default(""),
+    territory: z.enum(["", "East", "West"]).optional().default(""),
     customer_status: z.enum(["", "Prospect", "Current Customer"]).optional().default(""),
     min_amount: z.number().min(0).max(1e9).optional(),
     renewal_within_days: z.number().int().min(1).max(730).optional(),
@@ -40,14 +40,14 @@ function deny(message) {
   setResponseStatus(403);
   throw Object.assign(new Error(message), { status: 403 });
 }
-const canManage = (user) => user.role === "admin" || (user.role === "lead" && !!user.team);
-const ownsRule = (user, rule) => user.role === "admin" || (rule.custom && rule.created_by === user.email && rule.config?.conditions?.team === user.team);
+const canManage = (user) => user.role === "admin" || (user.role === "lead" && !!user.territory);
+const ownsRule = (user, rule) => user.role === "admin" || (rule.custom && rule.created_by === user.email && rule.config?.conditions?.territory === user.territory);
 
 async function toRecord(user, data) {
   const { describeRule } = await import("@/lib/customRules.server");
   const config = {
     trigger: { type: data.trigger.type, ...(data.trigger.type === "account_field" ? { field: data.trigger.field } : {}), to: ["account_field", "task_status"].includes(data.trigger.type) ? data.trigger.to : "" },
-    conditions: { ...data.conditions, ...(user.role === "lead" ? { team: user.team } : {}) },
+    conditions: { ...data.conditions, ...(user.role === "lead" ? { territory: user.territory } : {}) },
     actions: data.actions,
   };
   return { name: data.name, config, ...describeRule(config) };
@@ -58,7 +58,7 @@ export const createCustomRule = createServerFn({ method: "POST" })
   .validator(ruleInput)
   .handler(async ({ data, context }) => {
     const user = context.user;
-    if (!canManage(user)) deny("Only admins and team leads can create rules");
+    if (!canManage(user)) deny("Only admins and territory leads can create rules");
     const db = context.getBase44().asServiceRole.entities;
     if ((await db.AutomationRule.count({ custom: true })) >= 30) return { error: "You can have up to 30 custom rules." };
     const key = `custom_${crypto.randomUUID().slice(0, 8)}`;
@@ -77,7 +77,7 @@ export const updateCustomRule = createServerFn({ method: "POST" })
     const db = context.getBase44().asServiceRole.entities;
     const rule = await db.AutomationRule.get(data.id).catch(() => null);
     if (!rule?.custom) deny("Built-in rules can't be edited");
-    if (!ownsRule(user, rule)) deny("You can only edit your own team's rules");
+    if (!ownsRule(user, rule)) deny("You can only edit your own territory's rules");
     const before = JSON.stringify(rule.config?.trigger);
     const next = await toRecord(user, data.rule);
     // A different trigger watches different values: start it fresh so it doesn't fire on old ones.
@@ -100,14 +100,14 @@ export const deleteCustomRule = createServerFn({ method: "POST" })
     const db = context.getBase44().asServiceRole.entities;
     const rule = await db.AutomationRule.get(data.id).catch(() => null);
     if (!rule?.custom) deny("Built-in rules can't be deleted, only turned off");
-    if (!ownsRule(user, rule)) deny("You can only delete your own team's rules");
+    if (!ownsRule(user, rule)) deny("You can only delete your own territory's rules");
     await db.AutomationRule.delete(rule.id);
     const old = (await db.RuleWatch.filter({ rule_key: rule.key }, { limit: 5000 })).items;
     for (const w of old) await db.RuleWatch.delete(w.id);
     return { ok: true };
   });
 
-// Turning a rule on or off: admins any rule, a lead only their own team's custom rules.
+// Turning a rule on or off: admins any rule, a lead only their own territory's custom rules.
 export const setCustomRuleEnabled = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string().max(64), enabled: z.boolean() }))
@@ -116,7 +116,7 @@ export const setCustomRuleEnabled = createServerFn({ method: "POST" })
     const db = context.getBase44().asServiceRole.entities;
     const rule = await db.AutomationRule.get(data.id).catch(() => null);
     if (!rule) deny("Rule not found");
-    if (user.role !== "admin" && !ownsRule(user, rule)) deny("You can only change your own team's rules");
+    if (user.role !== "admin" && !ownsRule(user, rule)) deny("You can only change your own territory's rules");
     await db.AutomationRule.update(rule.id, { enabled: data.enabled });
     return { ok: true };
   });

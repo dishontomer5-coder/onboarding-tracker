@@ -41,8 +41,9 @@
     "se_email": {
       "type": "string"
     },
-    "team": {
-      "type": "string"
+    "territory": {
+      "type": "string",
+      "description": "Copied from the account, so access follows the account"
     }
   },
   "required": [
@@ -63,7 +64,7 @@
         {
           "$and": [
             {
-              "data.team": "{{user.data.team}}"
+              "data.territory": "{{user.data.territory}}"
             },
             {
               "user_condition": {

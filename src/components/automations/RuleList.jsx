@@ -20,8 +20,8 @@ const rank = (r) => (r.custom ? ORDER.length : ORDER.indexOf(r.key));
 
 export default function RuleList({ user }) {
   const isAdmin = user?.role === "admin";
-  const canBuild = isAdmin || (user?.role === "lead" && !!user?.team);
-  const canManage = (r) => isAdmin || (r.custom && r.created_by === user?.email && r.config?.conditions?.team === user?.team);
+  const canBuild = isAdmin || (user?.role === "lead" && !!user?.territory);
+  const canManage = (r) => isAdmin || (r.custom && r.created_by === user?.email && r.config?.conditions?.territory === user?.territory);
   const queryClient = useQueryClient();
   const toggleBuiltIn = useServerFn(setRuleEnabled);
   const toggleCustom = useServerFn(setCustomRuleEnabled);

@@ -25,7 +25,7 @@ export default function AccountFields({ account: a, isAdmin }) {
   const fields = [
     ["Domain", a.domain],
     ["Customer status", a.customer_status],
-    ["CS team", a.team],
+    ["Territory", a.territory],
     ["Deal", a.deal_name],
     ["Deal type", a.deal_type],
     ["Monday.com group", a.has_rollout ? a.monday_group : "No rollout"],

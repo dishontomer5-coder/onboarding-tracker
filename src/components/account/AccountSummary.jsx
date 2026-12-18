@@ -43,7 +43,7 @@ export default function AccountSummary({ account: a }) {
     goLiveNote = "Live";
   }
 
-  const canChangeTeam = !!user && (user.role === "admin" || (user.role === "lead" && !!user.team && user.team === a.team)) && !!a.hubspot_record_id && a.in_hubspot !== false;
+  const canChangeTeam = !!user && (user.role === "admin" || (user.role === "lead" && !!user.territory && user.territory === a.territory)) && !!a.hubspot_record_id && a.in_hubspot !== false;
   const person = (email) => (email ? personLabel(email, user) : "Unassigned");
 
   return (

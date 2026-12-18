@@ -33,7 +33,7 @@ export const contactFields = (p) => ({
   phone: text(p.phone),
 });
 
-const owners = (a) => ({ csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, team: a.team ?? null });
+const owners = (a) => ({ csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, territory: a.territory ?? null });
 
 // links: [{ contact_id, company_id }]. Upserts by hubspot_contact_id; contacts no longer linked are archived.
 export async function upsertContacts(db, links, props) {

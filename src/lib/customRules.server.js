@@ -41,7 +41,7 @@ const TRIGGERS = {
 export const TRIGGER_KEYS = Object.keys(TRIGGERS);
 
 function conditionsHold(account, cond = {}) {
-  if (cond.team && account?.team !== cond.team) return false;
+  if (cond.territory && account?.territory !== cond.territory) return false;
   if (cond.customer_status && account?.customer_status !== cond.customer_status) return false;
   if (cond.min_amount && !(Number(account?.deal_amount) >= Number(cond.min_amount))) return false;
   if (cond.renewal_within_days) {
@@ -150,7 +150,7 @@ export function describeRule(config) {
     : "A task becomes overdue";
   const k = config.conditions ?? {};
   const conds = [
-    k.team && `team is ${k.team}`,
+    k.territory && `territory is ${k.territory}`,
     k.customer_status && `status is ${k.customer_status}`,
     k.min_amount && `deal is at least $${Number(k.min_amount).toLocaleString("en-US")}`,
     k.renewal_within_days && `renewal is within ${k.renewal_within_days} days`,

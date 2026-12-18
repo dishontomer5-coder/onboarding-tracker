@@ -22,9 +22,9 @@
       "type": "string",
       "description": "Customer status (HubSpot)"
     },
-    "team": {
+    "territory": {
       "type": "string",
-      "description": "CS team (HubSpot)"
+      "description": "Sales territory, West or East (HubSpot \"Territory\", falling back to \"CS team\")"
     },
     "csm_email": {
       "type": "string",
@@ -176,7 +176,7 @@
         {
           "$and": [
             {
-              "data.team": "{{user.data.team}}"
+              "data.territory": "{{user.data.territory}}"
             },
             {
               "user_condition": {

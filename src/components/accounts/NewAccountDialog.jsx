@@ -19,7 +19,7 @@ const selectCls = "h-10 w-full rounded-md border border-input bg-card px-3 text-
 
 const blank = (user) => ({
   name: "", domain: "", csm_email: "", ae_email: user?.role === "admin" ? "" : user?.email ?? "", se_email: "",
-  team: user?.role === "lead" ? user.team ?? "" : "", customer_status: "Prospect",
+  territory: user?.role === "lead" ? user.territory ?? "" : "", customer_status: "Prospect",
   withDeal: true, amount: "", stage_id: "", close_date: "", start_rollout: false,
 });
 
@@ -49,7 +49,7 @@ export default function NewAccountDialog({ size = "sm" }) {
     const data = {
       name: form.name.trim(), domain: form.domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""),
       csm_email: form.csm_email.trim().toLowerCase(), ae_email: form.ae_email.trim().toLowerCase(), se_email: form.se_email.trim().toLowerCase(),
-      team: form.team, customer_status: form.customer_status, start_rollout: form.start_rollout,
+      territory: form.territory, customer_status: form.customer_status, start_rollout: form.start_rollout,
       ...(form.withDeal ? { deal: { amount: Number(form.amount), stage_id: form.stage_id || stages[0]?.id, close_date: form.close_date } } : {}),
     };
     save.mutate(data, { onSuccess: (res) => { if (res?.ok) { setOpen(false); navigate({ to: "/accounts/$accountId", params: { accountId: res.id } }); } } });
@@ -71,9 +71,9 @@ export default function NewAccountDialog({ size = "sm" }) {
                 <div className="space-y-1.5"><Label htmlFor="na-domain">Domain</Label><Input id="na-domain" required value={form.domain} onChange={set("domain")} placeholder="acme.com" /></div>
                 <div className="space-y-1.5"><Label htmlFor="na-status">Status</Label>
                   <select id="na-status" className={selectCls} value={form.customer_status} onChange={set("customer_status")}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></div>
-                <div className="space-y-1.5"><Label htmlFor="na-team">Team</Label>
-                  <select id="na-team" className={selectCls} value={form.team} onChange={set("team")} disabled={user?.role === "lead"}>
-                    <option value="">No team</option><option>East</option><option>West</option></select></div>
+                <div className="space-y-1.5"><Label htmlFor="na-territory">Territory</Label>
+                  <select id="na-territory" className={selectCls} value={form.territory} onChange={set("territory")} disabled={user?.role === "lead"}>
+                    <option value="">No territory</option><option>East</option><option>West</option></select></div>
               </div>
 
               <div className="space-y-2">

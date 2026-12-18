@@ -77,13 +77,13 @@ export async function addTaskAction(base44, data) {
   await logChange(db, user, { account, record: task, record_type: "OnboardingTask", field: "Task added", old_value: "", new_value: `${task.title} (due ${task.due_date})`, target: "monday" });
   return { ok: true, monday_item_id: res.value.monday_item_id };
 }
-// Account team: only admins or a lead of the account's team. HubSpot first (it is the source of owners),
+// Account team: only admins or a lead of the account's territory. HubSpot first (it is the source of owners),
 // then the account and every owner-stamped copy (tasks, contacts, history) so access changes right away.
 export async function updateOwnersAction(base44, data) {
   const user = await getCaller(base44);
   const account = await loadAsCaller(base44, "Account", data.id);
-  const isLead = user.role === "lead" && !!user.team && account.team === user.team;
-  if (user.role !== "admin" && !isLead) fail(403, "Only an admin or the team lead can change the account team");
+  const isLead = user.role === "lead" && !!user.territory && account.territory === user.territory;
+  if (user.role !== "admin" && !isLead) fail(403, "Only an admin or the territory lead can change the account team");
   if (!account.hubspot_record_id || account.in_hubspot === false) fail(400, "This account is not in HubSpot");
   const changes = {};
   for (const f of OWNER_FIELDS) {

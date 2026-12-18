@@ -12,7 +12,7 @@ const PROPERTY_LABELS = {
   csm_email: ["AM owner"],
   ae_email: ["AE owner"],
   se_email: ["SE owner"],
-  team: ["CS team"],
+  territory: ["Territory", "CS team"],
   base44_workspace_id: ["Workspace ID"],
   customer_status: ["Account Status"],
 };
@@ -107,7 +107,7 @@ export async function runHubspotSync(base44) {
         hubspot_record_id: c.id,
         account_name: text(p.name) ?? domain,
         customer_status: text(p[propMap.customer_status]),
-        team: text(p[propMap.team]),
+        territory: text(p[propMap.territory]),
         csm_email: normEmail(p[propMap.csm_email]),
         ae_email: normEmail(p[propMap.ae_email]),
         se_email: normEmail(p[propMap.se_email]),

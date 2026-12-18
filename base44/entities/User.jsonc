@@ -17,7 +17,7 @@
         "gray"
       ],
       "default": "user",
-      "description": "App role: admin sees everything, lead sees their team, executive is a leadership role, user sees their own accounts",
+      "description": "App role: admin sees everything, lead sees their territory, executive is a leadership role, user sees their own accounts",
       "rls": {
         "update": {
           "user_condition": {
@@ -28,7 +28,19 @@
     },
     "team": {
       "type": "string",
-      "description": "Customer success team (e.g. East, West). Set by app editors only.",
+      "enum": [
+        "Sales",
+        "Solutions Engineering",
+        "Onboarding",
+        "IT"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "gray"
+      ],
+      "description": "Job team. Set by app editors only.",
       "rls": {
         "update": {
           "user_condition": {

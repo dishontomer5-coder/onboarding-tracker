@@ -15,7 +15,7 @@ export const createAccount = createServerFn({ method: "POST" })
     csm_email: optEmail,
     ae_email: optEmail,
     se_email: optEmail,
-    team: z.enum(["East", "West", ""]).optional(),
+    territory: z.enum(["East", "West", ""]).optional(),
     customer_status: z.string().trim().max(60).optional(),
     deal: z.object({ amount: z.number().positive().max(100_000_000), stage_id: z.string().trim().min(1).max(60), close_date: date }).optional(),
     start_rollout: z.boolean().optional(),

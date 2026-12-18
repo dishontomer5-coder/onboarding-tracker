@@ -36,7 +36,7 @@ export async function upstream(system, fn) {
   }
 }
 
-export const ownerFields = (a) => ({ csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, team: a.team ?? null });
+export const ownerFields = (a) => ({ csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, territory: a.territory ?? null });
 const str = (v) => (v == null ? "" : String(v));
 
 export function logChange(db, user, { account, record = account, record_type = "Account", field, old_value, new_value, target }) {
