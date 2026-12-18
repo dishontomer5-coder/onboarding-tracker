@@ -79,10 +79,12 @@ async function fetchBoardItems() {
 
 function assertColumns(items) {
   const itemCols = new Set(items.flatMap((i) => i.column_values.map((c) => c.id)));
-  const taskCols = new Set(items.flatMap((i) => (i.subitems ?? []).flatMap((s) => s.column_values.map((c) => c.id))));
+  const subitems = items.flatMap((i) => i.subitems ?? []);
+  const taskCols = new Set(subitems.flatMap((s) => s.column_values.map((c) => c.id)));
+  // Columns are read from the items themselves, so an empty board (or no subitems) has nothing to check.
   const missing = [
-    ...Object.keys(C.account).filter((id) => !itemCols.has(id)),
-    ...Object.keys(C.task).filter((id) => !taskCols.has(id)),
+    ...(items.length ? Object.keys(C.account).filter((id) => !itemCols.has(id)) : []),
+    ...(subitems.length ? Object.keys(C.task).filter((id) => !taskCols.has(id)) : []),
   ];
   if (missing.length) throw new SyncError(`Missing monday.com columns: ${missing.join(", ")}`);
 }
