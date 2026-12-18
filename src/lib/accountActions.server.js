@@ -24,6 +24,7 @@ export async function logNoteAction(base44, data) {
   if (!canEditRecord(user, account)) fail(403, "You can't add notes to this account");
   const toHubspot = !!account.hubspot_record_id && account.in_hubspot !== false;
   const toMonday = !!account.has_rollout && !!account.monday_item_id;
+  if (data.require_hubspot && !toHubspot) fail(400, "This account isn't linked to a HubSpot company, so the note can't be logged in HubSpot");
   if (!toHubspot && !toMonday) fail(400, "This account is not in HubSpot or Monday.com");
 
   const who = user.full_name || user.email;
@@ -67,10 +68,10 @@ export async function startRolloutAction(base44, data) {
 
 export async function addTaskAction(base44, data) {
   const { user, account } = await loadAccount(base44, data.account_id);
-  // New tasks belong to whoever adds them if they're on the account team, otherwise to the CSM.
+  // New tasks belong to whoever adds them if they're on the account team (or asked via the assistant), otherwise to the CSM.
   const me = user.email?.toLowerCase();
   const team = [account.csm_email, account.ae_email, account.se_email].filter(Boolean).map((e) => e.toLowerCase());
-  const owner = team.includes(me) ? me : account.csm_email?.toLowerCase() ?? null;
+  const owner = data.assign_to_me || team.includes(me) ? me : account.csm_email?.toLowerCase() ?? null;
   const res = await upstream("monday", () => createSubitem(account.monday_item_id, data.title, data.due_date, owner));
   if (res.error) return { error: res.error };
   const db = base44.asServiceRole.entities;

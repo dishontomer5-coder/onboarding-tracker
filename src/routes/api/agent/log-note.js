@@ -9,6 +9,7 @@ const Input = z.object({ account_id: z.string().max(64), body: z.string().trim()
 export const Route = createFileRoute("/api/agent/log-note")({
   server: {
     middleware: [requireUserRoute],
-    handlers: { POST: (ctx) => runAgentTool(ctx, Input, logNoteAction) },
+    // The assistant's notes must land in HubSpot on the company, so an account outside HubSpot is refused.
+    handlers: { POST: (ctx) => runAgentTool(ctx, Input, (base44, d) => logNoteAction(base44, { ...d, require_hubspot: true })) },
   },
 });

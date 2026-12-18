@@ -14,6 +14,7 @@ const Input = z.object({
 export const Route = createFileRoute("/api/agent/add-task")({
   server: {
     middleware: [requireUserRoute],
-    handlers: { POST: (ctx) => runAgentTool(ctx, Input, addTaskAction) },
+    // Tasks the assistant creates always belong to the user who asked for them.
+    handlers: { POST: (ctx) => runAgentTool(ctx, Input, (base44, d) => addTaskAction(base44, { ...d, assign_to_me: true })) },
   },
 });
