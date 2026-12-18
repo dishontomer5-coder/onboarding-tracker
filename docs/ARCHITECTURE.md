@@ -1,4 +1,4 @@
-# Onboarding Tracker — Architecture
+# Ridgeline CRM — Architecture
 
 _Last reviewed: 2026-12-15. Update this file using [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) on every release._
 

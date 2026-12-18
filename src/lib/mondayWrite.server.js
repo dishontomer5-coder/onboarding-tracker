@@ -15,7 +15,7 @@ const MOVE = `mutation ($item: ID!, $group: String!, $body: String!) {
   create_update(item_id: $item, body: $body) { id }
 }`;
 
-const note = (label, value, who) => `${label} changed to "${value}" by ${who} via Onboarding Tracker`;
+const note = (label, value, who) => `${label} changed to "${value}" by ${who} via Ridgeline CRM`;
 
 // Each call changes the item and posts a comment naming the person, in one request.
 // Only the rollout board and its subitems board may be written to.

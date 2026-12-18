@@ -10,7 +10,7 @@ import NewAccountDialog from "@/components/accounts/NewAccountDialog";
 import { ErrorState } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/")({
-  head: () => ({ meta: [{ title: "Dashboard · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Dashboard · Ridgeline CRM" }] }),
   component: Dashboard,
 });
 

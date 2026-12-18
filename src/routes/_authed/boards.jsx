@@ -22,7 +22,7 @@ const BOARDS = { rollouts: "Rollouts", deals: "Deal pipeline" };
 
 export const Route = createFileRoute("/_authed/boards")({
   validateSearch: (s) => ({ board: s.board === "deals" ? "deals" : undefined }),
-  head: () => ({ meta: [{ title: "Boards · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Boards · Ridgeline CRM" }] }),
   component: BoardsPage,
 });
 

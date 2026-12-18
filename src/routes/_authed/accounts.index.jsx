@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authed/accounts/")({
     view: typeof s.view === "string" && ACCOUNT_VIEWS[s.view] ? s.view : undefined,
     sort: typeof s.sort === "string" && SORTS[s.sort] ? s.sort : undefined,
   }),
-  head: () => ({ meta: [{ title: "Accounts · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Accounts · Ridgeline CRM" }] }),
   component: AccountsPage,
 });
 

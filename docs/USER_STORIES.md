@@ -1,4 +1,4 @@
-# User stories: Onboarding Tracker
+# User stories: Ridgeline CRM
 
 The app replaces HubSpot and Monday.com for account teams: everything about an enterprise account is visible here, and every routine action can be done here. These stories are the test. A screen passes when the person in the story can finish the job **without opening HubSpot or Monday.com and without guessing what to click next**.
 

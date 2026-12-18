@@ -30,7 +30,7 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur md:gap-3 md:px-8">
-      <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">Onboarding Tracker</span>
+      <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">Ridgeline CRM</span>
       {user && (
         <span className="hidden shrink-0 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline lg:hidden">
           {teamContext(user)}

@@ -30,7 +30,7 @@ export async function logNoteAction(base44, data) {
   // A call is stored as a note with a call header, so it shows on the HubSpot company timeline and Monday.com item.
   const isCall = data.kind === "call";
   const header = isCall ? `<b>Call${data.contact ? ` with ${escapeHtml(data.contact)}` : ""}${data.outcome ? ` · ${escapeHtml(data.outcome)}` : ""}</b><br>` : "";
-  const html = `${header}${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Onboarding Tracker`;
+  const html = `${header}${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Ridgeline CRM`;
   const ids = {};
   if (toHubspot) {
     const res = await upstream("hubspot", async () => createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, html));

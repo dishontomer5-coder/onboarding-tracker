@@ -17,7 +17,7 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/accounts/$accountId")({
-  head: () => ({ meta: [{ title: "Account · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Account · Ridgeline CRM" }] }),
   component: AccountDetail,
 });
 

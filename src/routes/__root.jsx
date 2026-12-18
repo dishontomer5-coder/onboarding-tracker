@@ -12,7 +12,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Onboarding Tracker" },
+      { title: "Ridgeline CRM" },
       { name: "description", content: "Internal onboarding tracker for the customer success team." },
     ],
     // No icon link: the platform adds the app's logo when serving.

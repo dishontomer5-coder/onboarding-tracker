@@ -6,7 +6,7 @@ export default function SideRail({ isAdmin }) {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col items-center border-r border-border bg-card py-4 md:flex">
       <Link
         to="/"
-        aria-label="Onboarding Tracker home"
+        aria-label="Ridgeline CRM home"
         className="mb-6 flex h-10 w-10 items-center justify-center rounded-md bg-foreground text-sm font-bold tracking-tight text-background"
       >
         OT

@@ -13,7 +13,7 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { formatDateTime } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authed/admin")({
-  head: () => ({ meta: [{ title: "Admin · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Admin · Ridgeline CRM" }] }),
   component: AdminPage,
 });
 

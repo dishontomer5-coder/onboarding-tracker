@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authed/tasks")({
     owner: typeof s.owner === "string" && s.owner ? s.owner.toLowerCase() : undefined,
     sort: typeof s.sort === "string" && SORTS[s.sort] ? s.sort : undefined,
   }),
-  head: () => ({ meta: [{ title: "Tasks · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Tasks · Ridgeline CRM" }] }),
   component: TasksPage,
 });
 

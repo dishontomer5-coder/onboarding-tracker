@@ -4,7 +4,7 @@ import RunsTable from "@/components/automations/RunsTable";
 import DigestNowButton from "@/components/automations/DigestNowButton";
 
 export const Route = createFileRoute("/_authed/automations")({
-  head: () => ({ meta: [{ title: "Automations · Onboarding Tracker" }] }),
+  head: () => ({ meta: [{ title: "Automations · Ridgeline CRM" }] }),
   component: AutomationsPage,
 });
 
