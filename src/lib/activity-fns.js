@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getCaller, loadAsCaller } from "@/lib/actionCore.server";
+import { readsAll } from "@/lib/permissions";
 import { logNoteAction, updateOwnersAction } from "@/lib/accountActions.server";
 
 // HubSpot note on the company first, then (if there is a rollout) a Monday.com update on its item.
@@ -37,8 +38,8 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
       db.AutomationRule.filter({}, { limit: 20 }),
     ]);
     const ruleName = new Map(rules.items.map((r) => [r.key, r.name]));
-    // Only admins see email addresses; everyone else sees a name or the person's role on this account.
-    const isAdmin = caller.role === "admin";
+    // Only admins and executives see email addresses; everyone else sees a name or the person's role on this account.
+    const isAdmin = readsAll(caller);
     const lc = (v) => (v ?? "").toLowerCase();
     const roleOf = (email) => {
       const e = lc(email);

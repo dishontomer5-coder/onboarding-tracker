@@ -1,4 +1,4 @@
-import { canEditRecord } from "@/lib/permissions";
+import { canEditRecord, leadsTerritory } from "@/lib/permissions";
 import { escapeHtml, fail, getCaller, loadAsCaller, logChange, ownerFields, upstream } from "@/lib/actionCore.server";
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { createCompanyNote } from "@/lib/hubspotActions.server";
@@ -83,8 +83,7 @@ export async function addTaskAction(base44, data) {
 export async function updateOwnersAction(base44, data) {
   const user = await getCaller(base44);
   const account = await loadAsCaller(base44, "Account", data.id);
-  const isLead = user.role === "lead" && !!user.territory && account.territory === user.territory;
-  if (user.role !== "admin" && !isLead) fail(403, "Only an admin or the territory lead can change the account team");
+  if (user.role !== "admin" && !leadsTerritory(user, account.territory)) fail(403, "Only an admin, an executive or the territory lead can change the account team");
   if (!account.hubspot_record_id || account.in_hubspot === false) fail(400, "This account is not in HubSpot");
   const changes = {};
   for (const f of OWNER_FIELDS) {

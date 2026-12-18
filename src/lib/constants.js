@@ -38,7 +38,7 @@ export function todayISO() {
 
 export function teamContext(user) {
   if (!user) return "";
-  if (user.role === "admin") return "All territories";
+  if (user.role === "admin" || user.role === "executive") return "All territories";
   if (user.role === "lead") return user.territory ? `${user.territory} territory` : "No territory assigned";
   return "My accounts";
 }

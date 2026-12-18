@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
-import { canEditDeal, canEditRecord } from "@/lib/permissions";
+import { canEditDeal, canEditRecord, readsAll } from "@/lib/permissions";
 import StartRolloutButton from "@/components/account/StartRolloutButton";
 import LogNoteBox from "@/components/account/LogNoteBox";
 import ActivityTimeline from "@/components/account/ActivityTimeline";
@@ -94,7 +94,7 @@ function AccountDetail() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <ContactsPanel account={account} editable={canEdit} />
           {canEditDeal(user, account) && account.hubspot_deal_id && <DealCard account={account} />}
-          <AccountFields account={account} isAdmin={user?.role === "admin"} />
+          <AccountFields account={account} showTechnical={readsAll(user)} />
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { getCaller, logChange, upstream } from "@/lib/actionCore.server";
+import { leadsTerritory } from "@/lib/permissions";
 import { hubspotWriter } from "@/lib/hubspot.server";
 import { dealFields, resolveProperties } from "@/lib/hubspotSync.server";
 import { normDomain } from "@/lib/syncUtils.server";
@@ -30,12 +31,12 @@ async function optionValue(hs, propName, wanted) {
 }
 
 // Creates the company (and optionally its deal) in HubSpot, then the account in the app, then optionally its
-// Monday.com rollout. Admins can create any account and leads any account in their territory; anyone else must be on the account team they set.
+// Monday.com rollout. Admins and executives can create any account and leads any account in their territory; anyone else must be on the account team they set.
 export async function createAccountAction(base44, data) {
   const user = await getCaller(base44);
   const me = user.email?.toLowerCase();
   const owners = { csm_email: data.csm_email || null, ae_email: data.ae_email || null, se_email: data.se_email || null };
-  const isLeadOfTerritory = user.role === "lead" && !!user.territory && (data.territory || user.territory) === user.territory;
+  const isLeadOfTerritory = leadsTerritory(user, data.territory || user.territory);
   if (user.role !== "admin" && !isLeadOfTerritory && !Object.values(owners).includes(me)) {
     return { error: "Add yourself as the CSM, AE or SE, or you won't be able to see this account." };
   }

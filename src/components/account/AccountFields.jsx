@@ -19,8 +19,8 @@ function Rows({ fields }) {
   );
 }
 
-// Facts not already shown in the summary, badges or deal card. Record ids are for admins, folded away.
-export default function AccountFields({ account: a, isAdmin }) {
+// Facts not already shown in the summary, badges or deal card. Record ids are for admins and executives, folded away.
+export default function AccountFields({ account: a, showTechnical }) {
   const [open, setOpen] = useState(false);
   const fields = [
     ["Domain", a.domain],
@@ -42,7 +42,7 @@ export default function AccountFields({ account: a, isAdmin }) {
   return (
     <Panel title="Details">
       <Rows fields={fields} />
-      {isAdmin && (
+      {showTechnical && (
         <div className="border-t border-border">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-medium text-muted-foreground hover:bg-muted">
             Record IDs and sync

@@ -1,5 +1,6 @@
 import { useAuth } from "@/lib/AuthContext";
 import { personLabel } from "@/lib/people";
+import { leadsTerritory } from "@/lib/permissions";
 import { formatDate, todayISO } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import AccountTeamDialog from "@/components/account/AccountTeamDialog";
@@ -43,7 +44,7 @@ export default function AccountSummary({ account: a }) {
     goLiveNote = "Live";
   }
 
-  const canChangeTeam = !!user && (user.role === "admin" || (user.role === "lead" && !!user.territory && user.territory === a.territory)) && !!a.hubspot_record_id && a.in_hubspot !== false;
+  const canChangeTeam = !!user && (user.role === "admin" || leadsTerritory(user, a.territory)) && !!a.hubspot_record_id && a.in_hubspot !== false;
   const person = (email) => (email ? personLabel(email, user) : "Unassigned");
 
   return (

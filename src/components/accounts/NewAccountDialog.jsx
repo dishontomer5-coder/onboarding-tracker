@@ -12,13 +12,14 @@ import useAccountAction from "@/hooks/useAccountAction";
 import { createAccount, getNewDealStages } from "@/lib/account-fns";
 import { useAuth } from "@/lib/AuthContext";
 import { todayISO } from "@/lib/constants";
+import { readsAll } from "@/lib/permissions";
 
 const ROLES = [["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
 const STATUSES = ["Prospect", "Current Customer"];
 const selectCls = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-ring";
 
 const blank = (user) => ({
-  name: "", domain: "", csm_email: "", ae_email: user?.role === "admin" ? "" : user?.email ?? "", se_email: "",
+  name: "", domain: "", csm_email: "", ae_email: readsAll(user) ? "" : user?.email ?? "", se_email: "",
   territory: user?.role === "lead" ? user.territory ?? "" : "", customer_status: "Prospect",
   withDeal: true, amount: "", stage_id: "", close_date: "", start_rollout: false,
 });
@@ -85,7 +86,7 @@ export default function NewAccountDialog({ size = "sm" }) {
                   </div>
                 ))}
                 <datalist id="na-people">{(peopleQ.data ?? []).map((p) => <option key={p} value={p} />)}</datalist>
-                {user?.role !== "admin" && <p className="text-xs text-muted-foreground">Keep yourself on the team, or you won't see the account after it's created.</p>}
+                {!readsAll(user) && <p className="text-xs text-muted-foreground">Keep yourself on the team, or you won't see the account after it's created.</p>}
               </div>
 
               <div className="space-y-2 rounded-md border border-border p-3">

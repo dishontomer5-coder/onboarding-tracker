@@ -22,22 +22,22 @@ Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, dat
 
 - The app is **private**: only invited users, signing in through workspace SSO (Okta). `/register` redirects to `/login`; there is no self-registration.
 - Pages under `src/routes/_authed/` are gated by `requireSignedIn`.
-- Roles: `admin`, `lead`, `executive`, `user`. Lead access is scoped by the user's `territory` field (West or East, set manually on the user). The user's `team` is their job team (Sales, Solutions Engineering, Onboarding, IT). Role, team and territory are editable by app editors only.
+- Roles: `admin`, `lead`, `executive`, `user`. Lead access is scoped by the user's `territory` field (West or East, set manually on the user). The user's `team` is their job team (Sales, Solutions Engineering, Onboarding, IT). Role, team and territory are editable by app editors only. Executives read every record in both territories like admins, write like a lead of both territories, and can't open the Admin page or change settings, users or roles (those server functions stay admin-only).
 
 ## 3. Data model and RLS
 
 | Entity | Purpose | Read | Write (clients) |
 |---|---|---|---|
-| Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same territory, or admin | none (server only) |
+| Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same territory, or executive, or admin | none (server only) |
 | OnboardingTask | Monday subitems; owners/territory copied from the account | same as Account | none |
 | Activity | Notes, calls, meetings and system events per account; HubSpot calls/meetings/notes are read-only copies (`source = hubspot`, matched by `hubspot_id`); owners copied | same as Account | none |
 | AutomationRun | One row per rule run; owners copied | same as Account | none |
-| Notification | In-app notifications | recipient or admin | recipient may change `read` only |
+| Notification | In-app notifications | recipient, executive or admin | recipient may change `read` only |
 | AutomationRule | R1–R4 definitions + on/off | any signed-in role | admin may update |
-| ChangeLog | Audit of every write-back (who, field, old, new, target system) and demo resets | admin | admin |
-| SyncRun, WebhookEvent, Release, MondayBoardConfig, MondayWebhook | Operational records | admin | admin |
+| ChangeLog | Audit of every write-back (who, field, old, new, target system) and demo resets | same as Account | admin |
+| SyncRun, WebhookEvent, Release, MondayBoardConfig, MondayWebhook, RuleWatch | Operational records | admin or executive | admin |
 | MondayGroup | Board groups | all roles | admin |
-| DemoBaseline | Latest demo snapshot (Monday + HubSpot) | admin | none (server only) |
+| DemoBaseline | Latest demo snapshot (Monday + HubSpot) | admin or executive | none (server only) |
 
 Server code reads records **as the caller** (so RLS decides access) before it switches to the service role for the write. Owner copies on tasks, activities and runs are refreshed by every HubSpot sync, so access follows ownership changes.
 

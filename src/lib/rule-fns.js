@@ -40,8 +40,9 @@ function deny(message) {
   setResponseStatus(403);
   throw Object.assign(new Error(message), { status: 403 });
 }
-const canManage = (user) => user.role === "admin" || (user.role === "lead" && !!user.territory);
-const ownsRule = (user, rule) => user.role === "admin" || (rule.custom && rule.created_by === user.email && rule.config?.conditions?.territory === user.territory);
+// Executives build rules like a lead of both territories: any territory, and they manage the rules they made.
+const canManage = (user) => user.role === "admin" || user.role === "executive" || (user.role === "lead" && !!user.territory);
+const ownsRule = (user, rule) => user.role === "admin" || (rule.custom && rule.created_by === user.email && (user.role === "executive" || rule.config?.conditions?.territory === user.territory));
 
 async function toRecord(user, data) {
   const { describeRule } = await import("@/lib/customRules.server");
@@ -58,7 +59,7 @@ export const createCustomRule = createServerFn({ method: "POST" })
   .validator(ruleInput)
   .handler(async ({ data, context }) => {
     const user = context.user;
-    if (!canManage(user)) deny("Only admins and territory leads can create rules");
+    if (!canManage(user)) deny("Only admins, executives and territory leads can create rules");
     const db = context.getBase44().asServiceRole.entities;
     if ((await db.AutomationRule.count({ custom: true })) >= 30) return { error: "You can have up to 30 custom rules." };
     const key = `custom_${crypto.randomUUID().slice(0, 8)}`;
@@ -107,7 +108,7 @@ export const deleteCustomRule = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// Turning a rule on or off: admins any rule, a lead only their own territory's custom rules.
+// Turning a rule on or off: admins any rule, a lead only their own territory's custom rules, an executive their own custom rules.
 export const setCustomRuleEnabled = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ id: z.string().max(64), enabled: z.boolean() }))
