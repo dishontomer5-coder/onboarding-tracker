@@ -55,6 +55,15 @@ function conditionsHold(account, cond = {}) {
 const emailsFor = (account, roles = []) =>
   [...new Set(roles.map((r) => account?.[ROLE_FIELDS[r]]?.trim().toLowerCase()).filter(Boolean))];
 
+// The roles' emails; if the account has nobody in them, the fallback role's (when the rule sets one).
+// `note` says so, for the run log.
+function recipients(account, roles = [], fallback) {
+  const emails = emailsFor(account, roles);
+  if (emails.length || !fallback) return { emails, note: "" };
+  const backup = emailsFor(account, [fallback]);
+  return { emails: backup, note: backup.length ? `no ${roles.map((r) => ROLE_LABEL[r]).join("/")} on the account, so the ${ROLE_LABEL[fallback]} instead` : "" };
+}
+
 // Fill {account}, {value}, {task} in the text the rule author wrote.
 const fill = (text, ctx) => String(text ?? "").replace(/\{(account|value|task)\}/g, (_, k) => ctx[k] ?? "");
 
@@ -63,25 +72,32 @@ async function runActions(base44, db, rule, ctx) {
   const done = [];
   for (const act of rule.config.actions ?? []) {
     if (act.type === "notify" || act.type === "email") {
-      const emails = emailsFor(account, act.roles);
+      const { emails, note } = recipients(account, act.roles, act.fallback_role);
       if (!emails.length) { done.push(`${act.type === "notify" ? "Notify" : "Email"}: nobody in that role`); continue; }
       const title = fill(act.title || rule.name, ctx);
       const body = fill(act.message || ctx.summary, ctx);
+      const also = note ? ` (${note})` : "";
       if (act.type === "notify") {
         await notify(db, emails, { account, title, body });
-        done.push(`notified ${emails.length} in the app`);
+        done.push(`notified ${emails.length} in the app${also}`);
       } else {
         const sent = await emailOwners(base44, emails, "RuleAlert", { title: safe(title), message: safe(body), account_name: safe(account?.account_name), link: `${APP_URL}/accounts/${account?.id ?? ""}` });
-        done.push(`email accepted for ${sent} of ${emails.length}`);
+        done.push(`email accepted for ${sent} of ${emails.length}${also}`);
       }
     } else if (act.type === "monday_task") {
       if (!account?.has_rollout || !account.monday_item_id) throw new AutomationError(`${done.length ? done.join("; ") + "; " : ""}no Monday.com task: the account has no rollout`);
-      const owner = account[ROLE_FIELDS[act.role]]?.toLowerCase() ?? account.csm_email?.toLowerCase() ?? null;
       const title = fill(act.title, ctx).slice(0, 200) || rule.name;
+      // "One open at a time": an open task with this title on the rollout means no new one.
+      if (act.one_open) {
+        const same = (await db.OnboardingTask.filter({ account_monday_item_id: account.monday_item_id, title }, { limit: 20 })).items;
+        if (same.some((x) => !x.is_archived && x.status !== "Done")) { done.push(`Monday.com task "${title}" is already open, so no new one`); continue; }
+      }
+      const { emails: [assignee], note } = recipients(account, [act.role], act.fallback_role);
+      const owner = assignee ?? account.csm_email?.toLowerCase() ?? null;
       const sub = await createSubitem(account.monday_item_id, title, plusDays(Number(act.due_days) || 7), owner);
       const task = await db.OnboardingTask.create({ ...sub, account_monday_item_id: account.monday_item_id, is_archived: false, ...ownerFields(account) });
       await logChange(db, SYSTEM_ACTOR, { account, record: task, record_type: "OnboardingTask", field: "Task added", old_value: "", new_value: `${task.title} (due ${task.due_date}) by rule "${rule.name}"`, target: "monday" });
-      done.push(`Monday.com task "${title}" for the ${ROLE_LABEL[act.role] ?? "CSM"}`);
+      done.push(`Monday.com task "${title}" for the ${ROLE_LABEL[act.role] ?? "CSM"}${note ? ` (${note})` : ""}`);
     } else if (act.type === "hubspot_note") {
       if (!account?.hubspot_record_id || account.in_hubspot === false) throw new AutomationError(`${done.length ? done.join("; ") + "; " : ""}no HubSpot note: the account is not in HubSpot`);
       const text = fill(act.message || ctx.summary, ctx);
@@ -156,10 +172,11 @@ export function describeRule(config) {
     k.renewal_within_days && `renewal is within ${k.renewal_within_days} days`,
   ].filter(Boolean);
   const roles = (r) => (r ?? []).map((x) => ROLE_LABEL[x]).join(", ") || "nobody";
+  const fb = (a) => (a.fallback_role ? ` (the ${ROLE_LABEL[a.fallback_role]} if there is none)` : "");
   const actions = (config.actions ?? []).map((a) =>
-    a.type === "notify" ? `notify the ${roles(a.roles)} in the app`
-    : a.type === "email" ? `email the ${roles(a.roles)}`
-    : a.type === "monday_task" ? `create the Monday.com task "${a.title}" for the ${ROLE_LABEL[a.role] ?? "CSM"}, due in ${a.due_days} days`
+    a.type === "notify" ? `notify the ${roles(a.roles)}${fb(a)} in the app`
+    : a.type === "email" ? `email the ${roles(a.roles)}${fb(a)}`
+    : a.type === "monday_task" ? `create the Monday.com task "${a.title}" for the ${ROLE_LABEL[a.role] ?? "CSM"}${fb(a)}, due in ${a.due_days} days${a.one_open ? ", unless one is already open" : ""}`
     : `log a HubSpot note on the company`);
   return {
     trigger,

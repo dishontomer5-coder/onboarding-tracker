@@ -10,10 +10,12 @@ const TRIGGER_KEYS = TRIGGER_OPTIONS.map(([k]) => k);
 
 const role = z.enum(["csm", "ae", "se"]);
 const text = (max) => z.string().trim().max(max).optional().default("");
+// Who gets it instead when the account has nobody in the chosen role ("" = nobody).
+const fallback_role = z.enum(["", "csm", "ae", "se"]).optional().default("");
 const action = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("notify"), roles: z.array(role).min(1), title: text(120), message: text(500) }),
-  z.object({ type: z.literal("email"), roles: z.array(role).min(1), title: text(120), message: text(500) }),
-  z.object({ type: z.literal("monday_task"), role, title: z.string().trim().min(2).max(200), due_days: z.number().int().min(0).max(365) }),
+  z.object({ type: z.literal("notify"), roles: z.array(role).min(1), fallback_role, title: text(120), message: text(500) }),
+  z.object({ type: z.literal("email"), roles: z.array(role).min(1), fallback_role, title: text(120), message: text(500) }),
+  z.object({ type: z.literal("monday_task"), role, fallback_role, title: z.string().trim().min(2).max(200), due_days: z.number().int().min(0).max(365), one_open: z.boolean().optional().default(false) }),
   z.object({ type: z.literal("hubspot_note"), message: text(1000) }),
 ]);
 const ruleInput = z.object({

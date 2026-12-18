@@ -1,24 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import RuleActionEditor from "@/components/automations/RuleActionEditor";
 import { getNewDealStages } from "@/lib/account-fns";
 import { createCustomRule, updateCustomRule } from "@/lib/rule-fns";
-import { ACCOUNT_FIELDS, ROLE_OPTIONS, TASK_STATUSES, TRIGGER_OPTIONS } from "@/lib/ruleOptions";
+import { ACCOUNT_FIELDS, TASK_STATUSES, TRIGGER_OPTIONS } from "@/lib/ruleOptions";
 
 const selectCls = "h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus-ring";
-const ACTION_TYPES = [
-  ["notify", "Notify in the app"],
-  ["email", "Send an email"],
-  ["monday_task", "Create a Monday.com task"],
-  ["hubspot_note", "Log a HubSpot note"],
-];
 const newAction = (type) =>
   type === "monday_task" ? { type, role: "csm", title: "", due_days: 3 }
   : type === "hubspot_note" ? { type, message: "" }
@@ -67,10 +61,6 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
   const setTrigger = (patch) => setForm({ ...form, trigger: { ...t, ...patch } });
   const setCond = (k) => (e) => setForm({ ...form, conditions: { ...form.conditions, [k]: e.target.value } });
   const setAction = (i, patch) => setForm({ ...form, actions: form.actions.map((a, j) => (j === i ? { ...a, ...patch } : a)) });
-  const toggleRole = (i, r) => {
-    const roles = form.actions[i].roles.includes(r) ? form.actions[i].roles.filter((x) => x !== r) : [...form.actions[i].roles, r];
-    setAction(i, { roles });
-  };
   const toValues = t.type === "task_status" ? TASK_STATUSES : t.type === "account_field" ? ACCOUNT_FIELDS[t.field]?.values ?? dealStages : null;
 
   const submit = (e) => {
@@ -144,41 +134,13 @@ export default function RuleBuilderDialog({ open, onOpenChange, rule, user }) {
             <section className="space-y-3 rounded-md border border-border p-3">
               <p className="text-sm font-semibold">Then</p>
               {form.actions.map((a, i) => (
-                <div key={i} className="space-y-2 rounded-md bg-muted/40 p-3">
-                  <div className="flex items-center gap-2">
-                    <select aria-label="Action" className={selectCls} value={a.type} onChange={(e) => setForm({ ...form, actions: form.actions.map((x, j) => (j === i ? newAction(e.target.value) : x)) })}>
-                      {ACTION_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                    </select>
-                    {form.actions.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" aria-label="Remove action" onClick={() => setForm({ ...form, actions: form.actions.filter((_, j) => j !== i) })}><Trash2 className="h-4 w-4" /></Button>
-                    )}
-                  </div>
-                  {(a.type === "notify" || a.type === "email") && (
-                    <>
-                      <div className="flex flex-wrap items-center gap-3 text-sm">
-                        <span className="text-muted-foreground">To the account's</span>
-                        {ROLE_OPTIONS.map(([r, l]) => (
-                          <label key={r} className="flex items-center gap-1.5"><input type="checkbox" checked={a.roles.includes(r)} onChange={() => toggleRole(i, r)} />{l}</label>
-                        ))}
-                      </div>
-                      <Input aria-label="Title" maxLength={120} value={a.title} onChange={(e) => setAction(i, { title: e.target.value })} placeholder="Title (default: the rule name)" />
-                      <Textarea aria-label="Message" maxLength={500} rows={2} value={a.message} onChange={(e) => setAction(i, { message: e.target.value })} placeholder="Message (default: what changed). You can use {account}, {value}, {task}." />
-                    </>
-                  )}
-                  {a.type === "monday_task" && (
-                    <div className="grid gap-2 sm:grid-cols-[1fr_7rem_6rem]">
-                      <Input aria-label="Task title" required minLength={2} maxLength={200} value={a.title} onChange={(e) => setAction(i, { title: e.target.value })} placeholder="Task title, e.g. Recovery call for {account}" />
-                      <select aria-label="Assign to" className={selectCls} value={a.role} onChange={(e) => setAction(i, { role: e.target.value })}>
-                        {ROLE_OPTIONS.map(([r, l]) => <option key={r} value={r}>for the {l}</option>)}
-                      </select>
-                      <Input aria-label="Due in days" type="number" min="0" max="365" required value={a.due_days} onChange={(e) => setAction(i, { due_days: e.target.value })} title="Due in this many days" />
-                    </div>
-                  )}
-                  {a.type === "monday_task" && <p className="text-xs text-muted-foreground">Added under the account's rollout on Monday.com (skipped if it has none). Due in {a.due_days || 0} days.</p>}
-                  {a.type === "hubspot_note" && (
-                    <Textarea aria-label="Note" maxLength={1000} rows={2} value={a.message} onChange={(e) => setAction(i, { message: e.target.value })} placeholder="Note text (default: what changed). You can use {account}, {value}, {task}." />
-                  )}
-                </div>
+                <RuleActionEditor
+                  key={i}
+                  action={a}
+                  onChange={(patch) => setAction(i, patch)}
+                  onType={(type) => setForm({ ...form, actions: form.actions.map((x, j) => (j === i ? newAction(type) : x)) })}
+                  onRemove={form.actions.length > 1 ? () => setForm({ ...form, actions: form.actions.filter((_, j) => j !== i) }) : null}
+                />
               ))}
               {form.actions.length < 4 && (
                 <Button type="button" variant="outline" size="sm" onClick={() => setForm({ ...form, actions: [...form.actions, newAction("notify")] })}>Add another action</Button>
