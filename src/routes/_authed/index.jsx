@@ -6,6 +6,8 @@ import BlockersChart from "@/components/dashboard/BlockersChart";
 import OverdueOwners from "@/components/dashboard/OverdueOwners";
 import PipelineCard from "@/components/dashboard/PipelineCard";
 import BigDealsNoSe from "@/components/dashboard/BigDealsNoSe";
+import PipelineSummary from "@/components/dashboard/PipelineSummary";
+import StalledDeals from "@/components/dashboard/StalledDeals";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import MondayBoardPanel from "@/components/monday/MondayBoardPanel";
 import NewAccountDialog from "@/components/accounts/NewAccountDialog";
@@ -30,13 +32,17 @@ function Dashboard() {
       {error ? (
         <div className="card-surface"><ErrorState title="Couldn't load the dashboard" message="Account and task numbers didn't load, so nothing below is shown. Try again in a moment." onRetry={() => retry()} /></div>
       ) : (
-        <MetricStrip metrics={data.metrics} loading={loading} />
+        <>
+          <PipelineSummary rows={data.pipeline} risk={data.pipelineRisk} loading={loading} />
+          <MetricStrip metrics={data.metrics} loading={loading} />
+        </>
       )}
       {/* Most urgent first: what needs attention and what's late, then who has overdue work, then the board overview. */}
       {!error && <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <AtRiskTable accounts={data.riskAccounts} loading={loading} />
           <PastTargetList accounts={data.pastTarget} loading={loading} />
+          <StalledDeals accounts={data.stalled} total={data.stalledCount} loading={loading} />
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <OverdueOwners rows={data.overdue} loading={loading} />
