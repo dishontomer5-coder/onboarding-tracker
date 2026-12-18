@@ -91,10 +91,10 @@
       "type": "string",
       "enum": [
         "Kickoff",
-        "Workspace setup",
-        "SSO and governance",
-        "First app live",
-        "Team rollout",
+        "Account setup",
+        "Site survey",
+        "Installation",
+        "Commissioning",
         "Live"
       ],
       "enumColors": [

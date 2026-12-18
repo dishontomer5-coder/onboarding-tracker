@@ -1,6 +1,6 @@
 import { format, parseISO } from "date-fns";
 
-export const STAGES = ["Kickoff", "Workspace setup", "SSO and governance", "First app live", "Team rollout", "Live"];
+export const STAGES = ["Kickoff", "Account setup", "Site survey", "Installation", "Commissioning", "Live"];
 export const PLAN_HEALTH = ["On track", "At risk", "Off track"];
 export const TASK_STATUSES = ["Not started", "Working on it", "Stuck", "Done"];
 

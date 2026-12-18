@@ -1,8 +1,8 @@
 import { logChange, ownerFields, upstream } from "@/lib/actionCore.server";
 import { createRolloutItem, createSubitem, findItemByDomain, itemFields, subitemFields } from "@/lib/mondayActions.server";
 
-// [task, days from today, role that owns it]. Technical work goes to the SE; everything else to the CSM.
-const TEMPLATE = [["Kickoff call", 7, "csm"], ["Workspace setup", 14, "csm"], ["Configure SSO", 30, "se"], ["Build first app", 45, "csm"], ["Go-live review", 60, "csm"]];
+// [task, days from today, role that owns it]. The site survey goes to the SE; everything else to the CSM.
+const TEMPLATE = [["Kickoff call and install plan", 7, "csm"], ["Credit check and account setup", 14, "csm"], ["Site survey", 30, "se"], ["Install and commission equipment", 45, "csm"], ["Operator training and first reorder", 60, "csm"]];
 const ownerFor = (account, role) =>
   (account[`${role}_email`] || account.csm_email || account.ae_email || null)?.toLowerCase() ?? null;
 const CLAIM_TTL_MS = 10 * 60 * 1000;

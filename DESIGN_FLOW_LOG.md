@@ -144,7 +144,7 @@ Audit and story results: `docs/IMPROVEMENT_AUDIT.md`. Rollback tag for this pass
 - **Account summary strip** under the header: renewal (date + days, red if overdue), deal amount and stage, go-live
   (date + days late), CSM/AE/SE by name. Replaces the 25-row details dump; record IDs moved to a collapsed admin-only section.
 - **Task owners**: picker on every task (account team only), written to a new owner column on the Monday subitem. Template
-  tasks on a new rollout get owners (CSM; "Configure SSO" goes to the SE).
+  tasks on a new rollout get owners (CSM; "Site survey", formerly "Configure SSO", goes to the SE).
 - **Tasks page** (new nav item): every task you can see; Open/Overdue/Stuck/Done/All; owner filter (Me / person);
   sort by due/account/status/owner; inline edits; bulk status, push due date, assign to me / to a role.
 - **Boards page** (new nav item): rollout kanban by stage (drag or "Move to" menu, saved to Monday.com) and deal pipeline

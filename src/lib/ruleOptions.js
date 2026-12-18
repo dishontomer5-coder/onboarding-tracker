@@ -1,6 +1,6 @@
 // Options shared by the rule builder form and the rule engine.
 export const ACCOUNT_FIELDS = {
-  stage: { label: "Rollout stage", values: ["Kickoff", "Workspace setup", "SSO and governance", "First app live", "Team rollout", "Live"] },
+  stage: { label: "Rollout stage", values: ["Kickoff", "Account setup", "Site survey", "Installation", "Commissioning", "Live"] },
   plan_health: { label: "Rollout health", values: ["On track", "At risk", "Off track"] },
   deal_stage: { label: "Deal stage", values: null }, // the HubSpot pipeline's stage labels
 };
