@@ -55,6 +55,11 @@
     "deal_stage": {
       "type": "string"
     },
+    "deal_stage_entered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the deal entered its current stage (HubSpot \"Date entered current stage\")"
+    },
     "deal_type": {
       "type": "string"
     },

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AssistantContext } from "@/lib/AssistantContext";
 import { Outlet } from "@tanstack/react-router";
 import { useAuth } from "@/lib/AuthContext";
 import SideRail from "@/components/layout/SideRail";
@@ -13,8 +14,12 @@ export default function AppShell() {
   // Lives here, not in the panel, so the conversation survives closing and reopening the panel.
   const assistant = useAssistantSession();
   const isAdmin = user?.role === "admin";
+  const { send } = assistant;
+  const ask = useCallback((text) => { setAssistantOpen(true); send(text); }, [send]);
+  const assistantApi = useMemo(() => ({ ask }), [ask]);
 
   return (
+    <AssistantContext.Provider value={assistantApi}>
     <div className="min-h-screen bg-background">
       <SideRail isAdmin={isAdmin} />
       <div className="md:pl-16">
@@ -26,5 +31,6 @@ export default function AppShell() {
       <MobileNav isAdmin={isAdmin} />
       <AssistantPanel open={assistantOpen} onOpenChange={setAssistantOpen} session={assistant} />
     </div>
+    </AssistantContext.Provider>
   );
 }
