@@ -49,5 +49,6 @@ const EMPTY = { metrics: {}, riskAccounts: [], pastTarget: [], stages: [], healt
 
 export function useDashboardData() {
   const query = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard });
-  return { data: query.data ?? EMPTY, loading: query.isPending, error: query.isLoadingError, retry: query.refetch };
+  // Defaults first, so numbers loaded before a card existed never leave that card without data.
+  return { data: { ...EMPTY, ...query.data }, loading: query.isPending, error: query.isLoadingError, retry: query.refetch };
 }
