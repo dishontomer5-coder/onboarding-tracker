@@ -44,6 +44,16 @@ export async function findAccounts(base44, { q }) {
 
 const ownerRole = (email, me) => (!email ? "none" : email.toLowerCase() === me ? "you" : "assigned");
 
+// A task owner's role on this account (CSM, AE, SE), worked out from the account team, never guessed.
+const TEAM_ROLES = [["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
+function taskOwnerRole(email, account, me) {
+  if (!email) return "none";
+  const e = email.toLowerCase();
+  const roles = TEAM_ROLES.filter(([f]) => account[f]?.toLowerCase() === e).map(([, r]) => r).join(" and ");
+  if (e === me) return roles ? `you (${roles})` : "you";
+  return roles || "not on the account team";
+}
+
 // Everything a briefing needs for one account, in one call.
 export async function accountBrief(base44, { account_id }) {
   const [user, a] = await Promise.all([getCaller(base44), loadAsCaller(base44, "Account", account_id)]);
@@ -54,7 +64,7 @@ export async function accountBrief(base44, { account_id }) {
     base44.entities.Activity.filter({ account_id: a.id, kind: { $in: ["call", "meeting", "note"] } }, { sort: "-created_at", limit: 5 }),
     rollout ? base44.entities.OnboardingTask.filter({ account_monday_item_id: a.monday_item_id, is_archived: { $ne: true }, status: { $ne: "Done" } }, { sort: "due_date", limit: 20 }) : { items: [] },
   ]);
-  const openTasks = tasks.items.map((t) => ({ task_id: t.id, title: t.title, status: t.status, due_date: t.due_date ?? null, overdue: !!t.due_date && t.due_date < today, owner: ownerRole(t.owner_email, me) }));
+  const openTasks = tasks.items.map((t) => ({ task_id: t.id, title: t.title, status: t.status, due_date: t.due_date ?? null, overdue: !!t.due_date && t.due_date < today, owner: taskOwnerRole(t.owner_email, a, me) }));
   return {
     account: { account_id: a.id, account_name: a.account_name, domain: a.domain ?? null, customer_status: a.customer_status ?? null, territory: a.territory ?? null, in_hubspot: a.in_hubspot !== false, attention_reason: a.attention_flag ? a.attention_reason ?? null : null },
     owners: { csm: ownerRole(a.csm_email, me), ae: ownerRole(a.ae_email, me), se: ownerRole(a.se_email, me) },
