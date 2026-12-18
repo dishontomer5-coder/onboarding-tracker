@@ -7,6 +7,13 @@ const id = (v) => {
   return String(v);
 };
 
+// Stage labels of every deal pipeline, in HubSpot's board order (duplicates across pipelines kept once).
+export async function pipelineStageLabels(hs) {
+  const { results } = await hs("/crm/v3/pipelines/deals");
+  const byOrder = (a, b) => a.displayOrder - b.displayOrder;
+  return [...new Set(results.sort(byOrder).flatMap((p) => p.stages.sort(byOrder).map((s) => s.label)))];
+}
+
 // Stages of the pipeline this deal is in, in board order.
 export async function dealStages(hs, dealId) {
   const deal = await hs(`/crm/v3/objects/deals/${id(dealId)}?properties=pipeline`);

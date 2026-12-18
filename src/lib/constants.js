@@ -32,6 +32,9 @@ export function formatDateTime(value) {
   return format(new Date(value), "MMM d, yyyy HH:mm");
 }
 
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+export const formatUSD = (v) => (v == null ? "—" : usd.format(v));
+
 export function todayISO() {
   return format(new Date(), "yyyy-MM-dd");
 }

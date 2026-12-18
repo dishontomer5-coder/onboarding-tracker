@@ -13,8 +13,10 @@ async function loadDashboard() {
   const rollout = { has_rollout: true }; // accounts on the monday.com board
   const overdueQuery = { ...live, due_date: { $lt: today }, status: { $ne: "Done" } };
   const pastTargetQuery = { ...rollout, target_go_live: { $lt: today }, stage: { $ne: "Live" } };
+  const openDeals = { in_hubspot: true, deal_is_closed: false };
+  const bigNoSeQuery = { ...openDeals, deal_amount: { $gt: 100000 }, $or: [{ se_email: { $exists: false } }, { se_email: null }, { se_email: "" }] };
   // Counts come from count(); the lists show the first 50.
-  const [inOnboarding, stages, health, risk, pastTarget, atRiskCount, pastTargetCount, overdueCount, overdue, blockers] = await Promise.all([
+  const [inOnboarding, stages, health, risk, pastTarget, atRiskCount, pastTargetCount, overdueCount, overdue, blockers, pipeline, bigDeals, bigDealsCount] = await Promise.all([
     Account.count({ ...rollout, stage: { $ne: "Live" } }),
     Account.aggregate({ query: rollout, groupBy: "stage" }),
     Account.aggregate({ query: rollout, groupBy: "plan_health" }),
@@ -25,6 +27,9 @@ async function loadDashboard() {
     OnboardingTask.count(overdueQuery),
     OnboardingTask.aggregate({ query: overdueQuery, groupBy: "owner_email" }),
     OnboardingTask.aggregate({ query: { ...live, status: { $ne: "Done" }, blocker_type: { $exists: true } }, groupBy: "blocker_type" }),
+    Account.aggregate({ query: openDeals, groupBy: "deal_stage", sum: ["deal_amount"] }),
+    Account.filter(bigNoSeQuery, { sort: "-deal_amount", limit: 50 }),
+    Account.count(bigNoSeQuery),
   ]);
   return {
     metrics: { inOnboarding, atRisk: atRiskCount, pastTarget: pastTargetCount, overdue: overdueCount },
@@ -34,10 +39,13 @@ async function loadDashboard() {
     health: toRows(health, "plan_health"),
     overdue: toRows(overdue, "owner_email"),
     blockers: toRows(blockers, "blocker_type"),
+    pipeline: (pipeline?.rows ?? []).filter((r) => r.deal_stage).map((r) => ({ label: r.deal_stage, count: r.count, amount: r.sum_deal_amount ?? 0 })),
+    bigDeals: bigDeals.items,
+    bigDealsCount,
   };
 }
 
-const EMPTY = { metrics: {}, riskAccounts: [], pastTarget: [], stages: [], health: [], overdue: [], blockers: [] };
+const EMPTY = { metrics: {}, riskAccounts: [], pastTarget: [], stages: [], health: [], overdue: [], blockers: [], pipeline: [], bigDeals: [], bigDealsCount: 0 };
 
 export function useDashboardData() {
   const query = useQuery({ queryKey: ["dashboard"], queryFn: loadDashboard });

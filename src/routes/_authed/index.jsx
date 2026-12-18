@@ -4,6 +4,8 @@ import AtRiskTable from "@/components/dashboard/AtRiskTable";
 import PastTargetList from "@/components/dashboard/PastTargetList";
 import BlockersChart from "@/components/dashboard/BlockersChart";
 import OverdueOwners from "@/components/dashboard/OverdueOwners";
+import PipelineCard from "@/components/dashboard/PipelineCard";
+import BigDealsNoSe from "@/components/dashboard/BigDealsNoSe";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import MondayBoardPanel from "@/components/monday/MondayBoardPanel";
 import NewAccountDialog from "@/components/accounts/NewAccountDialog";
@@ -39,6 +41,8 @@ function Dashboard() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <OverdueOwners rows={data.overdue} loading={loading} />
           <BlockersChart rows={data.blockers} loading={loading} />
+          <PipelineCard rows={data.pipeline} loading={loading} />
+          <BigDealsNoSe accounts={data.bigDeals} total={data.bigDealsCount} loading={loading} />
         </div>
       </div>}
       <MondayBoardPanel />
