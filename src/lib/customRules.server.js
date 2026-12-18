@@ -85,8 +85,8 @@ async function runActions(base44, db, rule, ctx) {
     } else if (act.type === "hubspot_note") {
       if (!account?.hubspot_record_id || account.in_hubspot === false) throw new AutomationError(`${done.length ? done.join("; ") + "; " : ""}no HubSpot note: the account is not in HubSpot`);
       const text = fill(act.message || ctx.summary, ctx);
-      await createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, `${escapeHtml(text)}<br><br>— Rule "${escapeHtml(rule.name)}" in Onboarding Tracker`);
-      await db.Activity.create({ account_id: account.id, kind: "note", body: text, author_email: "automation", target: "hubspot", created_at: new Date().toISOString(), ...ownerFields(account) });
+      const noteId = await createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, `${escapeHtml(text)}<br><br>— Rule "${escapeHtml(rule.name)}" in Onboarding Tracker`);
+      await db.Activity.create({ account_id: account.id, kind: "note", source: "app", hubspot_id: noteId, body: text, author_email: "automation", target: "hubspot", created_at: new Date().toISOString(), ...ownerFields(account) });
       done.push("HubSpot note logged");
     }
   }

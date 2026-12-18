@@ -69,6 +69,7 @@ export async function recordSyncRun(base44, source, work) {
   } catch (err) {
     error = err instanceof SyncError ? err.message : "Unexpected error while saving records";
   }
+  const partial = [stats.contacts_failed && "contacts", stats.activities_failed && "activities"].filter(Boolean);
   const run = await db.SyncRun.create({
     source,
     started_at,
@@ -76,7 +77,8 @@ export async function recordSyncRun(base44, source, work) {
     status: error ? "failed" : "success",
     rows_read: stats.rows_read,
     rows_written: stats.rows_written,
-    error: error ?? (stats.contacts_failed ? "Accounts synced; contacts couldn't be read from HubSpot" : null),
+    api_calls: stats.api_calls ?? null,
+    error: error ?? (partial.length ? `Accounts synced; ${partial.join(" and ")} couldn't be read from HubSpot` : null),
   });
   return { ok: !error, run };
 }

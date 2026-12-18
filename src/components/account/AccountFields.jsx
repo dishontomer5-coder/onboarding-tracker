@@ -30,6 +30,7 @@ export default function AccountFields({ account: a, isAdmin }) {
     ["Deal type", a.deal_type],
     ["Monday.com group", a.has_rollout ? a.monday_group : "No rollout"],
     ["Kickoff", a.has_rollout ? formatDate(a.kickoff_date) : "—"],
+    ["Last activity", a.last_activity_at ? formatDateTime(a.last_activity_at) : "—"],
   ];
   const technical = [
     ["In HubSpot", yesNo(a.in_hubspot)],

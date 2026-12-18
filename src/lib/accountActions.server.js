@@ -48,7 +48,8 @@ export async function logNoteAction(base44, data) {
   const target = ids.hubspot_note_id && ids.monday_update_id ? "both" : ids.hubspot_note_id ? "hubspot" : "monday";
   const db = base44.asServiceRole.entities;
   const body = isCall ? `Call${data.contact ? ` with ${data.contact}` : ""}${data.outcome ? ` (${data.outcome})` : ""}: ${data.body}` : data.body;
-  const activity = await db.Activity.create({ account_id: account.id, kind: isCall ? "call" : "note", body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
+  // hubspot_id lets the HubSpot sync match this row to its HubSpot note instead of copying it again.
+  const activity = await db.Activity.create({ account_id: account.id, kind: isCall ? "call" : "note", source: "app", hubspot_id: ids.hubspot_note_id ?? null, body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
   await logChange(db, user, { account, field: isCall ? "Call" : "Note", old_value: "", new_value: body.slice(0, 200), target });
   return { ok: true, warning, activity_id: activity.id, ...ids };
 }

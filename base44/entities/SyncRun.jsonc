@@ -22,6 +22,10 @@
     "rows_written": {
       "type": "number"
     },
+    "api_calls": {
+      "type": "number",
+      "description": "HubSpot API requests the sync made"
+    },
     "error": {
       "type": "string"
     }

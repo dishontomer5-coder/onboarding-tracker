@@ -11,15 +11,53 @@
       "enum": [
         "note",
         "call",
+        "meeting",
+        "email",
         "system"
       ],
       "enumColors": [
         "blue",
+        "green",
+        "purple",
+        "pink",
         "gray"
       ]
     },
+    "source": {
+      "type": "string",
+      "enum": [
+        "app",
+        "hubspot"
+      ],
+      "enumColors": [
+        "blue",
+        "pink"
+      ],
+      "default": "app",
+      "description": "hubspot = read-only copy written by the HubSpot sync. Empty means app."
+    },
+    "hubspot_id": {
+      "type": "string",
+      "description": "HubSpot call, meeting, email or note id. Also set on app notes sent to HubSpot, so the sync matches them to this row."
+    },
+    "title": {
+      "type": "string",
+      "description": "Call or meeting title, or email subject (HubSpot)"
+    },
     "body": {
       "type": "string"
+    },
+    "email_direction": {
+      "type": "string",
+      "description": "Incoming, Outgoing or Forwarded (HubSpot emails)"
+    },
+    "contact_hubspot_id": {
+      "type": "string",
+      "description": "HubSpot contact linked to the activity"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Name of the linked contact"
     },
     "author_email": {
       "type": "string"
@@ -40,7 +78,8 @@
     },
     "created_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When it happened. For HubSpot rows, the activity's date and time in HubSpot."
     },
     "csm_email": {
       "type": "string"

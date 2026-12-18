@@ -30,7 +30,7 @@ Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, dat
 |---|---|---|---|
 | Account | One company per domain; HubSpot fields, selected deal, Monday rollout fields, attention flag | CSM/AE/SE email = user, or lead of same territory, or admin | none (server only) |
 | OnboardingTask | Monday subitems; owners/territory copied from the account | same as Account | none |
-| Activity | Notes and system events per account; owners copied | same as Account | none |
+| Activity | Notes, calls, meetings and system events per account; HubSpot calls/meetings/notes are read-only copies (`source = hubspot`, matched by `hubspot_id`); owners copied | same as Account | none |
 | AutomationRun | One row per rule run; owners copied | same as Account | none |
 | Notification | In-app notifications | recipient or admin | recipient may change `read` only |
 | AutomationRule | R1–R4 definitions + on/off | any signed-in role | admin may update |
@@ -43,7 +43,7 @@ Server code reads records **as the caller** (so RLS decides access) before it sw
 
 ## 4. Sync (upstream → app)
 
-- **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, Territory (falling back to CS team), Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`.
+- **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, Territory (falling back to CS team), Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`. Calls, meetings and notes linked to each company become Activity rows (`src/lib/hubspotActivities.server.js`, batched reads, no automations fire); app notes sent to HubSpot store their note id so they are never copied twice. Emails are wired but off until the connection has an email read permission. Sets `Account.last_activity_at` from the newest activity and saves the request count on the `SyncRun` (`api_calls`).
 - **Monday.com** (`src/lib/mondaySync.server.js`): items → Account rollout fields (by domain), subitems → OnboardingTask, groups → MondayGroup. Records no longer on the board are archived, never deleted.
 - Both run every 15 minutes (workflows **HubSpot Sync**, **Monday Sync**, admin-only routes) or from the Admin page, write one `SyncRun`, then copy owners and recompute `attention_flag` / `attention_reason` server-side.
 

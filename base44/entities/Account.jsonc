@@ -156,6 +156,11 @@
     "attention_reason": {
       "type": "string",
       "description": "Computed at the end of each sync"
+    },
+    "last_activity_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last activity date: the newest call, meeting, email or note on the account (set by the HubSpot sync)"
     }
   },
   "required": [

@@ -31,7 +31,7 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
     const mine = base44.entities;
     const db = base44.asServiceRole.entities;
     const [activities, changes, runs, rules] = await Promise.all([
-      mine.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 50 }),
+      mine.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 100 }),
       mine.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
       mine.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
       db.AutomationRule.filter({}, { limit: 20 }),
@@ -52,12 +52,16 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
     const person = (name, email) => (isAdmin ? name || email : name || roleOf(email));
     const items = [
       ...runs.items.map((r) => ({ id: r.id, type: "automation", at: r.created_at, who: "Automation", rule: ruleName.get(r.rule_key) ?? r.rule_key, status: r.status, text: r.detail })),
-      ...activities.items.map((a) => ({ id: a.id, type: a.kind, at: a.created_at, who: person(null, a.author_email), target: a.target, text: a.body })),
+      // HubSpot copies show the linked contact's name instead of an author.
+      ...activities.items.map((a) => ({
+        id: a.id, type: a.kind, at: a.created_at, source: a.source ?? "app", title: a.title, direction: a.email_direction, target: a.target, text: a.body,
+        who: a.source === "hubspot" ? (a.contact_name ? `with ${a.contact_name}` : null) : person(null, a.author_email),
+      })),
       // A note's ChangeLog row duplicates its Activity entry, so it is left out here.
       ...changes.items.filter((c) => c.field !== "Note" && c.field !== "Call").map((c) => ({
         id: c.id, type: "change", at: c.changed_at, who: person(c.changed_by_name, c.changed_by_email), target: c.target_system ?? "monday",
         field: c.field, record: c.record_type === "OnboardingTask" ? c.record_name : null, from: c.old_value, to: c.new_value,
       })),
     ];
-    return items.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, 60);
+    return items.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")).slice(0, 100);
   });

@@ -4,6 +4,7 @@ import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { onClosedWon } from "@/lib/closedWon.server";
 import { fetchContactLinks, fetchContacts, upsertContacts } from "@/lib/hubspotContacts.server";
+import { syncActivities } from "@/lib/hubspotActivities.server";
 
 // hubspotSync: HubSpot companies (+ their deals) -> Account, matched by domain. Never touches Monday.com fields.
 const BASE = "https://api.hubapi.com";
@@ -92,7 +93,13 @@ export function dealFields(deal, stages) {
 
 export async function runHubspotSync(base44) {
   return recordSyncRun(base44, "hubspot", async (db, stats) => {
-    const hubspot = await hubspotClient(base44);
+    const client = await hubspotClient(base44);
+    // Counts this run's HubSpot requests (saved on the SyncRun).
+    stats.api_calls = 0;
+    const hubspot = (path, opts) => {
+      stats.api_calls++;
+      return client(path, opts);
+    };
     const propMap = await resolveProperties(hubspot);
     const companies = await fetchCompanies(hubspot, propMap);
     const [deals, stages] = await Promise.all([fetchDeals(hubspot, [...new Set(companies.flatMap(dealIdsOf))]), fetchStageLabels(hubspot)]);
@@ -132,6 +139,12 @@ export async function runHubspotSync(base44) {
       stats.rows_written += await upsertContacts(db, links, props);
     } catch {
       stats.contacts_failed = true;
+    }
+    // Calls, meetings and notes on each company: a read-only copy, so a failure here never stops the account sync.
+    try {
+      stats.rows_written += await syncActivities(db, hubspot, stats);
+    } catch {
+      stats.activities_failed = true;
     }
     // Changes made in HubSpot itself (not through the app) go into the account's history too.
     // App-made changes already updated the account, so they show no difference here.
