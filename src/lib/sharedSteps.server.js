@@ -43,6 +43,16 @@ function attentionReason(a, today) {
   return null;
 }
 
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+// From the ERP sync: credit hold and any overdue amount.
+function erpReason(a) {
+  const parts = [];
+  if (a.erp_credit_hold) parts.push("On credit hold");
+  if (a.erp_overdue_amount > 0) parts.push(`${usd.format(a.erp_overdue_amount)} overdue`);
+  return parts.join(", ") || null;
+}
+
 // Recomputes attention for every account. With `base44`, accounts whose flag just turned on or whose
 // reason changed to a new value fire the attention alert rule (R2).
 export async function computeAttention(db, base44, { seedRules = false } = {}) {
@@ -50,7 +60,7 @@ export async function computeAttention(db, base44, { seedRules = false } = {}) {
   const accounts = await listAll(db.Account);
   const alerts = [];
   const updates = accounts.flatMap((a) => {
-    const reason = attentionReason(a, today);
+    const reason = [attentionReason(a, today), erpReason(a)].filter(Boolean).join("; ") || null;
     const patch = { attention_flag: !!reason, attention_reason: reason ?? "" };
     if (!changed(a, patch)) return [];
     if (reason && (!a.attention_flag || normReason(a.attention_reason) !== normReason(reason))) alerts.push({ ...a, ...patch });

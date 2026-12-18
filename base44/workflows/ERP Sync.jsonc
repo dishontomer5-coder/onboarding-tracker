@@ -1,0 +1,46 @@
+{
+  "name": "ERP Sync",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "erp_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_sync": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/erp-sync",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Sync ERP",
+            "description": "Supabase erp_accounts into Accounts"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "*/5 * * * *",
+      "one_time_date": null,
+      "timezone": "Asia/Jerusalem",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Reads credit and payment data from the ERP (Supabase, read only) onto Accounts every 5 minutes"
+}

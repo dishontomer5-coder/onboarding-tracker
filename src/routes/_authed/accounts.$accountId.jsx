@@ -9,6 +9,7 @@ import StartRolloutButton from "@/components/account/StartRolloutButton";
 import LogNoteBox from "@/components/account/LogNoteBox";
 import ActivityTimeline from "@/components/account/ActivityTimeline";
 import DealCard from "@/components/account/DealCard";
+import ErpCard from "@/components/account/ErpCard";
 import AccountTasks from "@/components/account/AccountTasks";
 import AccountSummary from "@/components/account/AccountSummary";
 import ContactsPanel from "@/components/account/ContactsPanel";
@@ -94,6 +95,7 @@ function AccountDetail() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <ContactsPanel account={account} editable={canEdit} />
           {canEditDeal(user, account) && account.hubspot_deal_id && <DealCard account={account} />}
+          <ErpCard account={account} />
           <AccountFields account={account} showTechnical={readsAll(user)} />
         </div>
       </div>

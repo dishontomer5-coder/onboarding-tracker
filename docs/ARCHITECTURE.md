@@ -38,6 +38,7 @@ Stack: TanStack Start (React) on Cloudflare Workers, hosted by Base44 (auth, dat
 | SyncRun, WebhookEvent, Release, MondayBoardConfig, MondayWebhook, RuleWatch | Operational records | admin or executive | admin |
 | MondayGroup | Board groups | all roles | admin |
 | DemoBaseline | Latest demo snapshot (Monday + HubSpot) | admin or executive | none (server only) |
+| ErpAccount | Copy of each ERP row (by customer number) with its match: `linked_account_id` (set by an admin, kept on every sync), `matched_account_id`, `needs_matching` | admin or executive | none (server only) |
 
 Server code reads records **as the caller** (so RLS decides access) before it switches to the service role for the write. Owner copies on tasks, activities and runs are refreshed by every HubSpot sync, so access follows ownership changes.
 
@@ -46,6 +47,7 @@ Server code reads records **as the caller** (so RLS decides access) before it sw
 - **HubSpot** (`src/lib/hubspotSync.server.js`): companies + deals → Account by domain. Required company properties are resolved **by label at run time** (AM owner, AE owner, SE owner, Territory (falling back to CS team), Workspace ID, Account Status); a missing label fails the run and names it. Picks one deal per company and stores `hubspot_deal_id`. Calls, meetings and notes linked to each company become Activity rows (`src/lib/hubspotActivities.server.js`, batched reads, no automations fire); app notes sent to HubSpot store their note id so they are never copied twice. Emails are wired but off until the connection has an email read permission. Sets `Account.last_activity_at` from the newest activity and saves the request count on the `SyncRun` (`api_calls`).
 - **Monday.com** (`src/lib/mondaySync.server.js`): items → Account rollout fields (by domain), subitems → OnboardingTask, groups → MondayGroup. Records no longer on the board are archived, never deleted.
 - Both run every 15 minutes (workflows **HubSpot Sync**, **Monday Sync**, admin-only routes) or from the Admin page, write one `SyncRun`, then copy owners and recompute `attention_flag` / `attention_reason` server-side.
+- **ERP** (`src/lib/erpSync.server.js`, read only): Supabase table `erp_accounts` via its REST API with the anon key (GET only, `SUPABASE_URL`, `SUPABASE_ANON_KEY`). The first run reads every row; later runs fetch only rows whose `updated_at` is newer than the newest one saved. Rows are kept in `ErpAccount`, matched to an account by hand-made link first, then by domain, and copied onto the account's `erp_*` fields with `erp_synced_at`. Unmatched rows appear under **Needs matching** on the Admin page, where an admin links them. Accounts with no row have empty `erp_*` fields ("No ERP record"). Credit hold or an overdue amount sets the attention flag. If Supabase can't be reached the run is logged as failed and nothing is changed. Runs every 5 minutes (workflow **ERP Sync**, route `/api/erp-sync`) or from the Admin page.
 
 ## 5. Write-back (app → upstream)
 
@@ -90,7 +92,7 @@ Each run writes an `AutomationRun`. Disabled rules record "skipped". The webhook
 - Records are read as the caller before any service-role write; errors from HubSpot/Monday.com are never shown to users.
 - Upstream writes are limited to the approved HubSpot portal (checked via account-info on every write client) and the two Monday boards (each item's board is checked before writing).
 - `getLastSyncTime` is available to any signed-in user and returns only a timestamp.
-- Secrets: `MONDAY_API_TOKEN`, `MONDAY_WEBHOOK_SECRET` (server-only). HubSpot uses the app's shared connector.
+- Secrets: `MONDAY_API_TOKEN`, `MONDAY_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (server-only). HubSpot uses the app's shared connector.
 - CI (GitHub Actions) runs lint, build and an RLS check; PRs use the template in `.github/`.
 
 ## 10. Known limitations

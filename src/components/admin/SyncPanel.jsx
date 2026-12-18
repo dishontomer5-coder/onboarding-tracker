@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/constants";
 
 // Latest run of one sync source plus a "sync now" button (admins only; the server checks too).
-export default function SyncPanel({ title, source, buttonLabel, runFn }) {
+export default function SyncPanel({ title, source, buttonLabel, runFn, subtitle = "Runs automatically every 15 minutes" }) {
   const queryClient = useQueryClient();
   const runSync = useServerFn(runFn);
   const latest = useQuery({
@@ -29,7 +29,7 @@ export default function SyncPanel({ title, source, buttonLabel, runFn }) {
   );
 
   return (
-    <Panel title={title} subtitle="Runs automatically every 15 minutes" action={action}>
+    <Panel title={title} subtitle={subtitle} action={action}>
       {latest.isPending ? <LoadingRows rows={1} /> : mutation.isError ? (
         <p className="px-4 py-6 text-sm text-danger-foreground">The sync couldn't be started. Please try again.</p>
       ) : !run ? <EmptyRow>No sync has run yet.</EmptyRow> : (

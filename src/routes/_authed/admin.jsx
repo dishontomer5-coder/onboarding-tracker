@@ -7,6 +7,8 @@ import LiveUpdatesPanel from "@/components/admin/LiveUpdatesPanel";
 import DemoResetPanel from "@/components/admin/DemoResetPanel";
 import { runHubspotSyncNow } from "@/lib/hubspot-fns";
 import { runMondaySyncNow } from "@/lib/monday-fns";
+import { runErpSyncNow } from "@/lib/erp-fns";
+import ErpMatchPanel from "@/components/admin/ErpMatchPanel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { formatDateTime } from "@/lib/constants";
 
@@ -66,6 +68,8 @@ function AdminPage() {
       <h1 className="page-title">Admin</h1>
       <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} />
       <SyncPanel title="Monday.com sync" source="monday" buttonLabel="Sync Monday.com now" runFn={runMondaySyncNow} />
+      <SyncPanel title="ERP sync (Supabase)" source="erp" buttonLabel="Sync now" runFn={runErpSyncNow} subtitle="Read only. Runs automatically every 5 minutes" />
+      <ErpMatchPanel />
       <MondaySettings />
       <LiveUpdatesPanel />
       <DemoResetPanel />

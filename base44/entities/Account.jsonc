@@ -161,6 +161,41 @@
       "type": "string",
       "format": "date-time",
       "description": "Last activity date: the newest call, meeting, email or note on the account (set by the HubSpot sync)"
+    },
+    "erp_customer_number": {
+      "type": "string",
+      "description": "ERP customer number (ERP sync). Empty means the account has no ERP record."
+    },
+    "erp_credit_limit": {
+      "type": "number",
+      "description": "Credit limit (ERP sync)"
+    },
+    "erp_open_balance": {
+      "type": "number",
+      "description": "Open balance (ERP sync)"
+    },
+    "erp_overdue_amount": {
+      "type": "number",
+      "description": "Overdue amount (ERP sync)"
+    },
+    "erp_oldest_overdue_due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Due date of the oldest overdue invoice (ERP sync)"
+    },
+    "erp_credit_hold": {
+      "type": "boolean",
+      "description": "True when the customer is on credit hold (ERP sync)"
+    },
+    "erp_last_payment_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last payment date (ERP sync)"
+    },
+    "erp_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful ERP sync for this account. Kept when Supabase can't be reached."
     }
   },
   "required": [

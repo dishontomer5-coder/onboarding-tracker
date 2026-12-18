@@ -1,0 +1,89 @@
+{
+  "name": "ErpAccount",
+  "type": "object",
+  "properties": {
+    "customer_number": {
+      "type": "string",
+      "description": "ERP customer number (Supabase erp_accounts.customer_number). One record per customer number."
+    },
+    "company_name": {
+      "type": "string"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Company domain from the ERP, lowercase, without www."
+    },
+    "credit_limit": {
+      "type": "number"
+    },
+    "open_balance": {
+      "type": "number"
+    },
+    "overdue_amount": {
+      "type": "number"
+    },
+    "oldest_overdue_due_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "credit_hold": {
+      "type": "boolean"
+    },
+    "last_payment_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "erp_updated_at": {
+      "type": "string",
+      "description": "updated_at from Supabase, kept exactly as sent (microseconds), used to fetch only newer rows"
+    },
+    "linked_account_id": {
+      "type": "string",
+      "description": "Account an admin linked this row to by hand. Kept on every sync and wins over a domain match."
+    },
+    "matched_account_id": {
+      "type": "string",
+      "description": "Account this row's values are copied to (manual link or domain match). Set by the sync."
+    },
+    "match_type": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "domain",
+        "none"
+      ],
+      "enumColors": [
+        "purple",
+        "green",
+        "red"
+      ]
+    },
+    "needs_matching": {
+      "type": "boolean",
+      "default": true,
+      "description": "True while the row matches no account (the admin Needs matching list)"
+    }
+  },
+  "required": [
+    "customer_number"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "executive"
+          }
+        }
+      ]
+    },
+    "create": false,
+    "update": false,
+    "delete": false
+  }
+}

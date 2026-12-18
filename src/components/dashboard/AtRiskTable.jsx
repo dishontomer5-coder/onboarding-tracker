@@ -7,7 +7,7 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 export default function AtRiskTable({ accounts, loading }) {
   const { user } = useAuth();
   return (
-    <Panel title="Needs attention" subtitle="Flagged by the HubSpot and Monday.com syncs" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
+    <Panel title="Needs attention" subtitle="Flagged by the HubSpot, Monday.com and ERP syncs" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
       {loading ? (
         <LoadingRows />
       ) : accounts.length === 0 ? (
