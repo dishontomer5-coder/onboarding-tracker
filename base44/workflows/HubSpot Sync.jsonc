@@ -30,7 +30,7 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "*/15 * * * *",
+      "cron_expression": "*/5 * * * *",
       "one_time_date": null,
       "timezone": "Asia/Jerusalem",
       "interval_value": null,
@@ -42,5 +42,5 @@
     }
   },
   "name": "HubSpot Sync",
-  "description": "Copies HubSpot companies, owners and deals into Accounts every 15 minutes"
+  "description": "Copies HubSpot companies, owners and deals into Accounts every 5 minutes (the safety net behind HubSpot Live Updates)"
 }
