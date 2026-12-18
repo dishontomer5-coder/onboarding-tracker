@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import { formatUSD } from "@/lib/constants";
 import { getPipelineStageOrder } from "@/lib/deal-fns";
+import AtRiskChip from "@/components/dashboard/AtRiskChip";
 
 // HubSpot's board order; stages HubSpot doesn't list (or if it can't be reached) go last, largest amount first.
 function ordered(rows, labels) {
@@ -34,7 +35,10 @@ export default function PipelineCard({ rows, loading }) {
           {stages.map((s) => (
             <li key={s.label} className="px-4 py-2.5">
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="truncate font-medium" title={s.label}>{s.label}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-medium" title={s.label}>{s.label}</span>
+                  {s.atRisk > 0 && <AtRiskChip stage={s.label} count={s.atRisk} />}
+                </span>
                 <span className="shrink-0 tabular-nums">
                   <span className="text-muted-foreground">{s.count} {s.count === 1 ? "deal" : "deals"} · </span>
                   <span className="font-semibold">{formatUSD(s.amount)}</span>
