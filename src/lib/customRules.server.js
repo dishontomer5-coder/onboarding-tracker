@@ -65,7 +65,8 @@ function recipients(account, roles = [], fallback) {
 }
 
 // Fill {account}, {value}, {task} in the text the rule author wrote.
-const fill = (text, ctx) => String(text ?? "").replace(/\{(account|value|task)\}/g, (_, k) => ctx[k] ?? "");
+// {account} is the account's name; ctx.account itself is the whole record.
+const fill = (text, ctx) => String(text ?? "").replace(/\{(account|value|task)\}/g, (_, k) => (k === "account" ? ctx.account?.account_name : ctx[k]) ?? "");
 
 async function runActions(base44, db, rule, ctx) {
   const { account } = ctx;
