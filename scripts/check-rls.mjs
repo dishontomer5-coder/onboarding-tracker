@@ -1,6 +1,6 @@
 /* global console, process */
 // CI guardrail: every entity must declare security rules (rls) for read/create/update/delete,
-// and the User entity's role and team fields must be editable only by app editors.
+// and the User entity's role, team and territory fields must be editable only by app editors.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -17,7 +17,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".jsonc") || f.ends
     continue;
   }
   if (entity.name === "User") {
-    for (const field of ["role", "team"]) {
+    for (const field of ["role", "team", "territory"]) {
       const rule = entity.properties?.[field]?.rls?.update;
       if (!rule) errors.push(`${file}: field "${field}" must have an rls.update rule so users cannot change their own ${field}`);
     }

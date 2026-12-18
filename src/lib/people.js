@@ -31,6 +31,7 @@ export function initials(user) {
 export function roleLabel(user) {
   if (user?.role === "admin") return "Admin";
   if (user?.role === "lead") return "Team lead";
+  if (user?.role === "executive") return "Executive";
   return "Member";
 }
 
