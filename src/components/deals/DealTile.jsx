@@ -1,9 +1,8 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import DealStatusChip from "@/components/deals/DealStatusChip";
-import { useAuth } from "@/lib/AuthContext";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { formatDate, formatUSD } from "@/lib/constants";
-import { personLabel } from "@/lib/people";
 
 // Shown only when HubSpot told us when the deal entered its current stage.
 export function daysInStage(a) {
@@ -13,7 +12,7 @@ export function daysInStage(a) {
 }
 
 export default function DealTile({ account: a, onOpen }) {
-  const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const days = daysInStage(a);
   return (
     <button type="button" onClick={() => onOpen(a)} className="card-surface focus-ring flex w-full flex-col gap-3 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop">
@@ -32,7 +31,7 @@ export default function DealTile({ account: a, onOpen }) {
       <span className="grid w-full grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
         <span className="min-w-0">
           <span className="block text-muted-foreground">AE</span>
-          <span className="block truncate font-medium">{personLabel(a.ae_email, user)}</span>
+          <span className="block truncate font-medium">{nameOf(a.ae_email)}</span>
         </span>
         <span className="min-w-0">
           <span className="block text-muted-foreground">Last activity</span>

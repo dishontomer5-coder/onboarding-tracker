@@ -2,6 +2,7 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 import BriefSection from "@/components/deals/BriefSection";
 import BriefActivities from "@/components/deals/BriefActivities";
 import { daysInStage } from "@/components/deals/DealTile";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { formatDate, formatUSD } from "@/lib/constants";
 import { STALE_DAYS, dealStatus, riskReasons } from "@/lib/dealRisk";
 
@@ -9,6 +10,7 @@ import { STALE_DAYS, dealStatus, riskReasons } from "@/lib/dealRisk";
 export default function DealBrief({ account: a }) {
   const status = dealStatus(a);
   const days = daysInStage(a);
+  const { nameOf } = usePeopleNames();
   return (
     <div className="space-y-5">
       {status === "at_risk" && (
@@ -23,6 +25,13 @@ export default function DealBrief({ account: a }) {
       <BriefSection title="Deal">
         <p className="font-medium">{a.deal_name ?? "Untitled deal"}</p>
         <p className="text-muted-foreground">{a.deal_stage ?? "No stage"}{days ? ` · ${days}` : ""} · {formatUSD(a.deal_amount)} · closes {formatDate(a.deal_close_date)}</p>
+      </BriefSection>
+      <BriefSection title="Team">
+        <p className="text-muted-foreground">
+          AE <span className="font-medium text-foreground">{nameOf(a.ae_email)}</span>
+          {" · "}SE <span className="font-medium text-foreground">{nameOf(a.se_email)}</span>
+          {" · "}CSM <span className="font-medium text-foreground">{nameOf(a.csm_email)}</span>
+        </p>
       </BriefSection>
       <BriefSection title="Last activity">
         <BriefActivities accountId={a.id} />

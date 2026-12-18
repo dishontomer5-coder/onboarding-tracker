@@ -35,6 +35,20 @@ export function roleLabel(user) {
   return "Member";
 }
 
+// A readable name from an email: the +tag if there is one ("tomer+west2@x.com" -> "West2"), else the words ("jane.doe" -> "Jane Doe").
+function readableName(email) {
+  const [base, tag] = localPart(email).split("+");
+  return (tag || base).split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+
+// "You" for the signed-in user, else their app account name (names: email -> full name), else a readable name from the email.
+export function personName(email, me, names = {}) {
+  if (!email) return "Unassigned";
+  const e = email.trim().toLowerCase();
+  if (me?.email && e === me.email.toLowerCase()) return "You";
+  return names[e] || readableName(e) || "Unassigned";
+}
+
 // How to show a person in a list: "You" for the signed-in user, otherwise a name derived from the email.
 export function personLabel(email, me) {
   if (!email) return "Unassigned";
