@@ -61,6 +61,18 @@
       "route_path": "/api/agent/start-rollout",
       "method": "post",
       "description": "Start a Monday.com rollout (item plus task template) for an account that has none. Only after the user replied yes. Body: {account_id, confirmed: true}. Returns {success, already?} or {success:false, error}."
+    },
+    {
+      "tool_name": "find_account",
+      "route_path": "/api/agent/find-account",
+      "method": "get",
+      "description": "Find the accounts the user can see by company name, domain or contact name. Query: q (a company name or domain, or a person's first name or first and last name; 2-100 chars). Returns {success, matches: [{account_id, account_name, domain, territory, matched_contacts: [{name, job_title}]}]}. Zero matches: say 'I cannot find that account' and ask which company. Several: ask which one."
+    },
+    {
+      "tool_name": "account_brief",
+      "route_path": "/api/agent/account-brief",
+      "method": "get",
+      "description": "Everything needed to brief on one account or plan an action. Query: account_id (Account record id from find_account). Returns {success, account {account_name, domain, customer_status, territory, in_hubspot, attention_reason}, owners {csm, ae, se: 'you' | 'assigned' | 'none'}, deal {name, stage, amount, close_date, is_closed, is_closed_won} or null, rollout {stage, health, kickoff_date, target_go_live} or null, open_tasks [{task_id, title, status, due_date, overdue, owner}], open_recovery_task or null, erp {open_balance, overdue_amount, oldest_overdue_due_date, credit_hold, credit_limit, last_payment_date, synced_at} or null, recent_activities [{kind, source, title, body, contact_name, created_at}] newest first, today}. Error 'I cannot find that account' means the user can't see it."
     }
   ],
   "context_files": [],
