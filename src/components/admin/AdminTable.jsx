@@ -1,37 +1,40 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
+import AdminRows from "@/components/admin/AdminRows";
+import ShowAllToggle from "@/components/admin/ShowAllToggle";
 
-export default function AdminTable({ title, entity, sort, columns }) {
-  const { data, isPending } = useQuery({
+const PAGE = 50;
+
+// preview: rows shown until the admin expands the table. Without it the table shows the latest page.
+export default function AdminTable({ title, entity, sort, columns, preview }) {
+  const [expanded, setExpanded] = useState(false);
+  const query = useInfiniteQuery({
     queryKey: ["admin", entity],
-    queryFn: () => base44.entities[entity].list({ sort, limit: 50 }),
+    queryFn: ({ pageParam }) => base44.entities[entity].list({ sort, limit: PAGE, ...(pageParam && { cursor: pageParam }) }),
+    initialPageParam: null,
+    getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });
-  const rows = data?.items ?? [];
+  const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const collapsed = preview && !expanded;
+  const subtitle = !preview ? `Latest ${PAGE}` : collapsed ? `Latest ${preview}` : "All records";
 
   return (
-    <Panel title={title} subtitle="Latest 50">
-      {isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No records yet.</EmptyRow> : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                {columns.map((c) => <th key={c.key} className="whitespace-nowrap px-4 py-2 font-medium">{c.label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="data-row border-b border-border last:border-0">
-                  {columns.map((c) => (
-                    <td key={c.key} className={c.mono ? "whitespace-nowrap px-4 py-2.5 font-mono text-xs" : "px-4 py-2.5"}>
-                      {c.render ? c.render(r[c.key], r) : r[c.key] ?? "—"}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <Panel title={title} subtitle={subtitle}>
+      {query.isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No records yet.</EmptyRow> : (
+        <>
+          <AdminRows rows={collapsed ? rows.slice(0, preview) : rows} columns={columns} />
+          {preview && expanded && query.hasNextPage && (
+            <div className="flex justify-center border-t border-border px-4 py-2">
+              <Button variant="outline" size="sm" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
+                {query.isFetchingNextPage ? "Loading…" : "Load more"}
+              </Button>
+            </div>
+          )}
+          {preview && rows.length > preview && <ShowAllToggle expanded={expanded} onToggle={() => setExpanded((v) => !v)} />}
+        </>
       )}
     </Panel>
   );

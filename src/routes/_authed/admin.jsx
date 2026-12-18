@@ -73,9 +73,9 @@ function AdminPage() {
       <MondaySettings />
       <LiveUpdatesPanel />
       <DemoResetPanel />
-      <AdminTable title="Change log" entity="ChangeLog" sort="-changed_at" columns={CHANGE_COLUMNS} />
-      <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} />
-      <AdminTable title="Webhook events" entity="WebhookEvent" sort="-received_at" columns={WEBHOOK_COLUMNS} />
+      <AdminTable title="Change log" entity="ChangeLog" sort="-changed_at" columns={CHANGE_COLUMNS} preview={5} />
+      <AdminTable title="Sync runs" entity="SyncRun" sort="-started_at" columns={SYNC_COLUMNS} preview={5} />
+      <AdminTable title="Webhook events" entity="WebhookEvent" sort="-received_at" columns={WEBHOOK_COLUMNS} preview={5} />
       <AdminTable title="Releases" entity="Release" sort="-merged_at" columns={RELEASE_COLUMNS} />
     </div>
   );

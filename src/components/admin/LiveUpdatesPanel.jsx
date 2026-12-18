@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Radio } from "lucide-react";
 import { toast } from "sonner";
 import Panel, { LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
+import ShowAllToggle from "@/components/admin/ShowAllToggle";
 import { Button } from "@/components/ui/button";
 import { enableLiveUpdates, getLiveUpdatesStatus } from "@/lib/automation-fns";
 import { formatDateTime } from "@/lib/constants";
 
+const PREVIEW = 5;
 const TONE = { active: "green", "not set up": "gray", unknown: "amber", "missing on Monday.com": "red" };
 const EVENT = {
   change_column_value: "Column changed", change_name: "Item renamed", create_item: "Item created", item_deleted: "Item deleted",
@@ -17,6 +20,7 @@ const EVENT = {
 
 export default function LiveUpdatesPanel() {
   const queryClient = useQueryClient();
+  const [expanded, setExpanded] = useState(false);
   const load = useServerFn(getLiveUpdatesStatus);
   const enable = useServerFn(enableLiveUpdates);
   const status = useQuery({ queryKey: ["live-updates"], queryFn: () => load() });
@@ -40,10 +44,10 @@ export default function LiveUpdatesPanel() {
 
   return (
     <Panel title="Monday.com live updates" subtitle="Board changes reach the app within seconds instead of the 15-minute sync" action={action}>
-      {status.isPending ? <LoadingRows rows={2} /> : !s ? null : (
+      {status.isPending ? <LoadingRows rows={2} /> : !s ? null : (<>
         <div className="space-y-2 px-4 py-3 text-sm">
           {!s.secret_set && <p className="text-danger-foreground">The webhook secret isn't set yet, so live updates can't be enabled.</p>}
-          {s.hooks.map((h) => (
+          {(expanded ? s.hooks : s.hooks.slice(0, PREVIEW)).map((h) => (
             <div key={h.event} className="flex flex-wrap items-center gap-2">
               <span className="w-36 font-medium">{EVENT[h.event] ?? h.event}</span>
               <StatusBadge value={h.state} tone={TONE[h.state]} />
@@ -52,7 +56,8 @@ export default function LiveUpdatesPanel() {
           ))}
           <p className="text-xs text-muted-foreground">Last delivery: {formatDateTime(s.last_delivery_at)}</p>
         </div>
-      )}
+        {s.hooks.length > PREVIEW && <ShowAllToggle expanded={expanded} onToggle={() => setExpanded((v) => !v)} />}
+      </>)}
     </Panel>
   );
 }
