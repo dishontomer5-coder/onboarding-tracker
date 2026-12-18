@@ -13,7 +13,7 @@ export default function MobileNav({ isAdmin }) {
           activeProps={{ className: "!text-primary", "aria-current": "page" }}
         >
           <Icon className="h-5 w-5" />
-          {label}
+          <span className="max-w-full truncate px-0.5">{label}</span>
         </Link>
       ))}
     </nav>

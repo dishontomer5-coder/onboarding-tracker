@@ -17,7 +17,7 @@ const PROPERTY_LABELS = {
   base44_workspace_id: ["Workspace ID"],
   customer_status: ["Account Status"],
 };
-export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won"];
+export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "dealtype", "hs_is_closed", "hs_is_closed_won", "hs_v2_date_entered_current_stage"];
 
 export const OWNER_FIELDS = ["csm_email", "ae_email", "se_email"];
 
@@ -87,6 +87,7 @@ export function dealFields(deal, stages) {
     deal_amount: deal?.amount && Number.isFinite(amount) ? amount : null,
     deal_close_date: deal?.closedate ? deal.closedate.slice(0, 10) : null,
     deal_stage: deal ? stages.get(deal.dealstage) ?? text(deal.dealstage) : null,
+    deal_stage_entered_at: text(deal?.hs_v2_date_entered_current_stage),
     deal_type: text(deal?.dealtype),
     deal_is_closed: deal ? deal.hs_is_closed === "true" : null,
     deal_is_closed_won: deal ? deal.hs_is_closed_won === "true" : null,
