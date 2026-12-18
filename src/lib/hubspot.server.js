@@ -27,7 +27,7 @@ export async function hubspotClient(base44) {
         await sleep(Math.min(seconds, 30) * 1000);
         continue;
       }
-      if (!res.ok) throw new SyncError(`HubSpot request failed (HTTP ${res.status})`);
+      if (!res.ok) throw Object.assign(new SyncError(`HubSpot request failed (HTTP ${res.status})`), { status: res.status });
       return res.status === 204 ? null : res.json();
     }
   };

@@ -21,7 +21,7 @@ export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "deal
 
 export const OWNER_FIELDS = ["csm_email", "ae_email", "se_email"];
 
-const HUBSPOT_ACTOR = { email: "hubspot-sync", full_name: "HubSpot (changed in HubSpot)" };
+export const HUBSPOT_ACTOR = { email: "hubspot-sync", full_name: "HubSpot (changed in HubSpot)" };
 const SYNC_LOGGED = [["deal_stage", "Deal stage"], ["deal_amount", "Deal amount"], ["deal_close_date", "Close date"], ["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
 
 export async function resolveProperties(hubspot) {
@@ -38,8 +38,10 @@ export async function resolveProperties(hubspot) {
   return map;
 }
 
+export const companyProps = (propMap) => ["name", "domain", ...Object.values(propMap)].join(",");
+
 async function fetchCompanies(hubspot, propMap) {
-  const properties = ["name", "domain", ...Object.values(propMap)].join(",");
+  const properties = companyProps(propMap);
   const out = [];
   let after;
   do {
@@ -52,7 +54,7 @@ async function fetchCompanies(hubspot, propMap) {
   return out;
 }
 
-async function fetchDeals(hubspot, ids) {
+export async function fetchDeals(hubspot, ids) {
   const deals = new Map();
   for (let i = 0; i < ids.length; i += 100) {
     const body = { properties: DEAL_PROPS, inputs: ids.slice(i, i + 100).map((id) => ({ id })) };
@@ -62,12 +64,12 @@ async function fetchDeals(hubspot, ids) {
   return deals;
 }
 
-async function fetchStageLabels(hubspot) {
+export async function fetchStageLabels(hubspot) {
   const { results } = await hubspot("/crm/v3/pipelines/deals");
   return new Map(results.flatMap((p) => p.stages.map((s) => [s.id, s.label])));
 }
 
-const dealIdsOf = (c) => [...new Set((c.associations?.deals?.results ?? []).map((r) => r.id))];
+export const dealIdsOf = (c) => [...new Set((c.associations?.deals?.results ?? []).map((r) => r.id))];
 const closeTime = (d, fallback) => (d.closedate ? Date.parse(d.closedate) : fallback);
 
 // The open deal with the nearest close date; if none is open, the most recently closed one.
@@ -91,6 +93,37 @@ export function dealFields(deal, stages) {
   };
 }
 
+// One HubSpot company (and its picked deal) as an Account row for upsertAccounts; null without a domain.
+export function companyRow(c, propMap, deals, stages) {
+  const p = c.properties ?? {};
+  const domain = normDomain(p.domain);
+  if (!domain) return null;
+  const deal = pickDeal(dealIdsOf(c).map((id) => deals.get(id)).filter(Boolean));
+  const patch = {
+    hubspot_record_id: c.id,
+    account_name: text(p.name) ?? domain,
+    customer_status: text(p[propMap.customer_status]),
+    territory: text(p[propMap.territory]),
+    csm_email: normEmail(p[propMap.csm_email]),
+    ae_email: normEmail(p[propMap.ae_email]),
+    se_email: normEmail(p[propMap.se_email]),
+    base44_workspace_id: text(p[propMap.base44_workspace_id]),
+    ...dealFields(deal, stages),
+    in_hubspot: true,
+  };
+  return { domain, patch, create: { has_rollout: false } };
+}
+
+// Changes made in HubSpot itself (not through the app) go into the account's history.
+// App-made changes already updated the account, so they show no difference here.
+export async function logHubspotChanges(db, old, account) {
+  for (const [field, label] of SYNC_LOGGED) {
+    if ((old[field] ?? null) !== (account[field] ?? null)) {
+      await logChange(db, HUBSPOT_ACTOR, { account, field: label, old_value: old[field] ?? "", new_value: account[field] ?? "", target: "hubspot" });
+    }
+  }
+}
+
 export async function runHubspotSync(base44) {
   return recordSyncRun(base44, "hubspot", async (db, stats) => {
     const client = await hubspotClient(base44);
@@ -105,25 +138,7 @@ export async function runHubspotSync(base44) {
     const [deals, stages] = await Promise.all([fetchDeals(hubspot, [...new Set(companies.flatMap(dealIdsOf))]), fetchStageLabels(hubspot)]);
     stats.rows_read = companies.length + deals.size;
 
-    const rows = companies.flatMap((c) => {
-      const p = c.properties ?? {};
-      const domain = normDomain(p.domain);
-      if (!domain) return [];
-      const deal = pickDeal(dealIdsOf(c).map((id) => deals.get(id)).filter(Boolean));
-      const patch = {
-        hubspot_record_id: c.id,
-        account_name: text(p.name) ?? domain,
-        customer_status: text(p[propMap.customer_status]),
-        territory: text(p[propMap.territory]),
-        csm_email: normEmail(p[propMap.csm_email]),
-        ae_email: normEmail(p[propMap.ae_email]),
-        se_email: normEmail(p[propMap.se_email]),
-        base44_workspace_id: text(p[propMap.base44_workspace_id]),
-        ...dealFields(deal, stages),
-        in_hubspot: true,
-      };
-      return [{ domain, patch, create: { has_rollout: false } }];
-    });
+    const rows = companies.map((c) => companyRow(c, propMap, deals, stages)).filter(Boolean);
 
     const before = await listAll(db.Account);
     const wonBefore = new Map(before.map((a) => [a.id, !!a.deal_is_closed_won]));
@@ -146,17 +161,10 @@ export async function runHubspotSync(base44) {
     } catch {
       stats.activities_failed = true;
     }
-    // Changes made in HubSpot itself (not through the app) go into the account's history too.
-    // App-made changes already updated the account, so they show no difference here.
     const prev = new Map(before.map((a) => [a.id, a]));
     for (const a of await listAll(db.Account)) {
       const old = prev.get(a.id);
-      if (!old || !a.in_hubspot) continue;
-      for (const [field, label] of SYNC_LOGGED) {
-        if ((old[field] ?? null) !== (a[field] ?? null)) {
-          await logChange(db, HUBSPOT_ACTOR, { account: a, field: label, old_value: old[field] ?? "", new_value: a[field] ?? "", target: "hubspot" });
-        }
-      }
+      if (old && a.in_hubspot) await logHubspotChanges(db, old, a);
     }
     stats.rows_written += await copyOwnersToTasks(db);
     stats.rows_written += await copyOwnersToAccountRows(db);

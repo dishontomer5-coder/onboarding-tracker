@@ -15,7 +15,7 @@ import { setRuleEnabled } from "@/lib/automation-fns";
 import { deleteCustomRule, setCustomRuleEnabled } from "@/lib/rule-fns";
 import RuleBuilderDialog from "@/components/automations/RuleBuilderDialog";
 
-const ORDER = ["closed_won_start_rollout", "attention_alert", "overdue_task_digest", "monday_live_update"];
+const ORDER = ["closed_won_start_rollout", "attention_alert", "overdue_task_digest", "monday_live_update", "hubspot_live_update"];
 const rank = (r) => (r.custom ? ORDER.length : ORDER.indexOf(r.key));
 
 export default function RuleList({ user }) {

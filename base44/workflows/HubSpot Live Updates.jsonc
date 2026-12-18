@@ -1,0 +1,45 @@
+{
+  "name": "HubSpot Live Updates",
+  "description": "When a deal or company changes in HubSpot, re-reads it and updates the account right away. The 15-minute HubSpot Sync stays the safety net.",
+  "trigger": {
+    "condition": "${ .trigger.data.propertyName == null or (.trigger.data.propertyName | IN(\"dealstage\", \"amount\", \"closedate\")) }",
+    "config": {
+      "trigger_type": "connector",
+      "events": [
+        "company.deleted",
+        "deal.created",
+        "deal.deleted",
+        "deal.property_changed"
+      ],
+      "integration_type": "hubspot",
+      "resource_id": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "hubspot_live_updates",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "apply_event": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/hubspot-webhook",
+            "method": "POST",
+            "body": {
+              "data": "${ .trigger.data }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Update the account",
+            "description": "Log, skip repeats, re-read from HubSpot"
+          }
+        }
+      }
+    ]
+  }
+}
