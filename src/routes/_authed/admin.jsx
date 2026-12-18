@@ -66,7 +66,7 @@ function AdminPage() {
   return (
     <div className="space-y-6">
       <h1 className="page-title">Admin</h1>
-      <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} />
+      <SyncPanel title="HubSpot sync" source="hubspot" buttonLabel="Sync HubSpot now" runFn={runHubspotSyncNow} subtitle="Runs automatically every 5 minutes" />
       <SyncPanel title="Monday.com sync" source="monday" buttonLabel="Sync Monday.com now" runFn={runMondaySyncNow} />
       <SyncPanel title="ERP sync (Supabase)" source="erp" buttonLabel="Sync now" runFn={runErpSyncNow} subtitle="Read only. Runs automatically every 5 minutes" />
       <ErpMatchPanel />
