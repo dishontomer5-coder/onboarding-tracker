@@ -2,17 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
-import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
-import StatusBadge from "@/components/ui-kit/StatusBadge";
+import { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import ErpMatchRow from "@/components/admin/ErpMatchRow";
 import { linkErpAccount } from "@/lib/erp-fns";
 
+const SectionLabel = ({ children }) => <p className="border-y border-border bg-surface-subtle px-4 py-2 text-xs font-medium text-muted-foreground">{children}</p>;
+
 // Admin only: ERP rows that match no account by domain, plus rows an admin linked by hand.
-export default function ErpMatchPanel() {
+export default function ErpMatchList() {
   const queryClient = useQueryClient();
   const link = useServerFn(linkErpAccount);
   const q = useQuery({
-    queryKey: ["erp-match"],
+    queryKey: ["erp-match", "list"],
     queryFn: async () => {
       const [open, manual, accounts] = await Promise.all([
         base44.entities.ErpAccount.filter({ needs_matching: true }, { sort: "company_name", limit: 200 }),
@@ -35,21 +36,17 @@ export default function ErpMatchPanel() {
   const { open = [], manual = [], accounts = [] } = q.data ?? {};
   const nameOf = (id) => accounts.find((a) => a.id === id)?.account_name ?? "an account";
 
+  if (q.isPending) return <LoadingRows rows={2} />;
   return (
-    <Panel title="Needs matching" subtitle="ERP rows whose domain matches no account. Links made here are kept on every sync." action={!q.isPending && <StatusBadge value={`${open.length} unmatched`} tone={open.length ? "amber" : "green"} />}>
-      {q.isPending ? <LoadingRows rows={2} /> : (
-        <>
-          {open.length === 0 ? <EmptyRow>Every ERP row matches an account.</EmptyRow> : (
-            <ul className="divide-y divide-border">{open.map((r) => <ErpMatchRow key={r.id} row={r} accounts={accounts} onLink={onLink} busy={mutation.isPending} />)}</ul>
-          )}
-          {manual.length > 0 && (
-            <>
-              <p className="border-y border-border bg-surface-subtle px-4 py-2 text-xs font-medium text-muted-foreground">Linked by hand</p>
-              <ul className="divide-y divide-border">{manual.map((r) => <ErpMatchRow key={r.id} row={r} linkedName={nameOf(r.matched_account_id)} onLink={onLink} busy={mutation.isPending} />)}</ul>
-            </>
-          )}
-        </>
+    <>
+      <p className="px-4 py-2 text-xs text-muted-foreground">ERP rows whose domain matches no account. Links made here are kept on every sync.</p>
+      {open.length === 0 ? <EmptyRow>Every ERP row matches an account.</EmptyRow> : (
+        <ul className="divide-y divide-border border-t border-border">{open.map((r) => <ErpMatchRow key={r.id} row={r} accounts={accounts} onLink={onLink} busy={mutation.isPending} />)}</ul>
       )}
-    </Panel>
+      <SectionLabel>Linked by hand</SectionLabel>
+      {manual.length === 0 ? <p className="px-4 py-3 text-sm text-muted-foreground">No accounts linked by hand yet.</p> : (
+        <ul className="divide-y divide-border">{manual.map((r) => <ErpMatchRow key={r.id} row={r} linkedName={nameOf(r.matched_account_id)} onLink={onLink} busy={mutation.isPending} />)}</ul>
+      )}
+    </>
   );
 }
