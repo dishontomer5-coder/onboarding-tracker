@@ -13,6 +13,7 @@ import useAssistantSession from "@/hooks/useAssistantSession";
 export default function AppShell() {
   const { user } = useAuth();
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [logging, setLogging] = useState(false);
   // Lives here, not in the panel, so the conversation survives closing and reopening the panel.
   const assistant = useAssistantSession();
   const isAdmin = user?.role === "admin";
@@ -29,11 +30,11 @@ export default function AppShell() {
       <div className="md:pl-16">
         <TopBar user={user} assistantOpen={assistantOpen} onOpenAssistant={() => setAssistantOpen(true)} />
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 md:px-8 md:pb-12">
-          {phone && path === '/admin' ? <Navigate to="/" replace /> : phone && path === '/' ? <MobileHome onAsk={() => setAssistantOpen(true)} /> : <Outlet />}
+          {phone && path === '/admin' ? <Navigate to="/" replace /> : phone && path === '/' ? <MobileHome onAsk={() => setAssistantOpen(true)} onLog={() => { setLogging(true); setAssistantOpen(true); }} /> : <Outlet />}
         </main>
       </div>
       {phone && <MobileNav onAsk={() => setAssistantOpen(true)} />}
-      <AssistantPanel open={assistantOpen} onOpenChange={setAssistantOpen} session={assistant} />
+      <AssistantPanel open={assistantOpen} logging={logging} onOpenChange={open => { setAssistantOpen(open); if (!open) setLogging(false); }} session={assistant} />
     </div>
     </AssistantContext.Provider>
   );
