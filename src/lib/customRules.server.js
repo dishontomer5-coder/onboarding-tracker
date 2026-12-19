@@ -5,6 +5,9 @@ import { createCompanyNote } from "@/lib/hubspotActions.server";
 import { createSubitem } from "@/lib/mondayActions.server";
 import { listAll } from "@/lib/syncUtils.server";
 import { ACCOUNT_FIELDS, TASK_STATUSES } from "@/lib/ruleOptions";
+import { reasons, forLead } from '@/lib/attentionFlags';
+
+const ownerReasons = a => reasons(a.attention_reason).filter(f => !forLead(f)).join('; ');
 
 // Rules made in the rule builder: "when X happens (if Y), do Z".
 // Each rule remembers the last value it saw per record (RuleWatch), so it fires once per real change,
@@ -25,7 +28,7 @@ const TRIGGERS = {
     value: (a, c) => a[c.field] ?? "",
     fires: (prev, next, c) => prev !== next && (!c.to || next === c.to),
   },
-  account_flagged: { on: "account", value: (a) => (a.attention_flag ? "1" : "0"), fires: (prev, next) => prev === "0" && next === "1" },
+  account_flagged: { on: "account", value: (a) => (a.attention_flag && ownerReasons(a) ? "1" : "0"), fires: (prev, next) => prev === "0" && next === "1" },
   account_created: { on: "account", value: () => "1", fires: (prev) => prev === undefined },
   task_status: {
     on: "task",
@@ -144,7 +147,7 @@ export async function evaluateCustomRules(db, base44, { seedOnly = false } = {})
       if (!account || !conditionsHold(account, rule.config.conditions)) continue;
       const summary =
         c.type === "account_field" ? `${account.account_name}: ${ACCOUNT_FIELDS[c.field]?.label ?? c.field} ${prev || "(empty)"} → ${next || "(empty)"}`
-        : c.type === "account_flagged" ? `${account.account_name} needs attention: ${account.attention_reason}`
+        : c.type === "account_flagged" ? `${account.account_name} needs attention: ${ownerReasons(account)}`
         : c.type === "account_created" ? `New account: ${account.account_name}`
         : c.type === "task_status" ? `${account.account_name}: task "${rec.title}" is now ${next}`
         : `${account.account_name}: task "${rec.title}" is overdue (due ${rec.due_date})`;

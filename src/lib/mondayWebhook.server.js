@@ -2,7 +2,7 @@ import { secrets } from "base44:runtime";
 import { MONDAY_SYNC_CONFIG as C, monday } from "@/lib/mondaySync.server";
 import { SUBITEM_BOARD_ID } from "@/lib/mondayActions.server";
 import { fetchBoardRecord } from "@/lib/mondayActions.server";
-import { computeAttention, runCustomRules } from "@/lib/sharedSteps.server";
+import { computeAttention } from "@/lib/sharedSteps.server";
 import { AutomationError, runRule } from "@/lib/automationCore.server";
 import { sleep } from "@/lib/syncUtils.server";
 
@@ -46,6 +46,7 @@ async function removeRecord(db, base44, itemId, key) {
     const account = (await db.Account.filter({ monday_item_id: task.account_monday_item_id }, { limit: 1 })).items[0];
     const run = await runRule(db, { key, account, owners: account ? undefined : {} }, async () => {
       await db.OnboardingTask.delete(task.id);
+      await computeAttention(db, base44);
       return `Task "${task.title}" removed on Monday.com`;
     });
     return run.status === "success" ? "processed" : run.status;
@@ -130,7 +131,7 @@ export async function processMondayEvent(base44, event) {
     await computeAttention(db, base44);
     return `${account.account_name} updated from Monday.com`;
   });
-  if (record.kind === "subitem" && run.status === "success") await runCustomRules(db, base44);
+  if (record.kind === "subitem" && run.status === "success") await computeAttention(db, base44);
   return run.status === "success" ? "processed" : run.status;
 }
 

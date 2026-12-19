@@ -8,6 +8,7 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_VIEWS, CHIP_VIEWS, loadOverdueByAccount } from "@/lib/accountViews";
 import { formatDate } from "@/lib/constants";
+import AttentionReasons from '@/components/account/AttentionReasons';
 import NewAccountDialog from "@/components/accounts/NewAccountDialog";
 import usePeopleNames from "@/hooks/usePeopleNames";
 import { cn } from "@/lib/utils";
@@ -130,9 +131,7 @@ function AccountList({ q, view, sort }) {
                 <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="data-row flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{a.account_name}</p>
-                    {a.attention_flag && a.attention_reason && (view === "attention" || view === "golive")
-                      ? <p className="text-sm text-danger-foreground">{a.attention_reason}</p>
-                      : null}
+
                     <p className="truncate text-xs text-muted-foreground">
                       CSM {a.csm_email ? nameOf(a.csm_email) : "unassigned"}{a.ae_email ? ` · AE ${nameOf(a.ae_email)}` : ""}
                       {a.attention_flag && view !== "attention" && view !== "golive" && <span className="ml-2 font-medium text-danger-foreground">Needs attention</span>}
@@ -147,6 +146,7 @@ function AccountList({ q, view, sort }) {
                   <span className="md:w-24"><StatusBadge value={a.plan_health} /></span>
                   <span className="text-sm text-muted-foreground md:w-28">{a.deal_close_date ? formatDate(a.deal_close_date) : "—"}</span>
                 </Link>
+                {(view === 'attention' || view === 'golive') && <AttentionReasons account={a} className="px-4 pb-3 text-danger-foreground" />} 
               </li>
             ))}
           </ul>

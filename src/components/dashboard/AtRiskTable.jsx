@@ -1,3 +1,4 @@
+import AttentionReasons from '@/components/account/AttentionReasons';
 import usePeopleNames from "@/hooks/usePeopleNames";
 import { Link } from "@tanstack/react-router";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
@@ -32,7 +33,7 @@ export default function AtRiskTable({ accounts, loading }) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.stage ?? "—"}</td>
                     <td className="px-4 py-2.5"><StatusBadge value={a.plan_health} /></td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{a.attention_reason || "—"}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground"><AttentionReasons account={a} /></td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.csm_email ? nameOf(a.csm_email) : "—"}</td>
                   </tr>
                 ))}
@@ -47,8 +48,9 @@ export default function AtRiskTable({ accounts, loading }) {
                     <span className="font-medium">{a.account_name}</span>
                     <StatusBadge value={a.plan_health} />
                   </div>
-                  <p className="text-sm text-muted-foreground">{a.stage ?? "No rollout"} · {a.attention_reason || "No reason given"}</p>
+                  <p className="text-sm text-muted-foreground">{a.stage ?? "No rollout"}</p>
                 </Link>
+                <AttentionReasons account={a} className="px-4 pb-3 text-muted-foreground" />
               </li>
             ))}
           </ul>

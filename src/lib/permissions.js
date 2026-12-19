@@ -8,6 +8,8 @@ export const readsAll = (user) => user?.role === "admin" || user?.role === "exec
 export const leadsTerritory = (user, territory) =>
   user?.role === "executive" || (user?.role === "lead" && !!user.territory && territory === user.territory);
 
+export const canDismiss = (user, account) => readsAll(user) || leadsTerritory(user, account.territory);
+
 // Accounts and their tasks: admins, the account's CSM, AE or SE, a lead of the same territory, or an executive.
 export function canEditRecord(user, record) {
   if (!user || !record || record.is_archived) return false;

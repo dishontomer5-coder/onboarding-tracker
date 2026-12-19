@@ -68,18 +68,18 @@ export async function applyErp(db, base44, syncedAt) {
     const patch = { matched_account_id: account?.id ?? null, match_type, needs_matching: !account };
     if (changed(e, patch)) erpUpdates.push({ id: e.id, ...patch });
   }
-  let valuesChanged = false;
+
   const accountUpdates = accounts.flatMap((a) => {
     const e = claimed.get(a.id);
     const values = e ? erpValues(e) : ERP_EMPTY;
-    if (changed(a, values)) valuesChanged = true;
+
     const patch = { ...values, erp_synced_at: e ? syncedAt ?? a.erp_synced_at ?? null : null };
     return changed(a, patch) ? [{ id: a.id, ...patch }] : [];
   });
   let written = await writeAll(db.ErpAccount, [], erpUpdates);
   written += await writeAll(db.Account, [], accountUpdates);
   // Credit hold and overdue amounts feed the attention flag.
-  if (valuesChanged) written += await computeAttention(db, base44);
+  written += await computeAttention(db, base44);
   return { written, matched: claimed.size, unmatched: erpRows.length - claimed.size };
 }
 

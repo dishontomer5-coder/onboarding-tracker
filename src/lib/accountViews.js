@@ -7,7 +7,7 @@ export const ACCOUNT_VIEWS = {
   attention: {
     label: "Needs attention",
     explain:
-      "Flagged when the deal closes within 90 days and the rollout is At risk, Off track or past its go-live date, or when a signed customer has no rollout yet. Open an account to see its tasks and timeline, add a task or log a note.",
+      "Flagged when the deal closes within 90 days and the rollout is At risk, Off track or past its go-live date, or when a signed customer has no rollout yet. Also includes Closed Won accounts without a CSM, On track rollouts with overdue tasks, credit holds and overdue balances. Open an account to see its tasks and timeline, add a task or log a note.",
     query: () => ({ attention_flag: true }),
     sort: "deal_close_date",
   },

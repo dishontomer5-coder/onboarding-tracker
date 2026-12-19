@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import AttentionReasons from '@/components/account/AttentionReasons';
 import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
 import { canEditDeal, canEditRecord, readsAll } from "@/lib/permissions";
@@ -81,7 +82,7 @@ function AccountDetail() {
           )}
           {account.attention_flag && <StatusBadge value="Needs attention" tone="red" />}
         </div>
-        {account.attention_flag && account.attention_reason && <p className="mt-2 text-sm text-danger-foreground">{account.attention_reason}</p>}
+        <AttentionReasons account={account} className="mt-2 text-danger-foreground" />
       </div>
       <AccountSummary account={account} />
       {canEdit && hasRollout && <AccountEditControls account={account} />}

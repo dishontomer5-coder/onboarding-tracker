@@ -162,6 +162,10 @@
       "type": "string",
       "description": "Computed at the end of each sync"
     },
+    "attention_dismissals": {
+      "type": "object",
+      "description": "By flag key: dismissed_until (ISO timestamp or forever), reason and dismissed_by (user email)."
+    },
     "last_activity_at": {
       "type": "string",
       "format": "date-time",
