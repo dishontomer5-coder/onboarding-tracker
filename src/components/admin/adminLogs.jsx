@@ -1,8 +1,12 @@
 import StatusBadge from "@/components/ui-kit/StatusBadge";
+import PersonName from "@/components/admin/PersonName";
 import { formatDateTime } from "@/lib/constants";
 
 const statusTone = (v) => (/fail|error/i.test(v ?? "") ? "red" : /success|ok|done|processed/i.test(v ?? "") ? "green" : "gray");
 const status = (v) => <StatusBadge value={v} tone={statusTone(v)} />;
+// Team changes store emails as the old and new values: show the person's name instead.
+const PEOPLE_FIELDS = ["CSM", "AE", "SE", "Owner"];
+const valueOrName = (v, row) => (v && PEOPLE_FIELDS.includes(row.field) ? <PersonName email={v} /> : v ?? "—");
 
 // The three logs the Admin page switches between in one panel.
 export const ADMIN_LOGS = [
@@ -10,11 +14,11 @@ export const ADMIN_LOGS = [
     key: "changes", label: "Change log", entity: "ChangeLog", sort: "-changed_at",
     columns: [
       { key: "changed_at", label: "When", render: formatDateTime },
-      { key: "changed_by_name", label: "Changed by", render: (v, row) => v || row.changed_by_email },
+      { key: "changed_by_name", label: "Changed by", render: (v, row) => v || <PersonName email={row.changed_by_email} /> },
       { key: "record_name", label: "Record" },
       { key: "field", label: "Field" },
-      { key: "old_value", label: "From" },
-      { key: "new_value", label: "To" },
+      { key: "old_value", label: "From", render: valueOrName },
+      { key: "new_value", label: "To", render: valueOrName },
     ],
   },
   {
