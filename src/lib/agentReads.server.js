@@ -42,6 +42,9 @@ export async function findAccounts(base44, { q }) {
   return { matches };
 }
 
+// HubSpot's deal type labels for its built-in values; any other value (e.g. a custom renewal type) passes through as HubSpot sends it.
+const DEAL_TYPES = { newbusiness: "New business", existingbusiness: "Existing business" };
+
 const ownerRole = (email, me) => (!email ? "none" : email.toLowerCase() === me ? "you" : "assigned");
 
 // A task owner's role on this account (CSM, AE, SE), worked out from the account team, never guessed.
@@ -68,7 +71,7 @@ export async function accountBrief(base44, { account_id }) {
   return {
     account: { account_id: a.id, account_name: a.account_name, domain: a.domain ?? null, customer_status: a.customer_status ?? null, territory: a.territory ?? null, in_hubspot: a.in_hubspot !== false, attention_reason: a.attention_flag ? a.attention_reason ?? null : null },
     owners: { csm: ownerRole(a.csm_email, me), ae: ownerRole(a.ae_email, me), se: ownerRole(a.se_email, me) },
-    deal: a.deal_name ? { name: a.deal_name, stage: a.deal_stage ?? null, amount: a.deal_amount ?? null, close_date: a.deal_close_date ?? null, is_closed: !!a.deal_is_closed, is_closed_won: !!a.deal_is_closed_won } : null,
+    deal: a.deal_name ? { name: a.deal_name, type: a.deal_type ? DEAL_TYPES[a.deal_type] ?? a.deal_type : null, stage: a.deal_stage ?? null, amount: a.deal_amount ?? null, close_date: a.deal_close_date ?? null, is_closed: !!a.deal_is_closed, is_closed_won: !!a.deal_is_closed_won } : null,
     rollout: rollout ? { stage: a.stage ?? null, health: a.plan_health ?? null, kickoff_date: a.kickoff_date ?? null, target_go_live: a.target_go_live ?? null } : null,
     open_tasks: openTasks,
     open_recovery_task: openTasks.find((t) => /^recovery plan/i.test(t.title)) ?? null,
