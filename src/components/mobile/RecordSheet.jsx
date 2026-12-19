@@ -29,7 +29,7 @@ export default function RecordSheet({account:a, task, deal, close}) {
       {a && <>
         <div className="flex flex-wrap gap-2 text-sm [&>button]:inline-flex [&>button]:items-center [&>button]:gap-2">
           {canLog && <Button variant="outline" aria-expanded={note} onClick={()=>setNote(!note)}><NotebookPen/>{note?'Close note':'Log note'}</Button>}
-          <Button className="bg-ai text-ai-foreground" onClick={()=>{close();ask(task ? `Brief me on ${a.account_name}, focusing on the task “${task.title}”` : `Brief me on ${a.account_name}`)}}><Sparkles/>Ask AI</Button>
+          <Button className="bg-ai text-ai-foreground" onClick={()=>{close();ask(task ? `Brief me on ${a.account_name}, focusing on the task “${task.title}”` : `Brief me on ${a.account_name}`)}}><Sparkles/>Raider</Button>
           {!task && (user.role==='admin'||leadsTerritory(user,a.territory)) && a.hubspot_record_id && a.in_hubspot!==false && <AccountTeamDialog account={a} showLabel/>}
         </div>
         {note && <LogNoteBox account={a}/>}

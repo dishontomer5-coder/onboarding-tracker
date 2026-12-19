@@ -63,8 +63,8 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
         )}
       >
         <Sparkles className="h-4 w-4" />
-        <span className="hidden sm:inline">Ask AI</span>
-        <span className="sr-only sm:hidden">Open onboarding assistant</span>
+        <span className="hidden sm:inline">Raider</span>
+        <span className="sr-only sm:hidden">Open Raider</span>
       </button>
       <span className="ml-auto md:hidden" />
       <NotificationBell user={user} />

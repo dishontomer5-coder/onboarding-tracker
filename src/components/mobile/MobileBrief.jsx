@@ -33,7 +33,7 @@ export default function MobileBrief({ account: a, editable, embedded }) {
     <div className={embedded ? 'hidden' : 'grid gap-2'}>
       <Button disabled={!canLog} aria-expanded={note} onClick={() => setNote(!note)}><NotebookPen/>{note ? 'Close note' : 'Log note'}</Button>
       {note && canLog && <LogNoteBox account={a}/>}
-      <Button className="bg-ai text-ai-foreground" onClick={() => ask(`Brief me on ${a.account_name}${a.domain ? ` (${a.domain})` : ''}`)}><Sparkles/>Ask AI about this</Button>
+      <Button className="bg-ai text-ai-foreground" onClick={() => ask(`Brief me on ${a.account_name}${a.domain ? ` (${a.domain})` : ''}`)}><Sparkles/>Raider</Button>
       <Button asChild variant="outline"><Link to="/accounts/$accountId" params={{ accountId:a.id }} search={{ full: true }}><ArrowUpRight/>Open full page</Link></Button>
     </div>
   </article>;

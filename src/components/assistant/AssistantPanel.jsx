@@ -5,7 +5,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import AssistantChat from "@/components/assistant/AssistantChat";
 
-const TITLE = "Onboarding assistant";
+const TITLE = "Raider";
 const SUBTITLE = "Answers from the accounts you can see";
 
 // Links WhatsApp to this user, once. The SDK adds the signed-in session to Base44's connect link, which

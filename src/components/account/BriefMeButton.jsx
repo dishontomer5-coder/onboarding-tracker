@@ -14,7 +14,7 @@ export default function BriefMeButton({ accountName }) {
       className="h-11 shrink-0 rounded-full border border-ai/30 bg-ai-soft px-3 text-ai hover:border-ai/60 hover:bg-ai/10 md:h-8"
     >
       <Sparkles aria-hidden="true" className="size-3.5" />
-      Brief me
+      Raider
     </Button>
   );
 }

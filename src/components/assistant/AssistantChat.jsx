@@ -68,7 +68,7 @@ export default function AssistantChat({ session, logging = false }) {
           autoFocus={logging}
           style={logging ? {minWidth:0} : undefined}
           placeholder={logging ? 'What happened?' : 'e.g. How is Northwind Freight doing?'}
-          aria-label="Message the onboarding assistant"
+          aria-label="Message Raider"
           className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-base outline-none transition-colors placeholder:text-muted-foreground focus:border-ai focus:ring-2 focus:ring-ai/20 md:text-sm"
         />
         {logging && <DictateButton setText={setText} inputRef={inputRef} disabled={sending}/>}

@@ -11,7 +11,7 @@ export default function MobileNav({ onAsk }) {
       <Icon size={21}/>{label}
     </Link>)}
     <button type="button" onClick={onAsk} aria-haspopup="dialog" className="col-start-3 row-start-1 flex flex-col items-center gap-1 text-sidebar-primary">
-      <span className="-mt-3 grid h-12 w-12 place-items-center rounded-full bg-ai text-ai-foreground ring-4 ring-sidebar"><Sparkles size={26}/></span>Ask AI
+      <span className="-mt-3 grid h-12 w-12 place-items-center rounded-full bg-ai text-ai-foreground ring-4 ring-sidebar"><Sparkles size={26}/></span>Raider
     </button>
   </nav>;
 }

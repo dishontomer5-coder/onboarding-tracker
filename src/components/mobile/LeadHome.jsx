@@ -42,6 +42,6 @@ export default function LeadHome({user,onAsk}) {
       {panel?.key==='nudge' && <LeadNudge account={panel.account} ae={personName(panel.account.ae_email)} close={close}/>}
       {titles[panel?.key] && <LeadList user={user} kind={panel.key} title={titles[panel.key]} close={close}/>}
     </>}
-    <button onClick={onAsk} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-ai text-lg font-semibold text-ai-foreground"><Sparkles size={22}/>Ask AI</button>
+    <button onClick={onAsk} className="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-ai text-lg font-semibold text-ai-foreground"><Sparkles size={22}/>Raider</button>
   </section>;
 }

@@ -24,7 +24,7 @@ export default function RepHome({user,onLog}) {
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{a.account_name}</p>
             <p className="truncate text-xs text-muted-foreground">{a.deal_amount!=null && `${formatUSD(a.deal_amount)} · `}Closes {format(parseISO(a.deal_close_date),'MMM d')}</p>
           </div>
-          <Button asChild size="sm" variant="outline"><Link to="/accounts/$accountId" params={{accountId:a.id}} search={{full:undefined}} aria-label={`Brief me on ${a.account_name}`}>Brief me</Link></Button>
+          <Button asChild size="sm" variant="outline"><Link to="/accounts/$accountId" params={{accountId:a.id}} search={{full:undefined}} aria-label={`Raider brief for ${a.account_name}`}>Raider</Link></Button>
         </div>)}</div>
       </section>
     </>}
