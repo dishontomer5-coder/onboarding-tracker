@@ -9,7 +9,7 @@ import useAccountAction from '@/hooks/useAccountAction';
 import { leadsTerritory } from '@/lib/permissions';
 
 export default function LeadAssign({user,account,close}) {
-  const permitted = leadsTerritory(user,account.territory);
+  const permitted = user.role==='admin' || leadsTerritory(user,account.territory);
   const load = useServerFn(getPeopleNames);
   const people = useQuery({queryKey:['accounts','lead-assignees',user.id,user.territory],enabled:permitted,queryFn:()=>load()});
   const save = useAccountAction(updateOwners,'SE saved in HubSpot');

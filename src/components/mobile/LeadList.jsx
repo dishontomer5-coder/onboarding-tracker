@@ -16,7 +16,7 @@ export default function LeadList({user,kind,title,close,onAssign}) {
         <span className="w-full truncate text-sm font-semibold">{a.account_name}</span>
         <span className="w-full truncate text-xs text-muted-foreground">{kind==='onboarding' ? a.stage || a.plan_health : [a.deal_amount!=null && formatUSD(a.deal_amount),a.deal_stage].filter(Boolean).join(' · ')}</span>
       </Link>
-      {missing && leadsTerritory(user,a.territory) && <Button size="sm" variant="outline" onClick={()=>onAssign(a)}>Assign SE</Button>}
+      {missing && (user.role==='admin' || leadsTerritory(user,a.territory)) && <Button size="sm" variant="outline" onClick={()=>onAssign(a)}>Assign SE</Button>}
     </div>)}
     {query.hasNextPage && <button disabled={query.isFetchingNextPage} className="w-full border-t text-sm font-medium text-primary" onClick={()=>query.fetchNextPage()}>{query.isFetchingNextPage?'Loading…':query.isFetchNextPageError?'Try again':'Load more'}</button>}
   </>;

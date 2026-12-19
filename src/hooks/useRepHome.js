@@ -8,7 +8,7 @@ export default function useRepHome(user) {
   const email = user.email?.trim().toLowerCase();
   return useQuery({
     queryKey:['accounts','rep-home',user.id,email,today],
-    enabled:user.role==='user' && !!email,
+    enabled:['user','admin'].includes(user.role) && !!email,
     queryFn:async()=>{
       const {Account,OnboardingTask} = base44.entities;
       const mine = {$or:[{ae_email:email},{se_email:email},{csm_email:email}]};

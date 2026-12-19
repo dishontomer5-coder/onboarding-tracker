@@ -9,7 +9,7 @@ const scopes = {
   missing: {...OPEN_DEALS,deal_amount:{$gt:BIG_DEAL},$or:[{se_email:{$exists:false}},{se_email:null},{se_email:''}]},
 };
 const scoped = (user,key) => ({...scopes[key], territory:user.territory});
-const allowed = user => user.role==='lead' && !!user.territory?.trim();
+const allowed = user => ['lead','admin'].includes(user.role) && !!user.territory?.trim();
 
 export function useLeadPipeline(user) {
   return useQuery({
