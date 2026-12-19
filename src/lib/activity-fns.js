@@ -4,13 +4,13 @@ import { getCaller, loadAsCaller } from "@/lib/actionCore.server";
 import { readsAll } from "@/lib/permissions";
 import { logNoteAction, updateOwnersAction } from "@/lib/accountActions.server";
 
-// HubSpot note on the company first, then (if there is a rollout) a Monday.com update on its item.
+// HubSpot note or call on the company first, then (if there is a rollout) a Monday.com update on its item.
 export const logNote = createServerFn({ method: "POST" })
   .validator(z.object({
     account_id: z.string().max(64),
     body: z.string().trim().min(1).max(5000),
     kind: z.enum(["note", "call"]).optional(),
-    contact: z.string().trim().max(200).optional(),
+    contact_id: z.string().trim().min(1).max(64).optional(),
     outcome: z.enum(["Connected", "Left voicemail", "No answer", "Meeting booked"]).optional(),
   }))
   .handler(({ data, context }) => logNoteAction(context.getBase44(), data));

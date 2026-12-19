@@ -1,11 +1,11 @@
 import { canEditRecord, leadsTerritory } from "@/lib/permissions";
 import { escapeHtml, fail, getCaller, loadAsCaller, logChange, ownerFields, upstream } from "@/lib/actionCore.server";
 import { hubspotWriter } from "@/lib/hubspot.server";
-import { createCompanyNote } from "@/lib/hubspotActions.server";
+import { createCompanyCall, createCompanyNote } from "@/lib/hubspotActions.server";
 import { createSubitem, postItemUpdate } from "@/lib/mondayActions.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { OWNER_FIELDS, resolveProperties } from "@/lib/hubspotSync.server";
-import { startRolloutCore } from "@/lib/rolloutCore.server";
+import { ROLLOUT_REQUIRES_CLOSED_WON, startRolloutCore } from "@/lib/rolloutCore.server";
 
 // Account actions shared by the app's server functions and the assistant's tools.
 
@@ -17,7 +17,7 @@ export async function loadAccount(base44, id, { needsRollout = true } = {}) {
   return { user, account };
 }
 
-// HubSpot note on the company first, then (if there is a rollout) a Monday.com update on its item.
+// HubSpot note or call on the company first, then (if there is a rollout) a Monday.com update on its item.
 export async function logNoteAction(base44, data) {
   const user = await getCaller(base44);
   const account = await loadAsCaller(base44, "Account", data.account_id);
@@ -28,29 +28,46 @@ export async function logNoteAction(base44, data) {
   if (!toHubspot && !toMonday) fail(400, "This account is not in HubSpot or Monday.com");
 
   const who = user.full_name || user.email;
-  // A call is stored as a note with a call header, so it shows on the HubSpot company timeline and Monday.com item.
   const isCall = data.kind === "call";
-  const header = isCall ? `<b>Call${data.contact ? ` with ${escapeHtml(data.contact)}` : ""}${data.outcome ? ` · ${escapeHtml(data.outcome)}` : ""}</b><br>` : "";
+  if (isCall && !data.outcome) return { error: 'Choose a call outcome.' };
+  let contact;
+  if (isCall && data.contact_id) {
+    contact = await loadAsCaller(base44, 'Contact', data.contact_id);
+    if (contact.is_archived || contact.account_id !== account.id || (toHubspot && (!contact.hubspot_contact_id || (contact.company_hubspot_id && contact.company_hubspot_id !== account.hubspot_record_id)))) {
+      return { error: 'Choose an active contact linked to this account.' };
+    }
+  }
+  const name = contact && [contact.first_name, contact.last_name].filter(Boolean).join(' ');
+  const callLabel = `Call${name ? ` with ${name}` : ''}`;
+  const header = isCall ? `<b>${escapeHtml(callLabel)} · ${escapeHtml(data.outcome)}</b><br>` : '';
   const html = `${header}${escapeHtml(data.body).replace(/\n/g, "<br>")}<br><br>— ${escapeHtml(who)} via Ridgeline CRM`;
   const ids = {};
   if (toHubspot) {
-    const res = await upstream("hubspot", async () => createCompanyNote(await hubspotWriter(base44), account.hubspot_record_id, html));
+    const res = await upstream('hubspot', async () => {
+      const hs = await hubspotWriter(base44);
+      return isCall ? createCompanyCall(hs, account.hubspot_record_id, contact?.hubspot_contact_id, data.outcome, html)
+        : createCompanyNote(hs, account.hubspot_record_id, html);
+    });
     if (res.error) return { error: res.error };
-    ids.hubspot_note_id = res.value;
+    ids[isCall ? 'hubspot_call_id' : 'hubspot_note_id'] = res.value;
   }
   let warning;
   if (toMonday) {
     const res = await upstream("monday", () => postItemUpdate(account.monday_item_id, html));
     if (res.error && !toHubspot) return { error: res.error };
-    if (res.error) warning = "Saved to HubSpot, but Monday.com didn't accept the note.";
+    if (res.error) warning = `Saved to HubSpot, but Monday.com didn't accept the ${isCall ? 'call update' : 'note'}.`;
     else ids.monday_update_id = res.value;
   }
 
-  const target = ids.hubspot_note_id && ids.monday_update_id ? "both" : ids.hubspot_note_id ? "hubspot" : "monday";
+  const hubspot_id = ids.hubspot_call_id ?? ids.hubspot_note_id ?? null;
+  const target = hubspot_id && ids.monday_update_id ? 'both' : hubspot_id ? 'hubspot' : 'monday';
   const db = base44.asServiceRole.entities;
-  const body = isCall ? `Call${data.contact ? ` with ${data.contact}` : ""}${data.outcome ? ` (${data.outcome})` : ""}: ${data.body}` : data.body;
-  // hubspot_id lets the HubSpot sync match this row to its HubSpot note instead of copying it again.
-  const activity = await db.Activity.create({ account_id: account.id, kind: isCall ? "call" : "note", source: "app", hubspot_id: ids.hubspot_note_id ?? null, body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account) });
+  const body = isCall ? `${callLabel} (${data.outcome}): ${data.body}` : data.body;
+  const activity = await db.Activity.create({
+    account_id: account.id, kind: isCall ? 'call' : 'note', source: 'app', hubspot_id,
+    ...(contact && { contact_hubspot_id: contact.hubspot_contact_id, contact_name: name || null }),
+    body, author_email: user.email, target, created_at: new Date().toISOString(), ...ownerFields(account),
+  });
   await logChange(db, user, { account, field: isCall ? "Call" : "Note", old_value: "", new_value: body.slice(0, 200), target });
   return { ok: true, warning, activity_id: activity.id, ...ids };
 }
@@ -58,6 +75,7 @@ export async function logNoteAction(base44, data) {
 // Safe to repeat: reuses an item already on the board for this domain and only adds missing template subitems.
 export async function startRolloutAction(base44, data) {
   const { user, account } = await loadAccount(base44, data.id, { needsRollout: false });
+  if (account.deal_is_closed_won !== true) return { error: ROLLOUT_REQUIRES_CLOSED_WON };
   if (account.has_rollout && account.monday_item_id) return { ok: true, already: true };
   if (!account.domain) fail(400, "This account has no domain");
   const res = await startRolloutCore(base44, account, user);

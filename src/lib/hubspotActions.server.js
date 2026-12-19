@@ -29,6 +29,26 @@ export async function patchDeal(hs, dealId, properties) {
   return { ...deal.properties, id: deal.id };
 }
 
+export async function createCompanyCall(hs, companyId, contactId, outcome, html) {
+  const dispositions = await hs('/calling/v1/dispositions');
+  const disposition = dispositions.find(d => d.label === outcome && !d.deleted);
+  if (!disposition?.id) throw new SyncError('Call outcome unavailable');
+  const link = (recordId, associationTypeId) => ({
+    to: { id: id(recordId) }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId }],
+  });
+  const associations = [link(companyId, 182)];
+  if (contactId) associations.push(link(contactId, 194));
+  const call = await hs('/crm/v3/objects/calls', {
+    method: 'POST',
+    body: { associations, properties: {
+      hs_timestamp: new Date().toISOString(), hs_call_title: `Call: ${outcome}`,
+      hs_call_body: html, hs_call_disposition: disposition.id,
+      hs_call_status: outcome === 'No answer' ? 'NO_ANSWER' : 'COMPLETED',
+    } },
+  });
+  return id(call.id);
+}
+
 export async function createCompanyNote(hs, companyId, html) {
   const note = await hs("/crm/v3/objects/notes", {
     method: "POST",

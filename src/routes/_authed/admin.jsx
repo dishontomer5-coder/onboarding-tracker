@@ -7,6 +7,7 @@ import SyncPanel from "@/components/admin/SyncPanel";
 import ErpNeedsMatching from "@/components/admin/ErpNeedsMatching";
 import LiveUpdatesPanel from "@/components/admin/LiveUpdatesPanel";
 import DemoResetPanel from "@/components/admin/DemoResetPanel";
+import TerritoryMismatches from "@/components/admin/TerritoryMismatches";
 import { runHubspotSyncNow } from "@/lib/hubspot-fns";
 import { runMondaySyncNow } from "@/lib/monday-fns";
 import { runErpSyncNow } from "@/lib/erp-fns";
@@ -50,6 +51,7 @@ function AdminPage() {
           <ErpNeedsMatching />
         </div>
       </div>
+      <TerritoryMismatches userId={user.id} />
       <AdminLogsPanel />
       <LiveUpdatesPanel />
       <DemoResetPanel />

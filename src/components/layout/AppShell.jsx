@@ -18,9 +18,9 @@ export default function AppShell() {
   const isAdmin = user?.role === "admin";
   const phone = useIsMobile();
   const path = useRouterState({select: s => s.location.pathname.replace(/\/+$/, '') || '/'});
-  const { send } = assistant;
+  const { send, sending } = assistant;
   const ask = useCallback((text) => { setAssistantOpen(true); send(text); }, [send]);
-  const assistantApi = useMemo(() => ({ ask }), [ask]);
+  const assistantApi = useMemo(() => ({ ask, sending }), [ask, sending]);
 
   return (
     <AssistantContext.Provider value={assistantApi}>

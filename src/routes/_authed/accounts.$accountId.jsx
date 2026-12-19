@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
+import BriefMeButton from "@/components/account/BriefMeButton";
 import { canEditDeal, canEditRecord, readsAll } from "@/lib/permissions";
 import StartRolloutButton from "@/components/account/StartRolloutButton";
 import LogNoteBox from "@/components/account/LogNoteBox";
@@ -77,7 +78,10 @@ function AccountDetail() {
       <div>
         <BackLink />
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="page-title">{account.account_name}</h1>
+          <div className="flex min-w-0 max-w-full items-center gap-2.5">
+            <h1 className="page-title min-w-0 break-words">{account.account_name}</h1>
+            <BriefMeButton accountName={account.account_name} />
+          </div>
           {hasRollout ? (
             <>
               {account.stage && <StatusBadge value={account.stage} tone="blue" />}
@@ -95,8 +99,8 @@ function AccountDetail() {
       {canEdit && !hasRollout && <StartRolloutButton account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
-          <AccountTasks account={account} editable={canEdit && hasRollout} />
-          {canEdit && <LogNoteBox account={account} />}
+          <AccountTasks key={account.id} account={account} editable={canEdit && hasRollout} />
+          {canEdit && <LogNoteBox key={account.id} account={account} />}
           <ActivityTimeline account={account} />
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
