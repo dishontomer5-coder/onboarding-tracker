@@ -32,7 +32,7 @@ export default function LogNoteBox({ account }) {
 
   const submit = (e) => {
     e.preventDefault();
-    const data = { account_id: account.id, body: body.trim(), kind, ...(kind === "call" ? { outcome, ...(contact ? { contact } : {}) } : {}) };
+    const data = { account_id: account.id, body: body.trim(), kind, ...(kind === "call" ? { outcome, ...(contact ? { contact_id: contact } : {}) } : {}) };
     log.mutate(data, { onSuccess: (res) => !res?.error && setBody("") });
   };
 
@@ -58,7 +58,7 @@ export default function LogNoteBox({ account }) {
               <SelectTrigger className="h-9 text-sm" aria-label="Who you spoke with"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none">Contact (optional)</SelectItem>
-                {(contactsQ.data?.items ?? []).map((c) => <SelectItem key={c.id} value={fullName(c)}>{fullName(c)}{c.job_title ? ` · ${c.job_title}` : ""}</SelectItem>)}
+                {(contactsQ.data?.items ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{fullName(c)}{c.job_title ? ` · ${c.job_title}` : ""}</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={outcome} onValueChange={setOutcome}>

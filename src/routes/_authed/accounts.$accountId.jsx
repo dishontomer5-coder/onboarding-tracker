@@ -89,7 +89,7 @@ function AccountDetail() {
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <AccountTasks key={account.id} account={account} editable={canEdit && hasRollout} />
-          {canEdit && <LogNoteBox account={account} />}
+          {canEdit && <LogNoteBox key={account.id} account={account} />}
           <ActivityTimeline account={account} />
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
