@@ -9,8 +9,8 @@ export default function MobileNav({ isAdmin }) {
           key={to}
           to={to}
           activeOptions={{ exact: !!exact }}
-          className="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"
-          activeProps={{ className: "!text-primary", "aria-current": "page" }}
+          className="relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"
+          activeProps={{ className: "!text-primary before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:rounded-b-full before:bg-primary", "aria-current": "page" }}
         >
           <Icon className="h-5 w-5" />
           <span className="max-w-full truncate px-0.5">{label}</span>

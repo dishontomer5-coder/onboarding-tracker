@@ -10,7 +10,7 @@ export default function BarList({ rows, color = "hsl(var(--primary))", total }) 
             <span className="font-semibold tabular-nums">{r.count}</span>
           </div>
           <div className="h-2 rounded-full bg-muted">
-            <div className="h-2 rounded-full transition-all" style={{ width: `${(r.count / max) * 100}%`, backgroundColor: r.color ?? color }} />
+            <div className="h-2 rounded-full" style={{ width: `${(r.count / max) * 100}%`, backgroundColor: r.color ?? color }} />
           </div>
         </li>
       ))}

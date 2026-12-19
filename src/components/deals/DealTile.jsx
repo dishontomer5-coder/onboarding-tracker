@@ -15,7 +15,7 @@ export default function DealTile({ account: a, onOpen }) {
   const { nameOf } = usePeopleNames();
   const days = daysInStage(a);
   return (
-    <button type="button" onClick={() => onOpen(a)} className="card-surface focus-ring flex w-full flex-col gap-3 p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop">
+    <button type="button" onClick={() => onOpen(a)} className="card-surface focus-ring flex w-full flex-col gap-3 p-4 text-left hover:border-primary/50">
       <span className="flex w-full items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold">{a.deal_name ?? "Untitled deal"}</span>

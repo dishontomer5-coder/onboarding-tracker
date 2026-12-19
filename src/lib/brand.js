@@ -1,0 +1,2 @@
+// Ridgeline's mark: a white ridge on navy. The side rail uses the same navy, so the mark sits on it seamlessly.
+export const LOGO_URL = "https://media.base44.com/images/public/6afef058c0257a7818731c87/29b35ce47_logo.png";

@@ -19,11 +19,11 @@ export default function MetricStrip({ metrics, loading }) {
           search={{ view }}
           aria-label={`${label}: ${loading ? "loading" : metrics[key]}. Show the list`}
           className={cn(
-            "card-surface group relative block min-w-[70%] snap-start p-4 transition-all hover:-translate-y-px hover:border-primary/40 hover:shadow-pop sm:min-w-[45%] md:min-w-0",
+            "card-surface group relative block min-w-[70%] snap-start p-4 hover:border-primary/50 sm:min-w-[45%] md:min-w-0",
             alert && "border-danger-border bg-danger-subtle hover:border-danger"
           )}
         >
-          <ChevronRight aria-hidden className="absolute right-3 top-4 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+          <ChevronRight aria-hidden className="absolute right-3 top-4 h-4 w-4 text-muted-foreground/50 group-hover:text-primary" />
           <div className={cn("flex items-center gap-2 text-sm font-medium", alert ? "text-danger-foreground" : "text-muted-foreground")}>
             <Icon className="h-4 w-4" />
             {label}

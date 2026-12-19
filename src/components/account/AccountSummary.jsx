@@ -1,5 +1,5 @@
 import { useAuth } from "@/lib/AuthContext";
-import { personLabel } from "@/lib/people";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { leadsTerritory } from "@/lib/permissions";
 import { formatDate, todayISO } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ function Cell({ label, value, note, tone }) {
 // The four things an account team checks first: renewal, deal, go-live and who owns the account.
 export default function AccountSummary({ account: a }) {
   const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const today = todayISO();
 
   let renewalNote = null;
@@ -45,7 +46,7 @@ export default function AccountSummary({ account: a }) {
   }
 
   const canChangeTeam = !!user && (user.role === "admin" || leadsTerritory(user, a.territory)) && !!a.hubspot_record_id && a.in_hubspot !== false;
-  const person = (email) => (email ? personLabel(email, user) : "Unassigned");
+  const person = (email) => (email ? nameOf(email) : "Unassigned");
 
   return (
     <section aria-label="Account summary" className="card-surface grid grid-cols-2 divide-border md:grid-cols-4 md:divide-x [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-border md:[&>*:nth-child(n+3)]:border-t-0">
@@ -61,7 +62,7 @@ export default function AccountSummary({ account: a }) {
           {[["CSM", a.csm_email], ["AE", a.ae_email], ["SE", a.se_email]].map(([role, email]) => (
             <div key={role} className="flex gap-2">
               <dt className="w-8 shrink-0 text-xs leading-5 text-muted-foreground">{role}</dt>
-              <dd className="truncate font-medium" title={email ?? undefined}>{person(email)}</dd>
+              <dd className="truncate font-medium">{person(email)}</dd>
             </div>
           ))}
         </dl>

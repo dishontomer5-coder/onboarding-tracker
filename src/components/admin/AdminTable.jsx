@@ -9,7 +9,7 @@ import ShowAllToggle from "@/components/admin/ShowAllToggle";
 const PAGE = 50;
 
 // preview: rows shown until the admin expands the table. Without it the table shows the latest page.
-export default function AdminTable({ title, entity, sort, columns, preview }) {
+export default function AdminTable({ title, entity, sort, columns, preview, action }) {
   const [expanded, setExpanded] = useState(false);
   const query = useInfiniteQuery({
     queryKey: ["admin", entity],
@@ -22,7 +22,7 @@ export default function AdminTable({ title, entity, sort, columns, preview }) {
   const subtitle = !preview ? `Latest ${PAGE}` : collapsed ? `Latest ${preview}` : "All records";
 
   return (
-    <Panel title={title} subtitle={subtitle}>
+    <Panel title={title} subtitle={subtitle} action={action}>
       {query.isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No records yet.</EmptyRow> : (
         <>
           <AdminRows rows={collapsed ? rows.slice(0, preview) : rows} columns={columns} />

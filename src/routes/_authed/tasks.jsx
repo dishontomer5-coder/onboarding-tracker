@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/lib/AuthContext";
 import { TASK_STATUSES, todayISO } from "@/lib/constants";
 import { updateTask } from "@/lib/edit-fns";
-import { personLabel } from "@/lib/people";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { canEditRecord } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -59,6 +59,7 @@ function TasksPage() {
   const { view = "open", owner, sort = "due" } = Route.useSearch();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const today = todayISO();
   const me = user?.email?.toLowerCase();
   const set = (patch) => navigate({ to: "/tasks", search: (s) => ({ ...s, ...patch }) });
@@ -111,7 +112,7 @@ function TasksPage() {
             <SelectContent>
               <SelectItem value="__all">Everyone</SelectItem>
               {me && <SelectItem value={me}>Me</SelectItem>}
-              {owners.filter((o) => o !== me).map((o) => <SelectItem key={o} value={o}>{personLabel(o, user)}</SelectItem>)}
+              {owners.filter((o) => o !== me).map((o) => [o, nameOf(o)]).sort((a, b) => a[1].localeCompare(b[1])).map(([o, name]) => <SelectItem key={o} value={o}>{name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={(v) => set({ sort: v === "due" ? undefined : v })}>
@@ -125,7 +126,7 @@ function TasksPage() {
 
       <Panel
         title={`${VIEWS[view].label} tasks`}
-        subtitle={loading ? "Loading…" : `${shown.length} ${shown.length === 1 ? "task" : "tasks"}${owner ? ` · ${personLabel(owner, user)}` : ""}`}
+        subtitle={loading ? "Loading…" : `${shown.length} ${shown.length === 1 ? "task" : "tasks"}${owner ? ` · ${nameOf(owner)}` : ""}`}
         action={owner && <Button size="sm" variant="ghost" className="h-8" onClick={() => set({ owner: undefined })}><X className="mr-1 h-3.5 w-3.5" />Clear owner</Button>}
       >
         {failed ? <ErrorState title="Couldn't load tasks" onRetry={() => { tasksQ.refetch(); accountsQ.refetch(); }} /> : loading ? <LoadingRows rows={6} /> : shown.length === 0 ? (
@@ -159,7 +160,7 @@ function TasksPage() {
                       </p>
                     </div>
                     <div role="cell" className="col-start-2 min-w-0 text-sm md:col-start-auto">
-                      {t.account ? <TaskOwnerControl task={t} account={t.account} user={user} editable={editable} /> : personLabel(t.owner_email, user)}
+                      {t.account ? <TaskOwnerControl task={t} account={t.account} editable={editable} /> : nameOf(t.owner_email)}
                     </div>
                     <div role="cell" className="col-start-2 md:col-start-auto"><TaskDueDate task={t} editable={editable} overdue={overdue} /></div>
                     <div role="cell" className="col-start-2 md:col-start-auto"><TaskStatusControl task={t} editable={editable} /></div>

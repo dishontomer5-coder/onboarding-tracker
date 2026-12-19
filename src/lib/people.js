@@ -48,10 +48,3 @@ export function personName(email, me, names = {}) {
   if (me?.email && e === me.email.toLowerCase()) return "You";
   return names[e] || readableName(e) || "Unassigned";
 }
-
-// How to show a person in a list: "You" for the signed-in user, otherwise a name derived from the email.
-export function personLabel(email, me) {
-  if (!email) return "Unassigned";
-  if (me?.email && email.toLowerCase() === me.email.toLowerCase()) return "You";
-  return nameFromEmail(email);
-}
