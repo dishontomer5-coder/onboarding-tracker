@@ -1,11 +1,10 @@
-import { useAuth } from "@/lib/AuthContext";
-import { personLabel } from "@/lib/people";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { Link } from "@tanstack/react-router";
 import Panel, { EmptyRow, LoadingRows } from "@/components/ui-kit/Panel";
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 
 export default function AtRiskTable({ accounts, loading }) {
-  const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   return (
     <Panel title="Needs attention" subtitle="Flagged by the HubSpot, Monday.com and ERP syncs" action={<StatusBadge value={`${accounts.length} flagged`} tone="red" />}>
       {loading ? (
@@ -34,7 +33,7 @@ export default function AtRiskTable({ accounts, loading }) {
                     <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.stage ?? "—"}</td>
                     <td className="px-4 py-2.5"><StatusBadge value={a.plan_health} /></td>
                     <td className="px-4 py-2.5 text-muted-foreground">{a.attention_reason || "—"}</td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground" title={a.csm_email ?? undefined}>{a.csm_email ? personLabel(a.csm_email, user) : "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">{a.csm_email ? nameOf(a.csm_email) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -35,15 +35,15 @@ function Dashboard() {
           <MetricStrip metrics={data.metrics} loading={loading} />
         </>
       )}
-      {/* Most urgent first: what needs attention and what's late, then who has overdue work, then the board overview. */}
+      {/* Left: what needs attention, then stalled deals. Right: overdue work and late rollouts, then blockers and pipeline. */}
       {!error && <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <AtRiskTable accounts={data.riskAccounts} loading={loading} />
-          <PastTargetList accounts={data.pastTarget} loading={loading} />
           <StalledDeals accounts={data.stalled} total={data.stalledCount} loading={loading} />
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <OverdueOwners rows={data.overdue} loading={loading} />
+          <PastTargetList accounts={data.pastTarget} loading={loading} />
           <BlockersChart rows={data.blockers} loading={loading} />
           <PipelineCard rows={data.pipeline} loading={loading} />
           <BigDealsNoSe accounts={data.bigDeals} total={data.bigDealsCount} loading={loading} />
