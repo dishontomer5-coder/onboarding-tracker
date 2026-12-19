@@ -29,7 +29,7 @@ export default function AppShell() {
       <div className="md:pl-16">
         <TopBar user={user} assistantOpen={assistantOpen} onOpenAssistant={() => setAssistantOpen(true)} />
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-28 pt-6 md:px-8 md:pb-12">
-          {phone && path === '/admin' ? <Navigate to="/" replace /> : phone && path === '/' ? <MobileHome /> : <Outlet />}
+          {phone && path === '/admin' ? <Navigate to="/" replace /> : phone && path === '/' ? <MobileHome onAsk={() => setAssistantOpen(true)} /> : <Outlet />}
         </main>
       </div>
       {phone && <MobileNav onAsk={() => setAssistantOpen(true)} />}

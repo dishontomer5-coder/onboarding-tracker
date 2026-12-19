@@ -14,7 +14,7 @@ export default function PhoneDeals({summary,deals,q,status,stage,setSearch}) {
   return <div className="-mx-4 -mt-6 bg-card">
     <ListHeader title="Deals" summary={summary.error ? <button onClick={()=>summary.retry()}>Retry totals</button> : !summary.loading && <><strong>{money.format(total)} open</strong> · {money.format(summary.risk.amount)} at risk</>}
       query={q} onSearch={q=>setSearch({q:q||undefined})} sorts={sorts} sort={sort} onSort={setSort}
-      filters={[[ '', 'All'],...Object.entries(DEAL_STATUSES)]} active={status||''} onFilter={status=>setSearch({status:status||undefined})}>
+      filters={[[ '', 'All'],...(status==='closing_month' ? [['closing_month','Closing this month']] : []),...Object.entries(DEAL_STATUSES)]} active={status||''} onFilter={status=>setSearch({status:status||undefined})}>
       <select aria-label="Stage" className="max-w-44 shrink-0 rounded-full border bg-card px-3 text-xs" value={stage||''} onChange={e=>setSearch({stage:e.target.value||undefined})}>
         <option value="">All stages</option>{summary.stages.map(s=><option key={s}>{s}</option>)}
       </select>

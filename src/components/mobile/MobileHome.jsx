@@ -1,11 +1,13 @@
+import ExecutiveHome from '@/components/mobile/ExecutiveHome';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight, Building2 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 
 const homes = { admin: 'Executive', executive: 'Executive', lead: 'Team lead', user: 'Rep' };
 
-export default function MobileHome() {
+export default function MobileHome({onAsk}) {
   const { user } = useAuth();
+  if (user?.role === 'admin' || user?.role === 'executive') return <ExecutiveHome user={user} onAsk={onAsk}/>;
   return <section className="space-y-5">
     <h1 className="page-title">Home</h1>
     <div className="card-surface">

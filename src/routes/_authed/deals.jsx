@@ -14,7 +14,7 @@ import { DEAL_STATUSES } from "@/lib/dealRisk";
 export const Route = createFileRoute("/_authed/deals")({
   validateSearch: (s) => ({
     q: typeof s.q === "string" && s.q ? s.q : undefined,
-    status: typeof s.status === "string" && DEAL_STATUSES[s.status] ? s.status : undefined,
+    status: typeof s.status === "string" && (DEAL_STATUSES[s.status] || s.status === 'closing_month') ? s.status : undefined,
     stage: typeof s.stage === "string" && s.stage ? s.stage : undefined,
   }),
   head: () => ({ meta: [{ title: "Deals · Ridgeline CRM" }] }),

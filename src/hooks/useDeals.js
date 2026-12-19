@@ -1,3 +1,4 @@
+import { closingMonth } from '@/hooks/useExecutivePipeline';
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
@@ -33,10 +34,12 @@ export function useDealSummary() {
 }
 
 export function useDeals({ status, stage, q }) {
+  const month = status === 'closing_month' ? closingMonth() : null;
   return useInfiniteQuery({
-    queryKey: ["accounts", "deals", status ?? "all", stage ?? "", q ?? ""],
+    queryKey: ["accounts", "deals", status ?? "all", stage ?? "", q ?? "", month?.$gte],
     queryFn: ({ pageParam }) => {
       const and = statusClauses(status);
+      if (month) and.push({deal_close_date:month});
       if (q) and.push({ $or: [{ deal_name: contains(q) }, { account_name: contains(q) }] });
       const query = { ...OPEN_DEALS, ...(stage ? { deal_stage: stage } : {}), ...(and.length ? { $and: and } : {}) };
       return base44.entities.Account.filter(query, { sort: "-deal_amount", limit: 30, cursor: pageParam });
