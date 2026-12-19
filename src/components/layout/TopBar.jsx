@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Search, Sparkles } from "lucide-react";
 import { teamContext } from "@/lib/constants";
+import { LOGO_URL } from "@/lib/brand";
+import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 import NotificationBell from "@/components/layout/NotificationBell";
 import UserMenu from "@/components/layout/UserMenu";
@@ -30,6 +32,7 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur md:gap-3 md:px-8">
+      <Image src={LOGO_URL} alt="" className="h-7 w-7 shrink-0 overflow-hidden rounded md:hidden" />
       <span className="truncate text-[15px] font-semibold tracking-tight text-foreground">Ridgeline CRM</span>
       {user && (
         <span className="hidden shrink-0 rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-muted-foreground sm:inline lg:hidden">
