@@ -13,12 +13,12 @@ export default function ListHeader({title, summary, extra, query, onSearch, filt
       <button className={icon} aria-label={`Sort ${title}`} onClick={() => setSorting(true)}><ArrowDownUp size={19}/></button>
       {extra}
     </div>
-    <div className="min-h-6 text-sm text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">{summary}</div>
+    <div className="min-h-6 text-sm text-muted-foreground [&_strong]:mr-1 [&_strong]:text-base [&_strong]:font-bold [&_strong]:text-foreground">{summary}</div>
     {search && <form className="mt-2" onSubmit={e => {e.preventDefault(); onSearch(e.currentTarget.elements.term.value.trim())}}>
       <input type="search" name="term" autoFocus defaultValue={query} onChange={e => {if(!e.target.value) onSearch('')}} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full rounded-lg border bg-background px-3"/>
     </form>}
-    <div className="-mx-4 mt-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap px-4 [scrollbar-width:none]" role="group" aria-label={`Filter ${title}`}>
-      {filters.map(([key,label]) => <button key={key} aria-pressed={active === key} onClick={() => onFilter(key)} className="shrink-0 text-[13px] font-medium"><span className={`block rounded-full border px-3 py-1.5 ${active === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground'}`}>{label}</span></button>)}
+    <div className="-mx-4 mt-2 flex flex-nowrap items-center gap-1.5 overflow-x-auto whitespace-nowrap px-4 [scrollbar-width:none] [&_select]:appearance-none [&_select]:border-transparent [&_select]:bg-muted [&_select]:text-[13px] [&_select]:font-medium [&_select]:[field-sizing:content] [&_select]:[background-clip:padding-box] [&_select]:border-y-[6px]" role="group" aria-label={`Filter ${title}`}>
+      {filters.map(([key,label]) => <button key={key} aria-pressed={active === key} onClick={() => onFilter(key)} className="shrink-0 text-[13px] font-medium"><span className={`block rounded-full border px-3 py-1 ${active === key ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground'}`}>{label}</span></button>)}
       {children}
     </div>
     <Sheet open={sorting} onOpenChange={setSorting}><SheetContent side="bottom" aria-describedby={undefined} className="rounded-t-2xl bg-card px-5 pb-8">

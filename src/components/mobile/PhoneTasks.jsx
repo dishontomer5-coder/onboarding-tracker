@@ -33,7 +33,7 @@ export default function PhoneTasks({rows,shown,view,sort,owner,owners,nameOf,set
     {failed ? <ErrorState onRetry={retry}/> : loading ? <LoadingRows/> : !visible.length ? <EmptyRow>No matching tasks.</EmptyRow> : [...labels,'Completed'].map((label,i)=>{
       const tasks = visible.filter(t=>group(t)===i);
       return tasks.length>0 && <section key={label}><h2 className="sticky top-14 z-10 border-y bg-background px-4 py-1.5 text-xs font-semibold text-muted-foreground">{label}</h2>
-        <ul>{tasks.map(t=><CompactRow key={t.id} name={t.title} detail={[t.account?.account_name,t.due_date && format(parseISO(t.due_date),'MMM d')].filter(Boolean).join(' · ')} tone={toneOf(t.status)} status={t.status} bar={taskProgress(t)?.tone} onOpen={()=>select(t.id)}>
+        <ul>{tasks.map(t=><CompactRow key={t.id} name={t.title} detail={t.account?.account_name || t.due_date ? <span className="flex"><span className="truncate">{t.account?.account_name}</span>{t.due_date && <span className="shrink-0 whitespace-pre">{t.account?.account_name && ' · '}{format(parseISO(t.due_date),'MMM d')}</span>}</span> : null} tone={toneOf(t.status)} status={t.status} bar={taskProgress(t)?.tone} onOpen={()=>select(t.id)}>
           <label className="grid size-12 place-items-center"><Checkbox aria-label={`Mark ${t.title} done`} checked={t.status==='Done'} disabled={done.isPending||t.status==='Done'||!canEditRecord(user,t.account)} onCheckedChange={()=>{if(window.confirm(`Mark “${t.title}” done on Monday.com?`)) done.mutate({id:t.id,status:'Done'})}}/></label>
         </CompactRow>)}</ul></section>;
     })}
