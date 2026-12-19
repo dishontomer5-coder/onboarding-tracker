@@ -1,6 +1,6 @@
 import { APP_URL, emailOwners, notify, ownerEmails, runRule, safe } from "@/lib/automationCore.server";
 
-// The day count in a reason ("Renewal in 36 days, …") changes daily; it doesn't make a new alert.
+// The day count in a reason ("Deal closes in 36 days, …") changes daily; it doesn't make a new alert.
 export const normReason = (reason) => (reason ?? "").replace(/\d+/g, "#").trim();
 
 // R2: called with accounts whose attention just turned on or whose reason changed to a new value.

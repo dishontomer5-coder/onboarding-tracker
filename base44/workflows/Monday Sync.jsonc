@@ -30,7 +30,7 @@
       "trigger_type": "scheduled",
       "events": [],
       "schedule_mode": "recurring",
-      "cron_expression": "*/15 * * * *",
+      "cron_expression": "*/5 * * * *",
       "one_time_date": null,
       "timezone": "Asia/Jerusalem",
       "interval_value": null,
@@ -42,5 +42,5 @@
     }
   },
   "name": "Monday Sync",
-  "description": "Copies the Monday.com board into Accounts and Onboarding tasks every 15 minutes"
+  "description": "Copies the Monday.com board into Accounts and Onboarding tasks every 5 minutes"
 }

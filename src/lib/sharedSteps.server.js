@@ -36,9 +36,11 @@ const DAY = 86400000;
 
 function attentionReason(a, today) {
   const days = a.deal_close_date ? Math.round((Date.parse(a.deal_close_date) - Date.parse(today)) / DAY) : null;
-  const renewalSoon = a.has_rollout && a.deal_is_closed === false && days !== null && days >= 0 && days <= 90;
-  if (renewalSoon && (a.plan_health === "At risk" || a.plan_health === "Off track")) return `Renewal in ${days} days, rollout ${a.plan_health}`;
-  if (renewalSoon && a.target_go_live && a.target_go_live < today && a.stage !== "Live") return `Renewal in ${days} days, past go-live`;
+  const closesSoon = a.has_rollout && a.deal_is_closed === false && days !== null && days >= 0 && days <= 90;
+  // Only HubSpot's deal type makes a deal a renewal.
+  const when = /renewal/i.test(a.deal_type ?? "") ? `Renewal in ${days} days` : `Deal closes in ${days} days`;
+  if (closesSoon && (a.plan_health === "At risk" || a.plan_health === "Off track")) return `${when}, rollout ${a.plan_health}`;
+  if (closesSoon && a.target_go_live && a.target_go_live < today && a.stage !== "Live") return `${when}, past go-live`;
   if (a.customer_status === "Current Customer" && !a.has_rollout) return "Signed, no rollout started";
   return null;
 }
