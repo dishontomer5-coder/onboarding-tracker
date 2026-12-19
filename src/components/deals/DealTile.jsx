@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
+import { riskReasons, dealStatus } from '@/lib/dealRisk';
 import StatusBadge from "@/components/ui-kit/StatusBadge";
 import DealStatusChip from "@/components/deals/DealStatusChip";
 import usePeopleNames from "@/hooks/usePeopleNames";
@@ -28,6 +29,7 @@ export default function DealTile({ account: a, onOpen }) {
         <StatusBadge value={a.deal_stage ?? "No stage"} tone="blue" />
         {days && <span className="text-muted-foreground">{days}</span>}
       </span>
+      {dealStatus(a) === 'at_risk' && <span className="text-xs text-danger-foreground md:hidden">{riskReasons(a).join(' · ')}</span>}
       <span className="grid w-full grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
         <span className="min-w-0">
           <span className="block text-muted-foreground">AE</span>

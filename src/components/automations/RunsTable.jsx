@@ -1,3 +1,4 @@
+import usePhonePreview from '@/hooks/usePhonePreview';
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -14,6 +15,7 @@ export default function RunsTable() {
   const totals = useQuery({ queryKey: ["automation-run-totals"], queryFn: () => base44.entities.AutomationRun.aggregate({ query: {}, groupBy: "status" }), refetchInterval: 30000 });
   const names = new Map((rules.data ?? []).map((r) => [r.key, r.name]));
   const rows = runs.data?.items ?? [];
+  const {phone, visible, more} = usePhonePreview(rows);
   const byStatus = new Map((totals.data?.rows ?? []).map((r) => [r.status, r.count]));
   const total = [...byStatus.values()].reduce((a, b) => a + b, 0);
   const subtitle = totals.data
@@ -22,7 +24,17 @@ export default function RunsTable() {
 
   return (
     <Panel title="Runs" subtitle={subtitle}>
-      {runs.isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No runs yet.</EmptyRow> : (
+      {runs.isPending ? <LoadingRows /> : rows.length === 0 ? <EmptyRow>No runs yet.</EmptyRow> : phone ? (
+        <>
+          <ul className="divide-y text-sm">{visible.map(r => <li key={r.id} className="space-y-1 p-4">
+            <div className="flex items-start justify-between gap-2"><strong>{names.get(r.rule_key) ?? r.rule_key}</strong><StatusBadge value={r.status} tone={RUN_TONE[r.status]} /></div>
+            <p className="text-xs text-muted-foreground">{formatDateTime(r.created_at)}</p>
+            {r.account_id && <Link to="/accounts/$accountId" params={{accountId:r.account_id}} className="text-primary">{r.account_name ?? 'Account'}</Link>}
+            <p>{r.detail}</p>
+          </li>)}</ul>
+          {more}
+        </>
+      ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>

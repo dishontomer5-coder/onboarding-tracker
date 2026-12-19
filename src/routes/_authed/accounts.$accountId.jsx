@@ -18,6 +18,7 @@ import { ErrorState, LoadingRows } from "@/components/ui-kit/Panel";
 
 export const Route = createFileRoute("/_authed/accounts/$accountId")({
   head: () => ({ meta: [{ title: "Account · Ridgeline CRM" }] }),
+  validateSearch: s => ({ full: s.full === true || s.full === 'true' ? true : undefined }),
   component: AccountDetail,
 });
 
@@ -38,7 +39,12 @@ function BackLink() {
   );
 }
 
+import MobileBrief from '@/components/mobile/MobileBrief';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 function AccountDetail() {
+  const phone = useIsMobile();
+  const { full } = Route.useSearch();
   const { accountId } = Route.useParams();
   const { user } = Route.useRouteContext();
   const { data: account, isPending, isLoadingError, refetch } = useQuery({ queryKey: ["account", accountId], queryFn: () => loadAccount(accountId) });
@@ -63,6 +69,7 @@ function AccountDetail() {
   }
 
   const canEdit = canEditRecord(user, account);
+  if (phone && !full) return <MobileBrief key={account.id} account={account} editable={canEdit} />;
   const hasRollout = !!account.has_rollout && !!account.monday_item_id;
 
   return (

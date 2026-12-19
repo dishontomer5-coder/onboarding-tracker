@@ -1,3 +1,4 @@
+import usePhonePreview from '@/hooks/usePhonePreview';
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ export default function NotificationBell({ user }) {
     refetchInterval: 60000,
   });
   const items = list.data?.items ?? [];
+  const { visible, more } = usePhonePreview(items, `${email}:${open}`);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["notifications"] });
 
   const openItem = async (n) => {
@@ -55,8 +57,8 @@ export default function NotificationBell({ user }) {
           {unread.data > 0 && <button type="button" onClick={markAll} className="text-xs font-medium text-primary hover:underline">Mark all read</button>}
         </div>
         {items.length === 0 ? <p className="px-4 py-8 text-center text-sm text-muted-foreground">No notifications yet.</p> : (
-          <ul className="max-h-[420px] divide-y divide-border overflow-y-auto">
-            {items.map((n) => (
+          <ul className="max-h-[min(420px,60dvh)] divide-y divide-border overflow-y-auto">
+            {visible.map((n) => (
               <li key={n.id}>
                 <button type="button" onClick={() => openItem(n)} className={cn("w-full space-y-0.5 px-4 py-3 text-left hover:bg-surface-subtle", !n.read && "bg-primary-soft")}>
                   <p className="text-sm font-medium">{n.title}</p>
@@ -67,6 +69,7 @@ export default function NotificationBell({ user }) {
             ))}
           </ul>
         )}
+        {more}
       </PopoverContent>
     </Popover>
   );

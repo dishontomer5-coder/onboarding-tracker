@@ -30,12 +30,12 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
     const account = await loadAsCaller(base44, "Account", data.account_id);
     // History rows are read as the caller, so their own read rules (which follow the account's owners) apply.
     const mine = base44.entities;
-    const db = base44.asServiceRole.entities;
+
     const [activities, changes, runs, rules] = await Promise.all([
       mine.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 100 }),
       mine.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
       mine.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
-      db.AutomationRule.filter({}, { limit: 20 }),
+      mine.AutomationRule.filter({}, { limit: 20 }),
     ]);
     const ruleName = new Map(rules.items.map((r) => [r.key, r.name]));
     // Only admins and executives see email addresses; everyone else sees a name or the person's role on this account.

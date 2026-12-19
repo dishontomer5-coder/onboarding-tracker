@@ -1,3 +1,4 @@
+import PhoneList from '@/components/mobile/PhoneList';
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Panel from "@/components/ui-kit/Panel";
@@ -41,7 +42,7 @@ export default function AccountFields({ account: a, showTechnical }) {
   ];
   return (
     <Panel title="Details">
-      <Rows fields={fields} />
+      <PhoneList items={fields}>{visible => <Rows fields={visible} />}</PhoneList>
       {showTechnical && (
         <div className="border-t border-border">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-medium text-muted-foreground hover:bg-muted">

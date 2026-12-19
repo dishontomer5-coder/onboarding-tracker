@@ -1,3 +1,4 @@
+import usePhonePreview from '@/hooks/usePhonePreview';
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Loader2, Pencil, Phone, Plus, UserRound, X } from "lucide-react";
@@ -87,6 +88,7 @@ export default function ContactsPanel({ account, editable }) {
     queryFn: () => base44.entities.Contact.filter({ account_id: account.id, is_archived: { $ne: true } }, { sort: "first_name", limit: 50 }),
   });
   const contacts = data?.items ?? [];
+  const { visible, more } = usePhonePreview(contacts, account.id);
   const canAdd = editable && !!account.hubspot_record_id && account.in_hubspot !== false;
 
   return (
@@ -103,7 +105,7 @@ export default function ContactsPanel({ account, editable }) {
         <EmptyRow>No contacts in HubSpot yet.</EmptyRow>
       ) : (
         <ul className="divide-y divide-border">
-          {contacts.map((c) => (
+          {visible.map((c) => (
             <li key={c.id} className="px-4 py-3">
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><UserRound className="h-4 w-4" /></span>
@@ -126,6 +128,7 @@ export default function ContactsPanel({ account, editable }) {
           ))}
         </ul>
       )}
+      {more}
       {adding && <AddContactForm account={account} onDone={() => setAdding(false)} />}
     </Panel>
   );

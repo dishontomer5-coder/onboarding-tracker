@@ -4,10 +4,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { EmptyRow, ErrorState } from "@/components/ui-kit/Panel";
 import DealTile from "@/components/deals/DealTile";
 
+import usePhonePreview from '@/hooks/usePhonePreview';
+
 const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 export default function DealGrid({ query, filtered, onOpen }) {
   const deals = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const {visible, more} = usePhonePreview(deals);
   if (query.isPending) {
     return <div className={GRID}>{Array.from({ length: 6 }).map((_, i) => <div key={i} className="card-surface h-48 animate-pulse bg-muted" />)}</div>;
   }
@@ -24,15 +27,15 @@ export default function DealGrid({ query, filtered, onOpen }) {
   return (
     <TooltipProvider delayDuration={150}>
       <div className={GRID}>
-        {deals.map((a) => <DealTile key={a.id} account={a} onOpen={onOpen} />)}
+        {visible.map((a) => <DealTile key={a.id} account={a} onOpen={onOpen} />)}
       </div>
-      {query.hasNextPage && (
+      {more || (query.hasNextPage && (
         <div className="mt-4 text-center">
           <Button variant="ghost" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
             {query.isFetchingNextPage ? "Loading…" : "Load more"}
           </Button>
         </div>
-      )}
+      ))}
     </TooltipProvider>
   );
 }

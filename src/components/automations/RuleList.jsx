@@ -1,3 +1,4 @@
+import usePhonePreview from '@/hooks/usePhonePreview';
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -43,6 +44,7 @@ export default function RuleList({ user }) {
   });
   const rules = [...(data ?? [])].sort((a, b) => rank(a) - rank(b) || String(a.created_date).localeCompare(String(b.created_date)));
 
+  const {visible, more} = usePhonePreview(rules);
   const action = canBuild ? <Button size="sm" onClick={() => setEditing("new")}><Plus className="h-4 w-4" />New rule</Button> : null;
   return (
     <>
@@ -53,7 +55,7 @@ export default function RuleList({ user }) {
       >
         {isPending ? <LoadingRows rows={4} /> : rules.length === 0 ? <EmptyRow>No rules.</EmptyRow> : (
           <ul className="divide-y divide-border">
-            {rules.map((r) => (
+            {visible.map((r) => (
               <li key={r.id} className="flex items-start gap-4 px-4 py-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -80,6 +82,7 @@ export default function RuleList({ user }) {
             ))}
           </ul>
         )}
+        {more}
       </Panel>
 
       <RuleBuilderDialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} rule={editing && editing !== "new" ? editing : null} user={user} />

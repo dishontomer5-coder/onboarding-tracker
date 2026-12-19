@@ -1,21 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { visibleNav } from "@/lib/nav";
+import { House, Handshake, Sparkles, ListChecks } from 'lucide-react';
 
-export default function MobileNav({ isAdmin }) {
-  return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
-      {visibleNav(isAdmin).map(({ to, label, icon: Icon, exact }) => (
-        <Link
-          key={to}
-          to={to}
-          activeOptions={{ exact: !!exact }}
-          className="relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"
-          activeProps={{ className: "!text-primary before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:rounded-b-full before:bg-primary", "aria-current": "page" }}
-        >
-          <Icon className="h-5 w-5" />
-          <span className="max-w-full truncate px-0.5">{label}</span>
-        </Link>
-      ))}
-    </nav>
-  );
+const links = [['/', 'Home', House], ['/deals', 'Deals', Handshake], ['/tasks', 'Tasks', ListChecks]];
+
+export default function MobileNav({ onAsk }) {
+  return <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[1fr_1fr_1.15fr_2fr] bg-sidebar pb-[env(safe-area-inset-bottom)] text-xs font-medium text-sidebar-foreground md:hidden">
+    {links.map(([to,label,Icon]) => <Link key={to} to={to} activeOptions={{exact:true}}
+      className={`flex min-h-[68px] flex-col items-center justify-center gap-1 ${to === '/tasks' ? 'col-start-4 row-start-1 w-3/4 justify-self-center' : ''}`}
+      activeProps={{className:'bg-sidebar-accent text-sidebar-accent-foreground'}}>
+      <Icon size={21}/>{label}
+    </Link>)}
+    <button type="button" onClick={onAsk} aria-haspopup="dialog" className="col-start-3 row-start-1 flex flex-col items-center gap-1 text-sidebar-primary">
+      <span className="-mt-3 grid h-12 w-12 place-items-center rounded-full bg-ai text-ai-foreground ring-4 ring-sidebar"><Sparkles size={26}/></span>Ask AI
+    </button>
+  </nav>;
 }

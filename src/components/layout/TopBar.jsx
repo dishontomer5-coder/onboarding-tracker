@@ -58,7 +58,7 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
         aria-haspopup="dialog"
         aria-expanded={!!assistantOpen}
         className={cn(
-          "focus-ring ml-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors md:ml-0 md:h-9",
+          "focus-ring ml-auto hidden md:flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors md:ml-0 md:h-9",
           assistantOpen ? "border-ai bg-ai text-ai-foreground" : "border-ai/30 bg-ai-soft text-ai hover:border-ai/60 hover:bg-ai/10",
         )}
       >
@@ -66,6 +66,7 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
         <span className="hidden sm:inline">Ask AI</span>
         <span className="sr-only sm:hidden">Open onboarding assistant</span>
       </button>
+      <span className="ml-auto md:hidden" />
       <NotificationBell user={user} />
       <UserMenu user={user} />
     </header>
