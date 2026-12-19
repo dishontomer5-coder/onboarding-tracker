@@ -43,7 +43,7 @@ export default function LiveUpdatesPanel() {
   );
 
   return (
-    <Panel title="Monday.com live updates" subtitle="Board changes reach the app within seconds instead of the 15-minute sync" action={action}>
+    <Panel title="Monday.com live updates" subtitle="Board changes reach the app within seconds instead of the 5-minute sync" action={action}>
       {status.isPending ? <LoadingRows rows={2} /> : !s ? null : (<>
         <div className="space-y-2 px-4 py-3 text-sm">
           {!s.secret_set && <p className="text-danger-foreground">The webhook secret isn't set yet, so live updates can't be enabled.</p>}
