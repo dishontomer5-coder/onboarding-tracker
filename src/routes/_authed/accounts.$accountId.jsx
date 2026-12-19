@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import AccountEditControls from "@/components/account/AccountEditControls";
 import AccountFields from "@/components/account/AccountFields";
+import BriefMeButton from "@/components/account/BriefMeButton";
 import { canEditDeal, canEditRecord, readsAll } from "@/lib/permissions";
 import StartRolloutButton from "@/components/account/StartRolloutButton";
 import LogNoteBox from "@/components/account/LogNoteBox";
@@ -70,7 +71,10 @@ function AccountDetail() {
       <div>
         <BackLink />
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="page-title">{account.account_name}</h1>
+          <div className="flex min-w-0 max-w-full items-center gap-2.5">
+            <h1 className="page-title min-w-0 break-words">{account.account_name}</h1>
+            <BriefMeButton accountName={account.account_name} />
+          </div>
           {hasRollout ? (
             <>
               {account.stage && <StatusBadge value={account.stage} tone="blue" />}

@@ -14,9 +14,9 @@ export default function AppShell() {
   // Lives here, not in the panel, so the conversation survives closing and reopening the panel.
   const assistant = useAssistantSession();
   const isAdmin = user?.role === "admin";
-  const { send } = assistant;
+  const { send, sending } = assistant;
   const ask = useCallback((text) => { setAssistantOpen(true); send(text); }, [send]);
-  const assistantApi = useMemo(() => ({ ask }), [ask]);
+  const assistantApi = useMemo(() => ({ ask, sending }), [ask, sending]);
 
   return (
     <AssistantContext.Provider value={assistantApi}>
