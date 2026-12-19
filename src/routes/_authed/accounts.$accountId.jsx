@@ -88,7 +88,7 @@ function AccountDetail() {
       {canEdit && !hasRollout && <StartRolloutButton account={account} />}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="min-w-0 space-y-6 lg:col-span-3">
-          <AccountTasks account={account} editable={canEdit && hasRollout} />
+          <AccountTasks key={account.id} account={account} editable={canEdit && hasRollout} />
           {canEdit && <LogNoteBox account={account} />}
           <ActivityTimeline account={account} />
         </div>
