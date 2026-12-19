@@ -5,6 +5,7 @@ import { createRolloutItem, createSubitem, findItemByDomain, itemFields, subitem
 const TEMPLATE = [["Kickoff call and install plan", 7, "csm"], ["Credit check and account setup", 14, "csm"], ["Site survey", 30, "se"], ["Install and commission equipment", 45, "csm"], ["Operator training and first reorder", 60, "csm"]];
 const ownerFor = (account, role) =>
   (account[`${role}_email`] || account.csm_email || account.ae_email || null)?.toLowerCase() ?? null;
+export const ROLLOUT_REQUIRES_CLOSED_WON = "Rollouts start once the deal is Closed Won";
 const CLAIM_TTL_MS = 10 * 60 * 1000;
 const plusDays = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
@@ -22,6 +23,7 @@ async function claimRollout(db, id) {
 // Start a rollout on Monday.com (first), then save it locally. `actor` is the user, or the automation.
 // Reuses an item already on the board for this domain and only adds missing template subitems.
 export async function startRolloutCore(base44, account, actor) {
+  if (account.deal_is_closed_won !== true) return { error: ROLLOUT_REQUIRES_CLOSED_WON };
   const db = base44.asServiceRole.entities;
   if (!(await claimRollout(db, account.id))) return { error: "A rollout is already being started for this account." };
 

@@ -5,7 +5,7 @@ import { createCompanyCall, createCompanyNote } from "@/lib/hubspotActions.serve
 import { createSubitem, postItemUpdate } from "@/lib/mondayActions.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { OWNER_FIELDS, resolveProperties } from "@/lib/hubspotSync.server";
-import { startRolloutCore } from "@/lib/rolloutCore.server";
+import { ROLLOUT_REQUIRES_CLOSED_WON, startRolloutCore } from "@/lib/rolloutCore.server";
 
 // Account actions shared by the app's server functions and the assistant's tools.
 
@@ -75,6 +75,7 @@ export async function logNoteAction(base44, data) {
 // Safe to repeat: reuses an item already on the board for this domain and only adds missing template subitems.
 export async function startRolloutAction(base44, data) {
   const { user, account } = await loadAccount(base44, data.id, { needsRollout: false });
+  if (account.deal_is_closed_won !== true) return { error: ROLLOUT_REQUIRES_CLOSED_WON };
   if (account.has_rollout && account.monday_item_id) return { ok: true, already: true };
   if (!account.domain) fail(400, "This account has no domain");
   const res = await startRolloutCore(base44, account, user);
