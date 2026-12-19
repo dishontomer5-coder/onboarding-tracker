@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { STAGES, formatDate, todayISO } from "@/lib/constants";
 import { getDealStages, updateDeal } from "@/lib/deal-fns";
 import { updateAccountField } from "@/lib/edit-fns";
-import { personLabel } from "@/lib/people";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { canEditDeal, canEditRecord } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -136,6 +136,7 @@ function CardTitle({ a, draggable, columns, current, onMove }) {
 
 function RolloutBoard({ accounts }) {
   const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const queryClient = useQueryClient();
   const update = useServerFn(updateAccountField);
   const rollouts = useMemo(() => accounts.filter((a) => a.has_rollout && a.monday_item_id), [accounts]);
@@ -173,7 +174,7 @@ function RolloutBoard({ accounts }) {
                 <StatusBadge value={a.plan_health} />
                 {a.target_go_live && <span className={cn("text-xs", late ? "font-medium text-danger-foreground" : "text-muted-foreground")}>Go-live {formatDate(a.target_go_live)}</span>}
               </div>
-              <p className="mt-1.5 truncate text-xs text-muted-foreground">CSM: {a.csm_email ? personLabel(a.csm_email, user) : "Unassigned"}</p>
+              <p className="mt-1.5 truncate text-xs text-muted-foreground">CSM: {a.csm_email ? nameOf(a.csm_email) : "Unassigned"}</p>
             </>
           );
         }}
@@ -193,6 +194,7 @@ function RolloutBoard({ accounts }) {
 
 function DealBoard({ accounts }) {
   const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const queryClient = useQueryClient();
   const update = useServerFn(updateDeal);
   const loadStages = useServerFn(getDealStages);
@@ -245,7 +247,7 @@ function DealBoard({ accounts }) {
             <p className="mt-1.5 text-sm font-semibold tabular-nums">{money(a.deal_amount)}</p>
             <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
               {a.deal_close_date && <span>Close {formatDate(a.deal_close_date)}</span>}
-              <span>AE: {a.ae_email ? personLabel(a.ae_email, user) : "Unassigned"}</span>
+              <span>AE: {a.ae_email ? nameOf(a.ae_email) : "Unassigned"}</span>
             </div>
           </>
         )}

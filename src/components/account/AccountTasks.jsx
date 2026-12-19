@@ -34,7 +34,7 @@ export default function AccountTasks({ account, editable }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{t.title}</p>
                   <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                    <TaskOwnerControl task={t} account={account} user={user} editable={editable} />
+                    <TaskOwnerControl task={t} account={account} editable={editable} />
                     {t.blocker_type && <span>· Blocker: {t.blocker_type}</span>}
                     <OverdueNote progress={progress} prefix="· " />
                   </div>

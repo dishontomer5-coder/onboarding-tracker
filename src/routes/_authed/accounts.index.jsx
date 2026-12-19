@@ -8,9 +8,8 @@ import StatusBadge from "@/components/ui-kit/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_VIEWS, CHIP_VIEWS, loadOverdueByAccount } from "@/lib/accountViews";
 import { formatDate } from "@/lib/constants";
-import { useAuth } from "@/lib/AuthContext";
 import NewAccountDialog from "@/components/accounts/NewAccountDialog";
-import { personLabel } from "@/lib/people";
+import usePeopleNames from "@/hooks/usePeopleNames";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/accounts/")({
@@ -92,7 +91,7 @@ function Chip({ active, onClick, children }) {
 
 function AccountList({ q, view, sort }) {
   const def = view ? ACCOUNT_VIEWS[view] : null;
-  const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const query = useInfiniteQuery({
     queryKey: ["accounts", view ?? "all", q ?? "", sort ?? "default"],
     queryFn: ({ pageParam }) =>
@@ -135,7 +134,7 @@ function AccountList({ q, view, sort }) {
                       ? <p className="text-sm text-danger-foreground">{a.attention_reason}</p>
                       : null}
                     <p className="truncate text-xs text-muted-foreground">
-                      CSM {a.csm_email ? personLabel(a.csm_email, user) : "unassigned"}{a.ae_email ? ` · AE ${personLabel(a.ae_email, user)}` : ""}
+                      CSM {a.csm_email ? nameOf(a.csm_email) : "unassigned"}{a.ae_email ? ` · AE ${nameOf(a.ae_email)}` : ""}
                       {a.attention_flag && view !== "attention" && view !== "golive" && <span className="ml-2 font-medium text-danger-foreground">Needs attention</span>}
                     </p>
                   </div>
@@ -166,7 +165,7 @@ function AccountList({ q, view, sort }) {
 
 function OverdueList({ q }) {
   const def = ACCOUNT_VIEWS.overdue;
-  const { user } = useAuth();
+  const { nameOf } = usePeopleNames();
   const query = useQuery({ queryKey: ["accounts", "overdue"], queryFn: () => loadOverdueByAccount(base44.entities) });
   const groups = (query.data ?? []).filter((g) => !q || g.account.account_name.toLowerCase().includes(q.toLowerCase()));
   const taskCount = groups.reduce((n, g) => n + g.tasks.length, 0);
@@ -190,7 +189,7 @@ function OverdueList({ q }) {
                     <li key={t.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
                       <span className="text-foreground">{t.title}</span>
                       <span className="text-danger-foreground">{daysLate(t.due_date)}d late</span>
-                      <span className="text-muted-foreground">· {t.status ?? "Not started"}{t.owner_email ? ` · ${personLabel(t.owner_email, user)}` : ""}</span>
+                      <span className="text-muted-foreground">· {t.status ?? "Not started"}{t.owner_email ? ` · ${nameOf(t.owner_email)}` : ""}</span>
                     </li>
                   ))}
                 </ul>
