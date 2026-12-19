@@ -22,6 +22,7 @@ import { canEditRecord } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 import usePhonePreview from '@/hooks/usePhonePreview';
+import PhoneTasks from '@/components/mobile/PhoneTasks';
 
 const VIEWS = {
   open: { label: "Open", test: (t) => t.status !== "Done" },
@@ -90,6 +91,7 @@ function TasksPage() {
 
   const loading = tasksQ.isPending || accountsQ.isPending;
   const failed = tasksQ.isLoadingError || accountsQ.isLoadingError;
+  if (phone) return <PhoneTasks {...{rows,shown,view,sort,owner,owners,nameOf,set,today,loading,failed}} views={VIEWS} sorts={SORTS} retry={()=>{tasksQ.refetch();accountsQ.refetch()}}/>;
 
   return (
     <div className="space-y-6">

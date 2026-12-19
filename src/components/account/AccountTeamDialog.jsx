@@ -12,7 +12,7 @@ import { updateOwners } from "@/lib/activity-fns";
 const ROLES = [["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
 
 // Admins and team leads reassign the account team; saved to HubSpot, access follows immediately.
-export default function AccountTeamDialog({ account }) {
+export default function AccountTeamDialog({ account, showLabel }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({});
   const save = useAccountAction(updateOwners, "Account team updated in HubSpot");
@@ -33,8 +33,8 @@ export default function AccountTeamDialog({ account }) {
 
   return (
     <>
-      <button type="button" onClick={start} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Change account team">
-        <Pencil className="h-3.5 w-3.5" />
+      <button type="button" onClick={start} className={showLabel ? 'rounded-md border px-3 font-medium' : 'rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground'} aria-label="Change account team">
+        <Pencil className="h-3.5 w-3.5" />{showLabel && 'Reassign team'}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

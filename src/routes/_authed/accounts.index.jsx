@@ -24,6 +24,9 @@ export const Route = createFileRoute("/_authed/accounts/")({
 
 import usePhonePreview from '@/hooks/usePhonePreview';
 import PhoneList from '@/components/mobile/PhoneList';
+import PhoneAccounts from '@/components/mobile/PhoneAccounts';
+import PhoneRecords from '@/components/mobile/PhoneRecords';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const SORTS = {
   name: { label: "Name", sort: "account_name" },
@@ -37,6 +40,10 @@ const daysLate = (iso) => differenceInCalendarDays(new Date(), parseISO(iso));
 function AccountsPage() {
   const { q, view, sort } = Route.useSearch();
   const navigate = useNavigate();
+  const phone = useIsMobile();
+  if(phone) return <PhoneAccounts {...{q,view,sort}} set={patch=>navigate({to:'/accounts',search:s=>({...s,...patch})})}>
+    {view==='overdue' ? <OverdueList q={q} sort={sort}/> : <AccountList {...{q,view,sort}}/>}
+  </PhoneAccounts>;
   const def = view ? ACCOUNT_VIEWS[view] : null;
   const setView = (v) => navigate({ to: "/accounts", search: { ...(q ? { q } : {}), ...(v ? { view: v } : {}), ...(sort ? { sort } : {}) } });
 
@@ -106,7 +113,8 @@ function AccountList({ q, view, sort }) {
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });
   const accounts = query.data?.pages.flatMap((p) => p.items) ?? [];
-  const {visible, more} = usePhonePreview(accounts, JSON.stringify([q,view,sort]));
+  const {visible, more, phone} = usePhonePreview(accounts, JSON.stringify([q,view,sort]));
+  if(phone) return <PhoneRecords items={accounts} query={query} scope={JSON.stringify([q,view,sort])}/>;
   const title = def ? def.label : q ? `Results for “${q}”` : "All accounts";
   const count = query.isSuccess ? `${accounts.length}${query.hasNextPage ? "+" : ""} ${accounts.length === 1 ? "account" : "accounts"}${def && q ? ` matching “${q}”` : ""}` : undefined;
 
@@ -168,12 +176,18 @@ function AccountList({ q, view, sort }) {
   );
 }
 
-function OverdueList({ q }) {
+function OverdueList({ q, sort }) {
   const def = ACCOUNT_VIEWS.overdue;
   const { nameOf } = usePeopleNames();
   const query = useQuery({ queryKey: ["accounts", "overdue"], queryFn: () => loadOverdueByAccount(base44.entities) });
   const groups = (query.data ?? []).filter((g) => !q || g.account.account_name.toLowerCase().includes(q.toLowerCase()));
-  const { visible, more } = usePhonePreview(groups, q ?? 'overdue');
+  const { visible, more, phone } = usePhonePreview(groups, q ?? 'overdue');
+  if(phone) {
+    const items = groups.map(g=>g.account);
+    const field = SORTS[sort]?.sort;
+    if(field) items.sort((a,b)=>(a[field]||'\uffff').localeCompare(b[field]||'\uffff'));
+    return <PhoneRecords items={items} query={query} scope={JSON.stringify([q,sort])}/>;
+  }
   const taskCount = groups.reduce((n, g) => n + g.tasks.length, 0);
 
   return (

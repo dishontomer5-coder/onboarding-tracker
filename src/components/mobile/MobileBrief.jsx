@@ -16,7 +16,7 @@ function nextStep(a) {
   return a.has_rollout && a.stage !== 'Live' ? 'Confirm the next rollout milestone.' : 'Schedule a customer check-in.';
 }
 
-export default function MobileBrief({ account: a, editable }) {
+export default function MobileBrief({ account: a, editable, embedded }) {
   const [note, setNote] = useState(false);
   const { ask } = useAssistant();
   const canLog = editable && ((a.hubspot_record_id && a.in_hubspot !== false) || (a.has_rollout && a.monday_item_id));
@@ -28,9 +28,9 @@ export default function MobileBrief({ account: a, editable }) {
     ['Next step', nextStep(a)],
   ];
   return <article className="space-y-4 [overflow-wrap:anywhere]">
-    <h1 className="page-title">{a.account_name}</h1>
+    {!embedded && <h1 className="page-title">{a.account_name}</h1>}
     <dl className="card-surface divide-y text-sm">{lines.map(([label, value]) => <div key={label} className="px-4 py-3"><dt className="mb-1 text-xs font-semibold text-muted-foreground">{label}</dt><dd>{value}</dd></div>)}</dl>
-    <div className="grid gap-2">
+    <div className={embedded ? 'hidden' : 'grid gap-2'}>
       <Button disabled={!canLog} aria-expanded={note} onClick={() => setNote(!note)}><NotebookPen/>{note ? 'Close note' : 'Log note'}</Button>
       {note && canLog && <LogNoteBox account={a}/>}
       <Button className="bg-ai text-ai-foreground" onClick={() => ask(`Brief me on ${a.account_name}${a.domain ? ` (${a.domain})` : ''}`)}><Sparkles/>Ask AI about this</Button>

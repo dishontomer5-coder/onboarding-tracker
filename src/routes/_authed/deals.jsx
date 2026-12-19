@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useIsMobile } from '@/hooks/use-mobile';
+import PhoneDeals from '@/components/mobile/PhoneDeals';
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import PipelineSummary from "@/components/dashboard/PipelineSummary";
 import { ErrorState } from "@/components/ui-kit/Panel";
@@ -29,6 +30,7 @@ function DealsPage() {
   const [selected, setSelected] = useState(null);
   const [open, setOpen] = useState(false);
   const setSearch = (patch) => navigate({ to: "/deals", search: (s) => ({ ...s, ...patch }) });
+  if (phone) return <PhoneDeals {...{summary,deals,q,status,stage,setSearch}}/>;
 
   return (
     <div className="space-y-6">
