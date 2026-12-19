@@ -1,0 +1,10 @@
+// DEMO ONLY: never merge. Shows the CI security check failing on an entity with no access rule.
+{
+  "name": "MeetingNote",
+  "type": "object",
+  "properties": {
+    "account_id": { "type": "string" },
+    "body": { "type": "string" }
+  },
+  "required": ["account_id", "body"]
+}
