@@ -5,13 +5,13 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import AssistantChat from "@/components/assistant/AssistantChat";
 
-const TITLE = "Onboarding assistant";
+const TITLE = "Raider";
 const SUBTITLE = "Answers from the accounts you can see";
 
 // Links WhatsApp to this user, once. The SDK adds the signed-in session to Base44's connect link, which
 // opens WhatsApp with a one-time activation code. Base44 picks a number from a pool on every link, so
 // there is no stable "plain chat" link to open instead: after linking, users chat from WhatsApp itself.
-function openWhatsApp() {
+export function openWhatsApp() {
   window.open(base44.agents.getWhatsAppConnectURL("onboarding_assistant"), "_blank", "noopener");
 }
 
@@ -39,16 +39,16 @@ function Heading({ Title, Description }) {
 }
 
 // Desktop: a sheet from the right edge, under the top-bar trigger that opens it. Mobile: a bottom drawer.
-export default function AssistantPanel({ open, onOpenChange, session }) {
+export default function AssistantPanel({ open, onOpenChange, session, logging }) {
   const isMobile = useIsMobile();
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open} onOpenChange={onOpenChange} autoFocus={!!logging}>
         <DrawerContent className="h-[85vh]">
           <DrawerHeader className="border-b border-border">
             <Heading Title={DrawerTitle} Description={DrawerDescription} />
           </DrawerHeader>
-          <AssistantChat session={session} />
+          <AssistantChat session={session} logging={logging} />
         </DrawerContent>
       </Drawer>
     );

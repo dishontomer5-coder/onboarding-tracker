@@ -21,6 +21,9 @@ import usePeopleNames from "@/hooks/usePeopleNames";
 import { canEditRecord } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
+import usePhonePreview from '@/hooks/usePhonePreview';
+import PhoneTasks from '@/components/mobile/PhoneTasks';
+
 const VIEWS = {
   open: { label: "Open", test: (t) => t.status !== "Done" },
   overdue: { label: "Overdue", test: (t, today) => t.status !== "Done" && t.due_date && t.due_date < today },
@@ -80,13 +83,15 @@ function TasksPage() {
   );
 
   const [selected, setSelected] = useState(() => new Set());
-  const editableShown = shown.filter((r) => r.account && canEditRecord(user, r.account));
+  const {phone, visible, more} = usePhonePreview(shown, JSON.stringify([view, owner, sort]));
+  const editableShown = visible.filter((r) => r.account && canEditRecord(user, r.account));
   const picked = editableShown.filter((r) => selected.has(r.id));
   const toggle = (id) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const allPicked = editableShown.length > 0 && picked.length === editableShown.length;
 
   const loading = tasksQ.isPending || accountsQ.isPending;
   const failed = tasksQ.isLoadingError || accountsQ.isLoadingError;
+  if (phone) return <PhoneTasks {...{rows,shown,view,sort,owner,owners,nameOf,set,today,loading,failed}} views={VIEWS} sorts={SORTS} retry={()=>{tasksQ.refetch();accountsQ.refetch()}}/>;
 
   return (
     <div className="space-y-6">
@@ -132,8 +137,8 @@ function TasksPage() {
         {failed ? <ErrorState title="Couldn't load tasks" onRetry={() => { tasksQ.refetch(); accountsQ.refetch(); }} /> : loading ? <LoadingRows rows={6} /> : shown.length === 0 ? (
           <EmptyRow>{view === "overdue" ? "Nothing overdue. Nice." : "No tasks match these filters."}</EmptyRow>
         ) : (
-          <div role="table" aria-label="Tasks">
-            <div role="row" className="hidden grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem] items-center gap-3 border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
+          <div role={phone ? 'group' : 'table'} aria-label="Tasks">
+            <div role={phone ? undefined : 'row'} className="hidden grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem] items-center gap-3 border-b border-border px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
               <span role="columnheader">
                 {editableShown.length > 0 && <Checkbox checked={allPicked} onCheckedChange={(v) => setSelected(v ? new Set(editableShown.map((r) => r.id)) : new Set())} aria-label="Select all tasks" />}
               </span>
@@ -143,31 +148,32 @@ function TasksPage() {
               <span role="columnheader">Status</span>
             </div>
             <ul className="divide-y divide-border">
-              {shown.map((t) => {
+              {visible.map((t) => {
                 const editable = !!t.account && canEditRecord(user, t.account);
                 const overdue = t.due_date && t.due_date < today && t.status !== "Done";
                 const progress = taskProgress(t);
                 return (
-                  <li key={t.id} role="row" className={cn("data-row relative isolate grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 md:grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem]", selected.has(t.id) && "bg-primary-soft/60", t.status === "Done" && "opacity-60")}>
+                  <li key={t.id} role={phone ? undefined : 'row'} className={cn("data-row relative isolate grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-2.5 md:grid-cols-[2rem_minmax(0,2fr)_minmax(0,1fr)_9.5rem_9.5rem]", selected.has(t.id) && "bg-primary-soft/60", t.status === "Done" && "opacity-60")}>
                     <TaskFill progress={progress} />
-                    <span role="cell">{editable && <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Select ${t.title}`} />}</span>
-                    <div role="cell" className="min-w-0">
-                      <p className="truncate text-sm font-medium" title={t.title}>{t.title}</p>
-                      <p className="truncate text-xs">
+                    <span role={phone ? undefined : 'cell'}>{editable && <Checkbox checked={selected.has(t.id)} onCheckedChange={() => toggle(t.id)} aria-label={`Select ${t.title}`} />}</span>
+                    <div role={phone ? undefined : 'cell'} className="min-w-0">
+                      <p className="md:truncate text-sm font-medium" title={t.title}>{t.title}</p>
+                      <p className="md:truncate text-xs">
                         {t.account ? <Link to="/accounts/$accountId" params={{ accountId: t.account.id }} className="text-primary hover:underline">{t.account.account_name}</Link> : <span className="text-muted-foreground">No account</span>}
                         {t.blocker_type && <span className="text-warning-foreground"> · Blocker: {t.blocker_type}</span>}
                         <OverdueNote progress={progress} prefix=" · " />
                       </p>
                     </div>
-                    <div role="cell" className="col-start-2 min-w-0 text-sm md:col-start-auto">
+                    <div role={phone ? undefined : 'cell'} className="col-start-2 min-w-0 text-sm md:col-start-auto">
                       {t.account ? <TaskOwnerControl task={t} account={t.account} editable={editable} /> : nameOf(t.owner_email)}
                     </div>
-                    <div role="cell" className="col-start-2 md:col-start-auto"><TaskDueDate task={t} editable={editable} overdue={overdue} /></div>
-                    <div role="cell" className="col-start-2 md:col-start-auto"><TaskStatusControl task={t} editable={editable} /></div>
+                    <div role={phone ? undefined : 'cell'} className="col-start-2 md:col-start-auto"><TaskDueDate task={t} editable={editable} overdue={overdue} /></div>
+                    <div role={phone ? undefined : 'cell'} className="col-start-2 md:col-start-auto"><TaskStatusControl task={t} editable={editable} /></div>
                   </li>
                 );
               })}
             </ul>
+            {more}
           </div>
         )}
       </Panel>

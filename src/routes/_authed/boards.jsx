@@ -18,6 +18,8 @@ import usePeopleNames from "@/hooks/usePeopleNames";
 import { canEditDeal, canEditRecord } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
+import PhoneList from '@/components/mobile/PhoneList';
+
 const BOARDS = { rollouts: "Rollouts", deals: "Deal pipeline" };
 
 export const Route = createFileRoute("/_authed/boards")({
@@ -87,7 +89,7 @@ function Board({ columns, cardsFor, onMove, renderCard, canDrag }) {
                     <span className="rounded-full bg-muted px-2 text-xs tabular-nums text-muted-foreground">{cards.length}</span>
                   </header>
                   <div className="flex min-h-24 flex-1 flex-col gap-2 p-2">
-                    {cards.map((a, i) => (
+                    <PhoneList items={cards}>{visible => visible.map((a, i) => (
                       <Draggable draggableId={a.id} index={i} key={a.id} isDragDisabled={!canDrag(a)}>
                         {(dp, ds) => (
                           <div ref={dp.innerRef} {...dp.draggableProps} {...dp.dragHandleProps}
@@ -96,7 +98,7 @@ function Board({ columns, cardsFor, onMove, renderCard, canDrag }) {
                           </div>
                         )}
                       </Draggable>
-                    ))}
+                    ))}</PhoneList>
                     {p.placeholder}
                     {cards.length === 0 && <p className="px-1 py-4 text-center text-xs text-muted-foreground">Nothing here</p>}
                   </div>
@@ -182,9 +184,9 @@ function RolloutBoard({ accounts }) {
       {noRollout.length > 0 && (
         <p className="text-sm text-muted-foreground">
           Signed but no rollout yet:{" "}
-          {noRollout.map((a, i) => (
+          <PhoneList items={noRollout}>{visible => visible.map((a, i) => (
             <span key={a.id}>{i > 0 && ", "}<Link to="/accounts/$accountId" params={{ accountId: a.id }} className="text-primary hover:underline">{a.account_name}</Link></span>
-          ))}
+          ))}</PhoneList>
           . Open the account to start one.
         </p>
       )}

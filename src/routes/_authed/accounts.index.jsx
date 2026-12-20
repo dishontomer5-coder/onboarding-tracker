@@ -22,6 +22,12 @@ export const Route = createFileRoute("/_authed/accounts/")({
   component: AccountsPage,
 });
 
+import usePhonePreview from '@/hooks/usePhonePreview';
+import PhoneList from '@/components/mobile/PhoneList';
+import PhoneAccounts from '@/components/mobile/PhoneAccounts';
+import PhoneRecords from '@/components/mobile/PhoneRecords';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 const SORTS = {
   name: { label: "Name", sort: "account_name" },
   renewal: { label: "Renewal (soonest)", sort: "deal_close_date" },
@@ -34,6 +40,10 @@ const daysLate = (iso) => differenceInCalendarDays(new Date(), parseISO(iso));
 function AccountsPage() {
   const { q, view, sort } = Route.useSearch();
   const navigate = useNavigate();
+  const phone = useIsMobile();
+  if(phone) return <PhoneAccounts {...{q,view,sort}} set={patch=>navigate({to:'/accounts',search:s=>({...s,...patch})})}>
+    {view==='overdue' ? <OverdueList q={q} sort={sort}/> : <AccountList {...{q,view,sort}}/>}
+  </PhoneAccounts>;
   const def = view ? ACCOUNT_VIEWS[view] : null;
   const setView = (v) => navigate({ to: "/accounts", search: { ...(q ? { q } : {}), ...(v ? { view: v } : {}), ...(sort ? { sort } : {}) } });
 
@@ -103,6 +113,8 @@ function AccountList({ q, view, sort }) {
     getNextPageParam: (last) => (last.has_more ? last.next_cursor : undefined),
   });
   const accounts = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const {visible, more, phone} = usePhonePreview(accounts, JSON.stringify([q,view,sort]));
+  if(phone) return <PhoneRecords items={accounts} query={query} scope={JSON.stringify([q,view,sort])}/>;
   const title = def ? def.label : q ? `Results for “${q}”` : "All accounts";
   const count = query.isSuccess ? `${accounts.length}${query.hasNextPage ? "+" : ""} ${accounts.length === 1 ? "account" : "accounts"}${def && q ? ` matching “${q}”` : ""}` : undefined;
 
@@ -125,10 +137,10 @@ function AccountList({ q, view, sort }) {
             <span className="w-28">Renewal</span>
           </div>
           <ul className="divide-y divide-border">
-            {accounts.map((a) => (
+            {visible.map((a) => (
               <li key={a.id}>
                 <Link to="/accounts/$accountId" params={{ accountId: a.id }} className="data-row flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 basis-full md:flex-1">
                     <p className="truncate text-sm font-medium">{a.account_name}</p>
                     {a.attention_flag && a.attention_reason && (view === "attention" || view === "golive")
                       ? <p className="text-sm text-danger-foreground">{a.attention_reason}</p>
@@ -152,7 +164,8 @@ function AccountList({ q, view, sort }) {
           </ul>
         </>
       )}
-      {query.hasNextPage && (
+      {more}
+      {!more && query.hasNextPage && (
         <div className="border-t border-border p-3 text-center">
           <Button variant="ghost" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
             {query.isFetchingNextPage ? "Loading…" : "Load more"}
@@ -163,11 +176,18 @@ function AccountList({ q, view, sort }) {
   );
 }
 
-function OverdueList({ q }) {
+function OverdueList({ q, sort }) {
   const def = ACCOUNT_VIEWS.overdue;
   const { nameOf } = usePeopleNames();
   const query = useQuery({ queryKey: ["accounts", "overdue"], queryFn: () => loadOverdueByAccount(base44.entities) });
   const groups = (query.data ?? []).filter((g) => !q || g.account.account_name.toLowerCase().includes(q.toLowerCase()));
+  const { visible, more, phone } = usePhonePreview(groups, q ?? 'overdue');
+  if(phone) {
+    const items = groups.map(g=>g.account);
+    const field = SORTS[sort]?.sort;
+    if(field) items.sort((a,b)=>(a[field]||'\uffff').localeCompare(b[field]||'\uffff'));
+    return <PhoneRecords items={items} query={query} scope={JSON.stringify([q,sort])}/>;
+  }
   const taskCount = groups.reduce((n, g) => n + g.tasks.length, 0);
 
   return (
@@ -177,27 +197,30 @@ function OverdueList({ q }) {
         <EmptyRow>{q ? `No overdue tasks on accounts matching “${q}”.` : "No overdue tasks. Everything is on schedule."}</EmptyRow>
       ) : (
         <ul className="divide-y divide-border">
-          {groups.map(({ account, tasks }) => (
+          {visible.map(({ account, tasks }) => (
             <li key={account.id}>
-              <Link to="/accounts/$accountId" params={{ accountId: account.id }} className="data-row block px-4 py-3">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="truncate text-sm font-medium">{account.account_name}</p>
-                  <StatusBadge value={`${tasks.length} overdue`} tone="red" />
-                </div>
-                <ul className="mt-1.5 space-y-1">
-                  {tasks.map((t) => (
-                    <li key={t.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                      <span className="text-foreground">{t.title}</span>
-                      <span className="text-danger-foreground">{daysLate(t.due_date)}d late</span>
-                      <span className="text-muted-foreground">· {t.status ?? "Not started"}{t.owner_email ? ` · ${nameOf(t.owner_email)}` : ""}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Link>
+              <PhoneList items={tasks}>{entries => (
+                <Link to="/accounts/$accountId" params={{ accountId: account.id }} className="data-row block px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="truncate text-sm font-medium">{account.account_name}</p>
+                    <StatusBadge value={`${tasks.length} overdue`} tone="red" />
+                  </div>
+                  <ul className="mt-1.5 space-y-1">
+                    {entries.map((t) => (
+                      <li key={t.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                        <span className="text-foreground">{t.title}</span>
+                        <span className="text-danger-foreground">{daysLate(t.due_date)}d late</span>
+                        <span className="text-muted-foreground">· {t.status ?? "Not started"}{t.owner_email ? ` · ${nameOf(t.owner_email)}` : ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Link>
+              )}</PhoneList>
             </li>
           ))}
         </ul>
       )}
+      {more}
     </Panel>
   );
 }

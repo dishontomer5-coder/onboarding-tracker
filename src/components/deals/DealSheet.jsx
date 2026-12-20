@@ -48,7 +48,7 @@ export default function DealSheet({ account, open, onClose }) {
               )}
               {(user?.role === "admin" || leadsTerritory(user, a.territory)) && <AssignSeDialog account={a} />}
               <Button type="button" size="sm" className="bg-ai text-ai-foreground hover:bg-ai/90" onClick={() => { close(); ask(`Brief me on ${a.account_name}`); }}>
-                <Sparkles className="mr-1.5 h-3.5 w-3.5" />Ask AI about this deal
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />Raider
               </Button>
             </div>
           </>

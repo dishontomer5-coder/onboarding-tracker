@@ -58,7 +58,7 @@ export default function NewAccountDialog({ size = "sm" }) {
 
   return (
     <>
-      <Button size={size} onClick={start}><Plus className="h-4 w-4" />New account</Button>
+      <Button size={size} onClick={start} className={size === 'icon' ? 'rounded-full' : undefined}><Plus className="h-4 w-4" /><span className={size === 'icon' ? 'sr-only' : undefined}>New account</span></Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <form onSubmit={submit}>
