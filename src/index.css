@@ -121,6 +121,12 @@
 }
 
 @layer components {
+  .side-rail {
+    --sidebar-background: 25 96% 53%;
+    --sidebar-foreground: 19 85% 13%;
+    --sidebar-accent: 19 90% 27%;
+    --sidebar-ring: 19 85% 13%;
+  }
   .card-surface {
     @apply rounded-md border border-border bg-card shadow-card;
   }
