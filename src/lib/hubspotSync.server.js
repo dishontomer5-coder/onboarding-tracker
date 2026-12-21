@@ -1,5 +1,5 @@
 import { logChange } from "@/lib/actionCore.server";
-import { SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
+import { HUBSPOT_ACTOR, SyncError, listAll, normDomain, normEmail, recordSyncRun, text, upsertAccounts } from "@/lib/syncUtils.server";
 import { hubspotClient } from "@/lib/hubspot.server";
 import { computeAttention, copyOwnersToAccountRows, copyOwnersToTasks } from "@/lib/sharedSteps.server";
 import { onClosedWon } from "@/lib/closedWon.server";
@@ -21,7 +21,6 @@ export const DEAL_PROPS = ["dealname", "amount", "closedate", "dealstage", "deal
 
 export const OWNER_FIELDS = ["csm_email", "ae_email", "se_email"];
 
-export const HUBSPOT_ACTOR = { email: "hubspot-sync", full_name: "HubSpot (changed in HubSpot)" };
 const SYNC_LOGGED = [["deal_stage", "Deal stage"], ["deal_amount", "Deal amount"], ["deal_close_date", "Close date"], ["csm_email", "CSM"], ["ae_email", "AE"], ["se_email", "SE"]];
 
 export async function resolveProperties(hubspot) {

@@ -30,6 +30,7 @@ export const ADMIN_LOGS = [
       { key: "finished_at", label: "Finished", render: formatDateTime },
       { key: "rows_read", label: "Read" },
       { key: "rows_written", label: "Written" },
+      { key: "activities_removed", label: "Removed" },
       { key: "error", label: "Error", render: (v) => <span className="text-danger-foreground">{v ?? ""}</span> },
     ],
   },
