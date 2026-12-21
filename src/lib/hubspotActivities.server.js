@@ -1,4 +1,5 @@
-import { changed, listAll, text, writeAll } from "@/lib/syncUtils.server";
+import { logChange } from "@/lib/actionCore.server";
+import { HUBSPOT_ACTOR, SyncError, changed, listAll, text, writeAll } from "@/lib/syncUtils.server";
 
 // HubSpot calls, meetings and notes linked to each company -> Activity rows with source "hubspot".
 // A read-only copy matched by hubspot_id. App notes sent to HubSpot store their note id, so the sync links them
@@ -119,6 +120,65 @@ async function setLastActivity(db) {
   return writeAll(db.Account, [], updates);
 }
 
+// Activity kinds the sync checks in HubSpot, and the object type each one lives in. Email rows are never
+// checked: the connection can't read HubSpot emails yet, so a refused read must not look like a deletion.
+const CHECKED_KINDS = { call: "calls", meeting: "meetings", note: "notes" };
+const KIND_LABEL = { call: "Call", meeting: "Meeting", note: "Note", email: "Email" };
+
+// The account a removed activity belonged to; its own copied owners if the account is already gone.
+const accountOf = (row, accounts) =>
+  accounts.get(row.account_id) ?? {
+    id: row.account_id ?? row.id,
+    account_name: "",
+    csm_email: row.csm_email ?? null,
+    ae_email: row.ae_email ?? null,
+    se_email: row.se_email ?? null,
+    territory: row.territory ?? null,
+  };
+
+// Every local Activity with a HubSpot id (the sync's copies, and app notes and calls sent to HubSpot) is
+// checked in HubSpot, 100 ids per request per type. Batch reads never return archived objects, so an id
+// HubSpot doesn't return is deleted or archived there: its local copy goes, with a history row.
+// Every check runs before anything is removed. If one fails, nothing is removed that run and the reason
+// goes on the SyncRun. Nothing is ever deleted in HubSpot, and a row without a HubSpot id is never touched.
+async function removeDeletedActivities(db, hubspot, stats) {
+  stats.activities_removed = 0;
+  const rows = (await listAll(db.Activity)).filter((r) => r.hubspot_id && CHECKED_KINDS[r.kind]);
+  if (!rows.length) return 0;
+  const found = new Set();
+  try {
+    for (const [kind, type] of Object.entries(CHECKED_KINDS)) {
+      const ids = [...new Set(rows.filter((r) => r.kind === kind).map((r) => String(r.hubspot_id)))];
+      for (let i = 0; i < ids.length; i += 100) {
+        const body = { inputs: ids.slice(i, i + 100).map((id) => ({ id })) };
+        const { results } = await hubspot(`/crm/v3/objects/${type}/batch/read`, { method: "POST", body });
+        for (const o of results ?? []) found.add(`${kind}:${o.id}`);
+      }
+    }
+  } catch (error) {
+    stats.activities_removal_error = error instanceof SyncError ? error.message : "Activity check failed";
+    return 0;
+  }
+  const accounts = new Map((await listAll(db.Account)).map((a) => [a.id, a]));
+  let removed = 0;
+  for (const row of rows) {
+    if (found.has(`${row.kind}:${row.hubspot_id}`)) continue;
+    const account = accountOf(row, accounts);
+    await logChange(db, HUBSPOT_ACTOR, {
+      account,
+      record: { id: account.id, account_name: account.account_name ?? "", monday_item_id: null },
+      field: `${KIND_LABEL[row.kind]} removed`,
+      old_value: row.title ?? row.body ?? "",
+      new_value: "deleted in HubSpot",
+      target: "hubspot",
+    });
+    await db.Activity.delete(row.id);
+    removed++;
+  }
+  stats.activities_removed = removed;
+  return removed;
+}
+
 export async function syncActivities(db, hubspot, stats) {
   const rows = await readActivities(db, hubspot, stats);
   const existing = await listAll(db.Activity);
@@ -147,9 +207,10 @@ export async function syncActivities(db, hubspot, stats) {
     if (!row) creates.push({ hubspot_id: id, ...patch });
     else if (changed(row, patch)) updates.push({ id: row.id, ...patch });
   }
-  // Activities deleted in HubSpot, or no longer linked to a tracked company, leave the app too (only the sync's own rows).
-  const gone = [...mirror].filter(([id]) => !seen.has(id)).map(([, r]) => r.id);
   const written = await writeAll(db.Activity, creates, updates);
-  for (const id of [...extra, ...gone]) await db.Activity.delete(id);
-  return written + extra.length + gone.length + (await setLastActivity(db));
+  // A second copy of the same HubSpot id (two syncs at once) is a duplicate, not a deletion.
+  for (const id of extra) await db.Activity.delete(id);
+  // Removals follow HubSpot alone: a copy leaves the app when HubSpot reports its activity deleted or archived.
+  const removed = await removeDeletedActivities(db, hubspot, stats);
+  return written + extra.length + removed + (await setLastActivity(db));
 }

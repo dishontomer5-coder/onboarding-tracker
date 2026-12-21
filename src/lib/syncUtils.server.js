@@ -4,6 +4,9 @@
 export class SyncError extends Error {}
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// History author for changes HubSpot itself made (the sync writes them, not a person).
+export const HUBSPOT_ACTOR = { email: "hubspot-sync", full_name: "HubSpot (changed in HubSpot)" };
 export const text = (v) => (typeof v === "string" && v.trim()) || null;
 export const normDomain = (v) => text(v)?.toLowerCase() ?? null;
 export const normEmail = normDomain;
@@ -70,6 +73,11 @@ export async function recordSyncRun(base44, source, work) {
     error = err instanceof SyncError ? err.message : "Unexpected error while saving records";
   }
   const partial = [stats.contacts_failed && "contacts", stats.activities_failed && "activities"].filter(Boolean);
+  // What went wrong without failing the run: a read we couldn't complete, and activity deletions we couldn't check.
+  const notes = [
+    partial.length ? `Accounts synced; ${partial.join(" and ")} couldn't be read from HubSpot` : null,
+    stats.activities_removal_error ? `HubSpot activity checks failed (${stats.activities_removal_error}); no activities were removed` : null,
+  ].filter(Boolean);
   const run = await db.SyncRun.create({
     source,
     started_at,
@@ -78,7 +86,8 @@ export async function recordSyncRun(base44, source, work) {
     rows_read: stats.rows_read,
     rows_written: stats.rows_written,
     api_calls: stats.api_calls ?? null,
-    error: error ?? (partial.length ? `Accounts synced; ${partial.join(" and ")} couldn't be read from HubSpot` : null),
+    activities_removed: stats.activities_removed ?? null,
+    error: error ?? (notes.length ? notes.join(". ") : null),
   });
   return { ok: !error, run };
 }

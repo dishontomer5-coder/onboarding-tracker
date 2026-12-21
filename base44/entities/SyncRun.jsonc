@@ -26,6 +26,10 @@
       "type": "number",
       "description": "HubSpot API requests the sync made"
     },
+    "activities_removed": {
+      "type": "number",
+      "description": "Activity copies removed because HubSpot reported them deleted or archived"
+    },
     "error": {
       "type": "string"
     }
