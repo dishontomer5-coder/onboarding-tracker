@@ -14,10 +14,10 @@ export const ADMIN_LOGS = [
     key: "changes", label: "Change log", entity: "ChangeLog", sort: "-changed_at",
     columns: [
       { key: "changed_at", label: "When", render: formatDateTime },
-      { key: "changed_by_name", label: "Changed by", render: (v, row) => v || <PersonName email={row.changed_by_email} /> },
+      { key: "changed_by_name", label: "Changed by", render: (v, row) => row.new_value === "deleted in HubSpot" ? "—" : v || <PersonName email={row.changed_by_email} /> },
       { key: "record_name", label: "Record" },
       { key: "field", label: "Field" },
-      { key: "old_value", label: "From", render: valueOrName },
+      { key: "old_value", label: "From", render: (v, row) => row.new_value === "deleted in HubSpot" ? (row.hubspot_id ? `HubSpot ID: ${row.hubspot_id}` : "—") : valueOrName(v, row) },
       { key: "new_value", label: "To", render: valueOrName },
     ],
   },

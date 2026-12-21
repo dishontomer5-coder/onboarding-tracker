@@ -22,6 +22,7 @@ export async function copyOwnersToAccountRows(db) {
   let written = 0;
   for (const entity of [db.Activity, db.AutomationRun, db.ChangeLog, db.Contact]) {
     const updates = (await listAll(entity)).flatMap((r) => {
+      if (r.new_value === "deleted in HubSpot") return [];
       const a = r.account_id && byId.get(r.account_id);
       if (!a) return [];
       const patch = { csm_email: a.csm_email ?? null, ae_email: a.ae_email ?? null, se_email: a.se_email ?? null, territory: a.territory ?? null };

@@ -1,5 +1,4 @@
-import { logChange } from "@/lib/actionCore.server";
-import { HUBSPOT_ACTOR, SyncError, changed, listAll, text, writeAll } from "@/lib/syncUtils.server";
+import { SyncError, changed, listAll, text, writeAll } from "@/lib/syncUtils.server";
 
 // HubSpot calls, meetings and notes linked to each company -> Activity rows with source "hubspot".
 // A read-only copy matched by hubspot_id. App notes sent to HubSpot store their note id, so the sync links them
@@ -168,13 +167,13 @@ async function removeDeletedActivities(db, hubspot, stats) {
     const key = `${row.kind}:${row.hubspot_id}`;
     if (found.has(key) || !reported.has(key)) continue;
     const account = accountOf(row, accounts);
-    await logChange(db, HUBSPOT_ACTOR, {
-      account,
-      record: { id: account.id, account_name: account.account_name ?? "", monday_item_id: null },
+    await db.ChangeLog.create({
+      record_type: "Account", record_id: account.id, account_id: account.id,
+      record_name: account.account_name ?? "",
       field: `${KIND_LABEL[row.kind]} removed`,
-      old_value: row.title ?? row.body ?? "",
+      hubspot_id: String(row.hubspot_id),
       new_value: "deleted in HubSpot",
-      target: "hubspot",
+      changed_at: new Date().toISOString(),
     });
     await db.Activity.delete(row.id);
     removed++;

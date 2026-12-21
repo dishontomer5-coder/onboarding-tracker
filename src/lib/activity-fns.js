@@ -33,7 +33,7 @@ export const getAccountTimeline = createServerFn({ method: "GET" })
 
     const [activities, changes, runs, rules] = await Promise.all([
       mine.Activity.filter({ account_id: account.id }, { sort: "-created_at", limit: 100 }),
-      mine.ChangeLog.filter({ $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
+      mine.ChangeLog.filter({ field: { $nin: ["Note removed", "Call removed", "Meeting removed", "Email removed"] }, $or: [{ account_id: account.id }, { record_type: "Account", record_id: account.id }] }, { sort: "-changed_at", limit: 50 }),
       mine.AutomationRun.filter({ account_id: account.id }, { sort: "-created_at", limit: 30 }),
       mine.AutomationRule.filter({}, { limit: 20 }),
     ]);

@@ -28,6 +28,9 @@
     "monday_item_id": {
       "type": "string"
     },
+    "hubspot_id": {
+      "type": "string"
+    },
     "field": {
       "type": "string"
     },
@@ -84,35 +87,53 @@
     "read": {
       "$or": [
         {
-          "data.csm_email": "{{user.email}}"
-        },
-        {
-          "data.ae_email": "{{user.email}}"
-        },
-        {
-          "data.se_email": "{{user.email}}"
+          "user_condition": {
+            "role": "admin"
+          }
         },
         {
           "$and": [
             {
-              "data.territory": "{{user.data.territory}}"
+              "data.field": {
+                "$nin": [
+                  "Note removed",
+                  "Call removed",
+                  "Meeting removed",
+                  "Email removed"
+                ]
+              }
             },
             {
-              "user_condition": {
-                "role": "lead"
-              }
+              "$or": [
+                {
+                  "data.csm_email": "{{user.email}}"
+                },
+                {
+                  "data.ae_email": "{{user.email}}"
+                },
+                {
+                  "data.se_email": "{{user.email}}"
+                },
+                {
+                  "$and": [
+                    {
+                      "data.territory": "{{user.data.territory}}"
+                    },
+                    {
+                      "user_condition": {
+                        "role": "lead"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "user_condition": {
+                    "role": "executive"
+                  }
+                }
+              ]
             }
           ]
-        },
-        {
-          "user_condition": {
-            "role": "executive"
-          }
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
         }
       ]
     },
