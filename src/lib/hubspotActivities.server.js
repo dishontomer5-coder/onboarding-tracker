@@ -137,22 +137,25 @@ const accountOf = (row, accounts) =>
   };
 
 // Every local Activity with a HubSpot id (the sync's copies, and app notes and calls sent to HubSpot) is
-// checked in HubSpot, 100 ids per request per type. Batch reads never return archived objects, so an id
-// HubSpot doesn't return is deleted or archived there: its local copy goes, with a history row.
-// Every check runs before anything is removed. If one fails, nothing is removed that run and the reason
-// goes on the SyncRun. Nothing is ever deleted in HubSpot, and a row without a HubSpot id is never touched.
+// checked in HubSpot, 100 ids per request per type. A batch read returns the objects it found and names in
+// its errors the ids it couldn't return (deleted or archived there). Only those named ids have their local
+// copy removed, with a history row. Every check runs before anything is removed. If one fails, nothing is
+// removed that run and the reason goes on the SyncRun. Nothing is ever deleted in HubSpot, and a row without
+// a HubSpot id, or an id HubSpot didn't mention, is never touched.
 async function removeDeletedActivities(db, hubspot, stats) {
   stats.activities_removed = 0;
   const rows = (await listAll(db.Activity)).filter((r) => r.hubspot_id && CHECKED_KINDS[r.kind]);
   if (!rows.length) return 0;
   const found = new Set();
+  const reported = new Set();
   try {
     for (const [kind, type] of Object.entries(CHECKED_KINDS)) {
       const ids = [...new Set(rows.filter((r) => r.kind === kind).map((r) => String(r.hubspot_id)))];
       for (let i = 0; i < ids.length; i += 100) {
         const body = { inputs: ids.slice(i, i + 100).map((id) => ({ id })) };
-        const { results } = await hubspot(`/crm/v3/objects/${type}/batch/read`, { method: "POST", body });
+        const { results, errors } = await hubspot(`/crm/v3/objects/${type}/batch/read`, { method: "POST", body });
         for (const o of results ?? []) found.add(`${kind}:${o.id}`);
+        for (const e of errors ?? []) for (const id of e.context?.ids ?? []) reported.add(`${kind}:${id}`);
       }
     }
   } catch (error) {
@@ -162,7 +165,8 @@ async function removeDeletedActivities(db, hubspot, stats) {
   const accounts = new Map((await listAll(db.Account)).map((a) => [a.id, a]));
   let removed = 0;
   for (const row of rows) {
-    if (found.has(`${row.kind}:${row.hubspot_id}`)) continue;
+    const key = `${row.kind}:${row.hubspot_id}`;
+    if (found.has(key) || !reported.has(key)) continue;
     const account = accountOf(row, accounts);
     await logChange(db, HUBSPOT_ACTOR, {
       account,
