@@ -7,6 +7,8 @@ import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 import NotificationBell from "@/components/layout/NotificationBell";
 import UserMenu from "@/components/layout/UserMenu";
+import AccountSuggestions from '@/components/layout/AccountSuggestions';
+import useAccountSuggestions from '@/hooks/useAccountSuggestions';
 
 export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
   const navigate = useNavigate();
@@ -25,8 +27,26 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const open = focused && !!q.trim();
+  const matches = useAccountSuggestions(user?.id, open ? q.trim() : '');
+  const choose = (account) => {
+    inputRef.current.blur();
+    setQ('');
+    navigate({ to: '/accounts/$accountId', params: { accountId: account.id } });
+  };
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') return inputRef.current.blur();
+    const n = matches.rows.length;
+    if (!n || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    setActive(e.key === 'ArrowDown' ? (active + 1) % n : active <= 0 ? n - 1 : active - 1);
+  };
   const submit = (e) => {
     e.preventDefault();
+    if (matches.rows[active]) return choose(matches.rows[active]);
+    inputRef.current.blur();
     navigate({ to: "/accounts", search: q.trim() ? { q: q.trim() } : {} });
   };
 
@@ -39,17 +59,23 @@ export default function TopBar({ user, assistantOpen, onOpenAssistant }) {
           {teamContext(user)}
         </span>
       )}
-      <form onSubmit={submit} className="ml-auto hidden w-64 items-center gap-2 rounded-md border border-input bg-surface-subtle px-3 transition-colors focus-within:border-primary focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/15 md:flex xl:w-72">
+      <form onSubmit={submit} className="relative ml-auto hidden w-64 items-center gap-2 rounded-md border border-input bg-surface-subtle px-3 transition-colors focus-within:border-primary focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/15 md:flex xl:w-72">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
           ref={inputRef}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open}
+          aria-controls={open ? 'account-matches' : undefined}
+          aria-activedescendant={matches.rows[active] ? `account-match-${active}` : undefined}
+          onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setActive(-1); }}
+          onKeyDown={onKeyDown}
+          onChange={(e) => { setQ(e.target.value); setActive(-1); }}
           placeholder="Search accounts"
           aria-label="Search accounts"
           className="h-9 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
         <kbd className="rounded border border-border bg-card px-1.5 font-mono text-xs text-muted-foreground">/</kbd>
+        {open && <AccountSuggestions {...matches} active={active} choose={choose} />}
       </form>
       {/* The assistant opens as a panel from the right edge, directly under this button. */}
       <button
