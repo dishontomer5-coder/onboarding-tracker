@@ -121,6 +121,14 @@
 }
 
 @layer components {
+  /* Light blue desktop rail; mobile navigation keeps its navy palette. */
+  .desktop-side-rail {
+    --sidebar-background: 205 95% 86%;
+    --sidebar-foreground: 214 62% 28%;
+    --sidebar-accent: 207 85% 75%;
+    --sidebar-accent-foreground: 221 77% 19%;
+    --sidebar-ring: 216 78% 35%;
+  }
   .card-surface {
     @apply rounded-md border border-border bg-card shadow-card;
   }

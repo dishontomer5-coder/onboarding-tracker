@@ -5,7 +5,7 @@ import { visibleNav } from "@/lib/nav";
 
 export default function SideRail({ isAdmin }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col items-center bg-sidebar py-3 md:flex">
+    <aside className="desktop-side-rail fixed inset-y-0 left-0 z-30 hidden w-16 flex-col items-center bg-sidebar py-3 md:flex">
       <Link to="/" aria-label="Ridgeline CRM home" className="mb-6 block h-10 w-10 overflow-hidden rounded-md focus-visible:outline-sidebar-ring">
         <Image src={LOGO_URL} alt="" className="h-10 w-10" />
       </Link>
